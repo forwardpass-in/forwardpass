@@ -686,7 +686,8 @@ body.admin-mode .admin-only-block { display: block !important; }
 .auth-form-section.active { display: block; }
 .auth-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
 .auth-group-header { display: flex; justify-content: space-between; }
-.auth-link { font-size: 12px; color: var(--hover-green); text-decoration: none; }
+.auth-link { font-size: 12px; color: var(--secondary-accent); text-decoration: none; transition: color 0.2s ease; }
+.auth-link:hover { color: var(--hover-green); }
 
 .guest-promo-msg {
     display: none;
@@ -697,8 +698,13 @@ body.admin-mode .admin-only-block { display: block !important; }
 }
 
 .guest-promo-msg a {
-    color: var(--hover-green);
+    color: var(--secondary-accent);
     text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+.guest-promo-msg a:hover {
+    color: var(--hover-green);
 }
 
 /* --- DISCORD PROMO STRIP --- */
@@ -738,7 +744,8 @@ body.admin-mode .admin-only-block { display: block !important; }
 }
 
 .restricted-box h2 { margin-top: 0; color: var(--text-heading); }
-.restricted-box a { color: var(--hover-green); text-decoration: underline; }
+.restricted-box a { color: var(--secondary-accent); text-decoration: underline; transition: color 0.2s ease; }
+.restricted-box a:hover { color: var(--hover-green); }
 .error-text { text-align: center; color: var(--red-text); }
 
 /* --- FOOTER --- */

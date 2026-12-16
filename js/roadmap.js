@@ -179,8 +179,8 @@ class RoadmapApp {
     }
     const scores = window.authManager.userScores || {};
     const completedCount = Object.keys(scores).length;
-    pill.style.display = "inline-flex";
-    pill.innerHTML = `Completed Quizzes: <strong>${completedCount} / 9</strong>`;
+    pill.style.display = "inline";
+    pill.innerHTML = `&middot; Completed: <strong>${completedCount} / 9</strong>`;
   }
 
   _getModuleProgressHTML(quizKeys) {
