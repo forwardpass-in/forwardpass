@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Quiz — ForwardPass</title>
+        <meta name="description" content="Attempt an interactive AI quiz on ForwardPass and review detailed explanations." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/quiz.css" />
+    </head>
+    <body class="page-shell">
+        <!-- STICKY LIQUID GLASS NAVBAR -->
+        <header class="navbar">
+            <div class="navbar-inner">
+                <a href="index.html" class="brand-link">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
+                    <div class="brand-text">
+                        <span class="brand-name">Forward<span>Pass</span></span>
+                        <span class="brand-tagline">AI Engineering Hub</span>
+                    </div>
+                </a>
+
+                <nav class="nav-links" id="primary-nav">
+                    <a href="index.html" class="nav-item">Roadmap</a>
+                    <a href="quizzes.html" class="nav-item active">Practice Quizzes</a>
+                    <a href="resources.html" class="nav-item">Study Resources</a>
+                    <a href="resources.html?type=workspace" class="nav-item">Code Workspace</a>
+                    <a href="resources.html?type=courses" class="nav-item">Video Courses</a>
+                </nav>
+
+                <div class="nav-right">
+                    <div class="auth-area">
+                        <div class="auth-info" id="auth-status"></div>
+                        <div id="auth-actions"></div>
+                    </div>
+                    <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('primary-nav').classList.toggle('open')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <div style="margin-bottom: 16px;">
+                <a href="quizzes.html" class="nav-link">← Back to Practice Quizzes</a>
+            </div>
+
+            <div class="quiz-workspace">
+                <div class="quiz-main">
+                    <div class="header-card">
+                        <div class="portal-header-top" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                            <div>
+                                <h1 id="quiz-title">Loading Quiz...</h1>
+                                <p>Attempt as many questions as you like and click Submit to see your score and detailed explanations.</p>
+                            </div>
+                            <div class="view-count">Views: <span id="visitor-count">...</span></div>
+                        </div>
+
+                        <div id="quiz-header-actions" class="quiz-header-actions">
+                            <button id="manual-save-btn" class="btn btn-secondary btn-small btn-icon" onclick="if(quizApp) quizApp.manualSave()" title="Save Progress">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                Save Progress
+                            </button>
+                            <button id="resume-retake-btn" class="btn btn-secondary btn-small btn-icon" onclick="if(quizApp) quizApp.clearStateAndReload()" title="Clear answers and start over">
+                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+                                Reset Answers
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="status-msg">Fetching configuration...</div>
+
+                    <div id="results" class="result-section">
+                        <h2>Your Score: <span id="score">0</span> / <span id="total-qs">0</span></h2>
+                        <p>Scroll down to review the explanations for each question.</p>
+
+                        <p id="guest-score-promo" class="guest-promo-msg">
+                            <a href="javascript:void(0)" onclick="document.getElementById('auth-modal').style.display='flex'">Register / Log in</a> to save your top score, resume your quiz, and track progress.
+                        </p>
+
+                        <button class="btn btn-primary retake-btn" onclick="location.reload()">Retake Quiz</button>
+                    </div>
+
+                    <form id="quizForm">
+                        <div id="questions-container"></div>
+                        <button type="button" class="btn btn-primary submit-btn" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+                    </form>
+                </div>
+
+                <!-- STICKY QUESTION NAVIGATOR SIDEBAR -->
+                <aside class="quiz-sidebar" id="quiz-sidebar" style="display: none;">
+                    <div class="sidebar-card">
+                        <h3>
+                            <span>Question Navigator</span>
+                            <span id="sidebar-progress-text" style="font-size: 12px; color: var(--hover-green);">0 / 0</span>
+                        </h3>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="sidebar-progress-fill"></div>
+                        </div>
+                        <div class="q-nav-grid" id="q-nav-grid"></div>
+                        <div class="sidebar-actions">
+                            <button type="button" class="btn btn-primary" id="sidebar-submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+                            <a href="quizzes.html" class="btn btn-ghost btn-small">All Quizzes</a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass" />
+                    <span><strong>ForwardPass</strong> — AI &amp; Generative AI Learning Portal</span>
+                </div>
+                <div class="footer-links">
+                    <a href="index.html">Roadmap</a>
+                    <a href="quizzes.html">Practice Quizzes</a>
+                    <a href="resources.html">Study Resources</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/view-counter.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/quiz.js"></script>
+    </body>
+</html>

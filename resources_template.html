@@ -1,73 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Study Resources</title>
-        <meta name="description" content="Study resources related to the quizzes." />
-        <link rel="stylesheet" href="css/common.css" />
-        <link rel="stylesheet" href="css/resources.css" />
-    </head>
-    <body class="page-shell">
-        <div id="resource-modal" class="modal-overlay">
-            <div class="modal-content" style="max-width: 700px;">
-                <h2 id="res-modal-title">Add Resource Group</h2>
-                <input type="hidden" id="res-edit-key">
-                <div class="form-group"><label>Group Title</label><input type="text" id="cms-res-title" placeholder="e.g. 1. Classical Machine Learning"></div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Links / Sub-resources</h3>
-                    <button class="btn btn-secondary btn-small" onclick="window.resourcesApp.addSubResourceRow(undefined, document.getElementById('sub-resources-container').firstElementChild)">+ Add at Top</button>
-                </div>
-                <div id="sub-resources-container"></div>
-                <button class="btn btn-secondary" style="margin-top:10px; width:100%;" onclick="window.resourcesApp.addSubResourceRow()">+ Add Link at Bottom</button>
-
-                <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="document.getElementById('resource-modal').style.display='none'">Cancel</button>
-                    <button class="btn btn-primary" id="save-res-btn">Save Resource Group</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="page-content page-container">
-            <!-- Top Nav Area combining Back Link and Auth Links -->
-            <div class="top-nav-bar">
-                <a href="index.html" class="nav-link">← Back to Portal</a>
-                
-                <div class="auth-area">
-                    <div class="auth-info" id="auth-status">Checking session...</div>
-                    <div id="auth-actions"></div>
-                </div>
-            </div>
-            
-            <div class="header-card">
-                <div class="view-count" style="white-space: nowrap;">Views: <span id="visitor-count">...</span> &nbsp;|&nbsp; Downloads: <span id="download-count">0</span></div>
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-top: 15px;">
-                    <div>
-                        <h1 style="margin: 0 0 5px 0; padding: 0;">Study Resources</h1>
-                        <p style="margin: 0;">Review the materials below to assist with your learning.</p>
-                    </div>
-                    <div style="display: flex; gap: 10px;">
-                        <button class="btn btn-primary admin-only" onclick="window.resourcesApp.openResourceModal()">+ Add Resource Group</button>
-                        <button id="download-btn" class="btn btn-secondary btn-icon">Save <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></button>
-                    </div>
-                </div>
-            </div>
-            <div id="status-msg">Fetching resources...</div>
-            <div id="error-container" class="error-box"></div>
-            <div id="resources-container"></div>
-        </div>
-
-        <!-- Scripts -->
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-        <script src="js/firebase-config.js"></script>
-        <script src="js/app-check.js"></script>
-        <script src="js/view-counter.js"></script>
-        <script src="js/auth.js"></script>
-        <script src="js/app-bootstrap.js"></script>
-        <script src="js/resources.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8" />
+    <title>Redirecting to ForwardPass Resources...</title>
+    <script>
+        window.location.replace("resources.html" + window.location.search + window.location.hash);
+    </script>
+</head>
+<body style="background:#020506; color:#cbd5e1; font-family:sans-serif; padding:40px; text-align:center;">
+    <p>Redirecting to <a href="resources.html" style="color:#00e6b8;">ForwardPass Resources</a>...</p>
+</body>
 </html>

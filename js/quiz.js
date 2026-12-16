@@ -51,6 +51,7 @@ class QuizApp {
       if (!infoSnap.exists()) return this.showNotFound();
 
       const quizInfo = infoSnap.val();
+      document.title = `${quizInfo.title} — ForwardPass`;
       document.getElementById("quiz-title").innerText = quizInfo.title;
       this.setStatus("Fetching quiz data...");
 
@@ -94,10 +95,51 @@ class QuizApp {
 
   buildQuiz() {
     const container = document.getElementById("questions-container");
+    const navGrid = document.getElementById("q-nav-grid");
+    const sidebar = document.getElementById("quiz-sidebar");
+
     this.quizData.forEach((question, index) => {
       container.appendChild(this.buildQuestionCard(question, index));
+      if (navGrid) {
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "q-nav-btn";
+        navBtn.id = `q-nav-${index}`;
+        navBtn.innerText = String(index + 1);
+        navBtn.addEventListener("click", () => {
+          document.getElementById(`card-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        navGrid.appendChild(navBtn);
+      }
     });
-    document.getElementById("submitBtn").style.display = "block";
+
+    if (sidebar) sidebar.style.display = "flex";
+    this.updateSidebarProgress();
+    document.getElementById("submitBtn").style.display = "inline-flex";
+  }
+
+  updateSidebarProgress() {
+    if (!this.quizData || this.quizData.length === 0) return;
+    let answered = 0;
+    this.quizData.forEach((_, index) => {
+      const val = this.getSelectedValue(index);
+      const navBtn = document.getElementById(`q-nav-${index}`);
+      if (val !== -1) {
+        answered++;
+        if (navBtn && !navBtn.classList.contains("correct") && !navBtn.classList.contains("incorrect")) {
+          navBtn.classList.add("answered");
+        }
+      } else if (navBtn) {
+        navBtn.classList.remove("answered");
+      }
+    });
+
+    const total = this.quizData.length;
+    const pct = Math.round((answered / total) * 100);
+    const textEl = document.getElementById("sidebar-progress-text");
+    const fillEl = document.getElementById("sidebar-progress-fill");
+    if (textEl) textEl.innerText = `${answered} / ${total}`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
   }
 
   buildQuestionCard(question, index) {
@@ -131,6 +173,7 @@ class QuizApp {
     radio.type = "radio";
     radio.name = `question_${questionIndex}`;
     radio.value = String(optIndex);
+    radio.addEventListener("change", () => this.updateSidebarProgress());
 
     label.appendChild(radio);
     label.appendChild(document.createTextNode(optionText));
@@ -142,6 +185,7 @@ class QuizApp {
        const radio = document.querySelector(`input[name="question_${qIndex}"][value="${optIndex}"]`);
        if (radio) radio.checked = true;
     }
+    this.updateSidebarProgress();
   }
 
   async startAutoSave() {
@@ -184,16 +228,25 @@ class QuizApp {
   _gradeQuestion(index, question) {
     const selectedValue = this.getSelectedValue(index);
     const expBox = document.getElementById(`exp-${index}`);
+    const navBtn = document.getElementById(`q-nav-${index}`);
     expBox.style.display = "block";
 
     if (selectedValue === question.answer) {
       expBox.classList.add("correct");
       expBox.innerHTML = `<strong>Correct!</strong> ${question.explanation}`;
+      if (navBtn) {
+        navBtn.classList.remove("answered", "incorrect");
+        navBtn.classList.add("correct");
+      }
       return 1;
     } else {
       expBox.classList.remove("correct");
       const answerText = question.options[question.answer];
       expBox.innerHTML = `<strong>Incorrect or Unanswered.</strong> The correct answer is: <em>${answerText}</em>.<br><br><strong>Explanation:</strong> ${question.explanation}`;
+      if (navBtn) {
+        navBtn.classList.remove("answered", "correct");
+        navBtn.classList.add("incorrect");
+      }
       return 0;
     }
   }
@@ -222,6 +275,8 @@ class QuizApp {
     document.getElementById("results").style.display = "block";
     document.getElementById("questions-container").classList.add("disabled-form");
     document.getElementById("submitBtn").style.display = "none";
+    const sidebarSubmit = document.getElementById("sidebar-submit-btn");
+    if (sidebarSubmit) sidebarSubmit.style.display = "none";
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

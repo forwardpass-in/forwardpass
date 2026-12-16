@@ -1,32 +1,63 @@
-.portal-page {
-    padding: 48px 20px;
+.portal-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
-.portal-container .header-card {
-    padding: 36px 32px 32px;
-    text-align: center;
-}
-
-.portal-container .header-card p {
-    margin-bottom: 20px;
+.portal-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
 }
 
 #loading {
+    grid-column: 1 / -1;
     text-align: center;
     color: var(--text-secondary);
     font-size: 14px;
-    padding: 40px 0;
+    padding: 48px 0;
 }
 
-.quiz-card {
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease;
+/* Responsive Full-Page Quiz Grid */
+#quiz-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
 }
 
-.quiz-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--secondary-accent);
+#quiz-list .quiz-card {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#quiz-list .restricted-box,
+#quiz-list .error-text {
+    grid-column: 1 / -1;
+}
+
+.quiz-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.quiz-index-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.1);
+    border: 1px solid rgba(0, 230, 184, 0.25);
+    padding: 3px 9px;
+    border-radius: 999px;
 }
 
 .action-links {
@@ -38,28 +69,28 @@
 /* Elegant Quiz Card Adjustments with Glass */
 .smart-badge {
     padding: 4px 12px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    white-space: nowrap; 
-    
-    /* Dynamically controlled by portal.js (Red, Yellow, Teal, Green) */
+    white-space: nowrap;
     color: var(--badge-color, var(--hover-green));
-    border: 1px solid var(--badge-color, rgba(0, 230, 184, 0.3));
-    
-    /* Restored the progress bar gradient fill, blending into a dark translucent glass */
+    border: 1px solid var(--badge-color, rgba(0, 230, 184, 0.35));
     background: linear-gradient(
-        to right, 
-        var(--badge-bg-fill, rgba(0, 230, 184, 0.15)) var(--fill-percent, 0%), 
-        rgba(8, 15, 17, 0.4) var(--fill-percent, 0%)
+        to right,
+        var(--badge-bg-fill, rgba(0, 230, 184, 0.16)) var(--fill-percent, 0%),
+        rgba(8, 15, 17, 0.45) var(--fill-percent, 0%)
     );
-    
-    /* Retains the modern liquid glass feel */
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(6px);
 }
 
 .fallback-badge {
     background: rgba(74, 124, 123, 0.15);
-    color: var(--primary-accent);
-    border: 1px solid rgba(74, 124, 123, 0.3);
+    color: var(--secondary-accent);
+    border: 1px solid rgba(74, 124, 123, 0.35);
+}
+
+@media (max-width: 480px) {
+    #quiz-list {
+        grid-template-columns: 1fr;
+    }
 }

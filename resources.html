@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Study Resources — ForwardPass</title>
+        <meta name="description" content="Curated AI study resources, Colab code workspaces, and video courses on ForwardPass." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/resources.css" />
+    </head>
+    <body class="page-shell">
+        <div id="resource-modal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 700px;">
+                <h2 id="res-modal-title">Add Resource Group</h2>
+                <input type="hidden" id="res-edit-key" />
+                <div class="form-group"><label>Group Title</label><input type="text" id="cms-res-title" placeholder="e.g. 1. Classical Machine Learning" /></div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Links / Sub-resources</h3>
+                    <button class="btn btn-secondary btn-small" onclick="window.resourcesApp.addSubResourceRow(undefined, document.getElementById('sub-resources-container').firstElementChild)">+ Add at Top</button>
+                </div>
+                <div id="sub-resources-container"></div>
+                <button class="btn btn-secondary" style="margin-top:10px; width:100%;" onclick="window.resourcesApp.addSubResourceRow()">+ Add Link at Bottom</button>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="document.getElementById('resource-modal').style.display='none'">Cancel</button>
+                    <button class="btn btn-primary" id="save-res-btn">Save Resource Group</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STICKY LIQUID GLASS NAVBAR -->
+        <header class="navbar">
+            <div class="navbar-inner">
+                <a href="index.html" class="brand-link">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
+                    <div class="brand-text">
+                        <span class="brand-name">Forward<span>Pass</span></span>
+                        <span class="brand-tagline">AI Engineering Hub</span>
+                    </div>
+                </a>
+
+                <nav class="nav-links" id="primary-nav">
+                    <a href="index.html" class="nav-item">Roadmap</a>
+                    <a href="quizzes.html" class="nav-item">Practice Quizzes</a>
+                    <a href="resources.html" class="nav-item" data-nav-type="standard">Study Resources</a>
+                    <a href="resources.html?type=workspace" class="nav-item" data-nav-type="workspace">Code Workspace</a>
+                    <a href="resources.html?type=courses" class="nav-item" data-nav-type="courses">Video Courses</a>
+                </nav>
+
+                <div class="nav-right">
+                    <div class="auth-area">
+                        <div class="auth-info" id="auth-status"></div>
+                        <div id="auth-actions"></div>
+                    </div>
+                    <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('primary-nav').classList.toggle('open')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content page-container">
+            <div class="header-card">
+                <div class="resources-header-top">
+                    <div>
+                        <h1 style="margin: 0 0 6px 0;">Study Resources</h1>
+                        <p data-dynamic-desc="true">Review the materials below to assist with your learning.</p>
+                    </div>
+                    <div class="view-count">Views: <span id="visitor-count">...</span> &nbsp;|&nbsp; Downloads: <span id="download-count">0</span></div>
+                </div>
+
+                <div class="resources-header-actions">
+                    <button class="btn btn-primary admin-only" onclick="window.resourcesApp.openResourceModal()">+ Add Resource Group</button>
+                    <button id="download-btn" class="btn btn-secondary btn-icon">
+                        Save Offline
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-row">
+                <div class="filter-pills">
+                    <a href="resources.html" class="filter-pill" data-tab-type="standard" style="text-decoration:none;">Study Resources</a>
+                    <a href="resources.html?type=workspace" class="filter-pill" data-tab-type="workspace" style="text-decoration:none;">Code Workspace</a>
+                    <a href="resources.html?type=courses" class="filter-pill" data-tab-type="courses" style="text-decoration:none;">Video Courses</a>
+                </div>
+
+                <div class="search-box">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="resource-search" class="search-input" placeholder="Search topics, notebooks, or links..." />
+                </div>
+            </div>
+
+            <div id="status-msg">Fetching resources...</div>
+            <div id="error-container" class="error-box"></div>
+            <div id="resources-container"></div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass" />
+                    <span><strong>ForwardPass</strong> — AI &amp; Generative AI Learning Portal</span>
+                </div>
+                <div class="footer-links">
+                    <a href="index.html">Roadmap</a>
+                    <a href="quizzes.html">Practice Quizzes</a>
+                    <a href="resources.html">Study Resources</a>
+                    <a href="resources.html?type=workspace">Code Workspace</a>
+                    <a href="resources.html?type=courses">Video Courses</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/view-counter.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/resources.js"></script>
+    </body>
+</html>

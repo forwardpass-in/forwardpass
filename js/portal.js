@@ -10,8 +10,36 @@ class PortalApp {
         workspace: { id: "workspace", title: "Code Workspace", db_node: "code_workspace", quiz_key: "workspace_keys" },
         courses: { id: "courses", title: "Video Courses", db_node: "courses", quiz_key: "course_keys" }
     };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    this.activeFilter = urlParams.get("filter") || "all";
+    this.searchQuery = "";
     
     document.getElementById('save-quiz-btn').addEventListener('click', () => this.saveQuiz());
+    this.bindFilters();
+  }
+
+  bindFilters() {
+    document.querySelectorAll('.filter-pill[data-quiz-filter]').forEach(btn => {
+      if (btn.dataset.quizFilter === this.activeFilter) {
+        document.querySelectorAll('.filter-pill[data-quiz-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill[data-quiz-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.activeFilter = btn.dataset.quizFilter;
+        if (this.dataLoaded) this.renderQuizzes();
+      });
+    });
+
+    const searchInput = document.getElementById('quiz-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value.trim().toLowerCase();
+        if (this.dataLoaded) this.renderQuizzes();
+      });
+    }
   }
 
   init() {
@@ -85,8 +113,22 @@ class PortalApp {
     const sortedKeys = Object.keys(this.quizConfigData)
       .filter(k => k !== 'null')
       .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+    const filteredKeys = sortedKeys.filter(key => {
+      const title = (this.quizConfigData[key]?.title || "").toLowerCase();
+      if (this.searchQuery && !title.includes(this.searchQuery)) return false;
+      if (this.activeFilter === "mlp") return title.includes("mlp") || title.includes("gd") || title.includes("act");
+      if (this.activeFilter === "rnn") return title.includes("rnn") || title.includes("attention");
+      if (this.activeFilter === "transformers") return title.includes("transformer");
+      return true;
+    });
+
+    if (filteredKeys.length === 0) {
+      this.listContainer.innerHTML = `<div class="glass-card" style="grid-column: 1 / -1; text-align:center;"><p style="margin:0; color:var(--text-secondary);">No quizzes match the current filter.</p></div>`;
+      return;
+    }
     
-    sortedKeys.forEach((key) => {
+    filteredKeys.forEach((key) => {
       this.listContainer.appendChild(this.buildQuizCard(key, this.quizConfigData[key]));
     });
 
@@ -143,23 +185,28 @@ class PortalApp {
     for (const [tId, tConf] of Object.entries(this.resourceTypes)) {
         if (quizData[tConf.quiz_key]?.length > 0) {
             const uParam = tId === 'standard' ? '' : `type=${tId}&`;
-            dynamicButtonsHTML += `<a href="resources_template.html?${uParam}quiz_key=${encodeURIComponent(key)}" class="btn btn-secondary">${tConf.title}</a> `;
+            dynamicButtonsHTML += `<a href="resources.html?${uParam}quiz_key=${encodeURIComponent(key)}" class="btn btn-secondary btn-small">${tConf.title}</a> `;
         }
     }
     
     card.innerHTML = `
-      <div class="card-header-flex">
-        <h2 class="card-title-text">${quizData.title}</h2>
-        ${scoreDisplayHTML}
+      <div>
+        <div class="quiz-card-meta">
+          <span class="quiz-index-pill">Module Quiz #${key}</span>
+        </div>
+        <div class="card-header-flex">
+          <h2 class="card-title-text">${quizData.title}</h2>
+          ${scoreDisplayHTML}
+        </div>
       </div>
       <div class="action-links-wrapper">
         <div class="action-links-left">
-          <a href="quiz_template.html?quiz_key=${encodeURIComponent(key)}" class="btn btn-primary">${attemptText}</a>
+          <a href="quiz.html?quiz_key=${encodeURIComponent(key)}" class="btn btn-primary btn-small">${attemptText}</a>
           ${dynamicButtonsHTML}
-          <button class="btn btn-secondary admin-only" onclick="window.portalApp.openQuizModal('${key}')">Edit Quiz</button>
+          <button class="btn btn-secondary btn-small admin-only" onclick="window.portalApp.openQuizModal('${key}')">Edit</button>
         </div>
-        <button class="btn btn-secondary download-quiz-btn btn-icon" data-key="${key}" title="Save for Offline Use">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <button class="btn btn-secondary btn-small download-quiz-btn btn-icon" data-key="${key}" title="Save for Offline Use">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         </button>
       </div>
     `;

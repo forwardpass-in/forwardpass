@@ -25,8 +25,16 @@ class ResourcesApp {
     this.quizTitle = null;     
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
+    this.searchQuery = "";
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
+    const searchInput = document.getElementById('resource-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value.trim().toLowerCase();
+        if (this.dataLoaded) this.renderResources(this.resourceDataRaw);
+      });
+    }
   }
 
   init() {
@@ -60,13 +68,23 @@ class ResourcesApp {
   }
 
   renderHeaders() {
-    document.title = this.pageTitleName;
+    document.title = `${this.pageTitleName} — ForwardPass`;
     const h1 = document.querySelector('.header-card h1');
     if (h1) h1.innerText = this.pageTitleName;
 
+    // Highlight active navbar item and tab pill
+    document.querySelectorAll('.nav-item[data-nav-type]').forEach(el => {
+      el.classList.toggle('active', el.dataset.navType === this.typeId);
+    });
+    document.querySelectorAll('.filter-pill[data-tab-type]').forEach(el => {
+      el.classList.toggle('active', el.dataset.tabType === this.typeId);
+      const tId = el.dataset.tabType;
+      const uParam = tId === 'standard' ? '' : `type=${tId}&`;
+      el.href = this.quizKey ? `resources.html?${uParam}quiz_key=${this.quizKey}` : (tId === 'standard' ? 'resources.html' : `resources.html?type=${tId}`);
+    });
+
     const pList = document.querySelectorAll('.header-card p');
     pList.forEach(p => {
-        // Only target the main description, not the view count
         if (p.innerText.includes("Review the materials") || p.innerText.includes("Access") || p.dataset.dynamicDesc) {
             p.innerText = this.activeConfig.desc;
             p.dataset.dynamicDesc = "true"; 
@@ -77,31 +95,14 @@ class ResourcesApp {
     if (dlBtn && dlBtn.parentElement) {
         const headerFlex = dlBtn.parentElement;
 
-        // Clear existing dynamically injected buttons to prevent duplicates
         document.querySelectorAll('.injected-nav-btn').forEach(e => e.remove());
 
-        // 1. Inject Practice Quizzes Button FIRST (Leftmost)
         const practiceBtn = document.createElement("a");
         practiceBtn.id = "practice-quizzes-btn";
-        practiceBtn.href = "index.html";
+        practiceBtn.href = "quizzes.html";
         practiceBtn.className = "btn btn-secondary injected-nav-btn";
         practiceBtn.innerText = "Practice Quizzes";
         headerFlex.insertBefore(practiceBtn, headerFlex.firstChild);
-
-        // 2. Loop through all resource types to generate sibling cross-links
-        let lastInserted = practiceBtn;
-        for (const [tId, tConf] of Object.entries(this.resourceTypes)) {
-            // Only inject buttons for the *other* workspaces
-            if (tId !== this.typeId) {
-                const toggleBtn = document.createElement("a");
-                toggleBtn.className = "btn btn-secondary injected-nav-btn";
-                const uParam = tId === 'standard' ? '' : `type=${tId}&`;
-                toggleBtn.href = this.quizKey ? `resources_template.html?${uParam}quiz_key=${this.quizKey}` : (tId === 'standard' ? 'resources_template.html' : `resources_template.html?type=${tId}`);
-                toggleBtn.innerText = tConf.title;
-                headerFlex.insertBefore(toggleBtn, lastInserted.nextSibling);
-                lastInserted = toggleBtn;
-            }
-        }
     }
   }
 
@@ -192,12 +193,24 @@ class ResourcesApp {
 
     keysToRender.forEach((key) => {
       if (data[key]) {
+          if (this.searchQuery) {
+              const group = data[key];
+              const groupText = `${group.title} ${(group.resources || []).map(r => `${r.title || ''} ${r.desc || ''}`).join(' ')}`.toLowerCase();
+              if (!groupText.includes(this.searchQuery)) return;
+          }
           this.container.appendChild(this.buildResourceCard(key, data[key]));
           if (isAdmin) {
               this.container.appendChild(this.buildInsertButton(key));
           }
       }
     });
+
+    if (this.container.children.length === 0 || (isAdmin && this.container.children.length === 1)) {
+      const emptyMsg = document.createElement('p');
+      emptyMsg.className = "resource-empty-message";
+      emptyMsg.innerText = this.searchQuery ? `No resources match "${this.searchQuery}".` : `No ${this.pageTitleName.toLowerCase()} currently available.`;
+      this.container.appendChild(emptyMsg);
+    }
   }
 
   buildResourceCard(key, group) {

@@ -273,8 +273,8 @@ class AuthManager {
       const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); margin-left: 10px; text-decoration: underline;">[Verify Email]</a>` : '';
       const cleanupLink = this.userProfile?.role === 'admin' ? ` <a href="javascript:void(0)" onclick="if(window.runClientCleanup) window.runClientCleanup()" style="font-size:12px; color:var(--red-text); margin-left: 10px; text-decoration: underline;" title="Clean orphaned DB records">[Cleanup]</a>` : '';
       
-      if (authStatus) authStatus.innerHTML = `Hi, <strong style="color: var(--text-primary);">${this.userProfile.username || 'User'}</strong> ${badge}${cleanupLink}${verifyLink}`;
-      if (authActions) authActions.innerHTML = `<a href="javascript:void(0)" class="nav-link" onclick="window.authManager.logout()">Logout</a>`;
+      if (authStatus) authStatus.innerHTML = `Hi, <strong style="color: var(--text-heading);">${this.userProfile.username || 'User'}</strong> ${badge}${cleanupLink}${verifyLink}`;
+      if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
       
     } else {
@@ -284,7 +284,7 @@ class AuthManager {
       document.body.classList.remove('admin-mode');
       
       if (authStatus) authStatus.innerHTML = ``;
-      if (authActions) authActions.innerHTML = `<a href="javascript:void(0)" class="nav-link" onclick="document.getElementById('auth-modal').style.display='flex'">Login / Register</a>`;
+      if (authActions) authActions.innerHTML = `<button class="btn btn-primary btn-small" onclick="document.getElementById('auth-modal').style.display='flex'">Login / Register</button>`;
     }
     
     document.dispatchEvent(new CustomEvent('auth-resolved'));

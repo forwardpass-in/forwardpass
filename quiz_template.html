@@ -1,73 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Quiz</title>
-        <meta name="description" content="Attempt a quiz and review your results." />
-        <link rel="stylesheet" href="css/common.css" />
-        <link rel="stylesheet" href="css/quiz.css" />
-    </head>
-    <body>
-        <div class="page-content form-container">
-            <!-- Top Nav Area combining Back Link and Auth Links -->
-            <div class="top-nav-bar">
-                <a href="index.html" class="nav-link">← Back to Portal</a>
-                
-                <div class="auth-area">
-                    <div class="auth-info" id="auth-status">Checking session...</div>
-                    <div id="auth-actions"></div>
-                </div>
-            </div>
-            
-            <div class="header-card">
-                <div class="view-count">Views: <span id="visitor-count">...</span></div>
-
-                <h1 id="quiz-title">Loading Quiz...</h1>
-                <p>Attempt as many questions as you like and click Submit<br>to see your score and explanations.</p>
-
-                <!-- MOVED: Placed below the text for natural mobile flow -->
-                <div id="quiz-header-actions" class="quiz-header-actions">
-                    <button id="manual-save-btn" class="btn btn-secondary btn-icon" onclick="if(quizApp) quizApp.manualSave()" title="Save Progress">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                        Save
-                    </button>
-                    <button id="resume-retake-btn" class="btn btn-secondary btn-icon" onclick="if(quizApp) quizApp.clearStateAndReload()" title="Clear answers and start over">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
-                        Reset
-                    </button>
-                </div>
-            </div>
-            
-            <div id="status-msg">Fetching configuration...</div>
-            
-            <div id="results" class="result-section">
-                <h2>Your Score: <span id="score">0</span> / <span id="total-qs">0</span></h2>
-                <p>Scroll down to review the explanations for the questions.</p>
-
-                <p id="guest-score-promo" class="guest-promo-msg">
-                    <a href="javascript:void(0)" onclick="document.getElementById('auth-modal').style.display='flex'">Register/Log in</a> to save your top score, resume your quiz, and track progress.
-                </p>
-
-                <button class="btn btn-primary submit-btn retake-btn" onclick="location.reload()">Retake Quiz</button>
-            </div>
-            
-            <form id="quizForm">
-                <div id="questions-container"></div>
-                <button type="button" class="btn btn-primary submit-btn" id="submitBtn" onclick="submitQuiz()">Submit</button>
-            </form>
-        </div>
-
-        <!-- Scripts -->
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-        <script src="js/firebase-config.js"></script>
-        <script src="js/app-check.js"></script>
-        <script src="js/view-counter.js"></script>
-        <script src="js/auth.js"></script>
-        <script src="js/app-bootstrap.js"></script>
-        <script src="js/quiz.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8" />
+    <title>Redirecting to ForwardPass Quiz...</title>
+    <script>
+        window.location.replace("quiz.html" + window.location.search + window.location.hash);
+    </script>
+</head>
+<body style="background:#020506; color:#cbd5e1; font-family:sans-serif; padding:40px; text-align:center;">
+    <p>Redirecting to <a href="quiz.html" style="color:#00e6b8;">ForwardPass Quiz</a>...</p>
+</body>
 </html>
