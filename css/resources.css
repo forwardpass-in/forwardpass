@@ -13,24 +13,21 @@
     margin-top: 20px;
 }
 
-/* Masonry Multi-Column Layout (eliminates empty vertical gaps) */
+/* Single-Column Card Flow */
 #resources-container {
-    column-count: 2;
-    column-gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 #resources-container .resource-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 20px;
-    display: inline-block;
+    margin-bottom: 0;
     width: 100%;
 }
 
 #resources-container .insert-btn-wrapper,
 #resources-container .restricted-box,
 #resources-container .resource-empty-message {
-    column-span: all;
     width: 100%;
 }
 

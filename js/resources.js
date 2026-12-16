@@ -28,6 +28,7 @@ class ResourcesApp {
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
     this.searchQuery = "";
+    this.activeModuleFilter = urlParams.get("module") || "all";
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
     const searchInput = document.getElementById('resource-search');
@@ -74,15 +75,9 @@ class ResourcesApp {
     const h1 = document.querySelector('.header-card h1');
     if (h1) h1.innerText = this.pageTitleName;
 
-    // Highlight active navbar item and tab pill
+    // Highlight active navbar item
     document.querySelectorAll('.nav-item[data-nav-type]').forEach(el => {
       el.classList.toggle('active', el.dataset.navType === this.typeId);
-    });
-    document.querySelectorAll('.filter-pill[data-tab-type]').forEach(el => {
-      el.classList.toggle('active', el.dataset.tabType === this.typeId);
-      const tId = el.dataset.tabType;
-      const uParam = tId === 'standard' ? '' : `type=${tId}&`;
-      el.href = this.quizKey ? `resources.html?${uParam}quiz_key=${this.quizKey}` : (tId === 'standard' ? 'resources.html' : `resources.html?type=${tId}`);
     });
 
     const pList = document.querySelectorAll('.header-card p');
@@ -92,20 +87,6 @@ class ResourcesApp {
             p.dataset.dynamicDesc = "true"; 
         }
     });
-
-    const dlBtn = document.getElementById("download-btn");
-    if (dlBtn && dlBtn.parentElement) {
-        const headerFlex = dlBtn.parentElement;
-
-        document.querySelectorAll('.injected-nav-btn').forEach(e => e.remove());
-
-        const practiceBtn = document.createElement("a");
-        practiceBtn.id = "practice-quizzes-btn";
-        practiceBtn.href = "quizzes.html";
-        practiceBtn.className = "btn btn-secondary injected-nav-btn";
-        practiceBtn.innerText = "Practice Quizzes";
-        headerFlex.insertBefore(practiceBtn, headerFlex.firstChild);
-    }
   }
 
   async loadResources() {
@@ -174,10 +155,63 @@ class ResourcesApp {
     }
   }
 
+  _matchesModuleFilter(title, filterId) {
+    if (filterId === "all") return true;
+    const t = (title || "").toLowerCase();
+    if (filterId === "prereq") return t.includes("pre-requisite") || t.includes("prerequisite");
+    if (filterId === "mod1") return t.includes("module-1") || t.includes("module 1");
+    if (filterId === "mod2") return t.includes("module-2") || t.includes("module 2");
+    if (filterId === "mod3") return t.includes("module-3") || t.includes("module 3");
+    if (filterId === "appendix") return t.includes("appendix");
+    if (filterId === "projects") return t.includes("project");
+    return true;
+  }
+
+  _buildModuleFilters(data, keysToRender) {
+    const pillContainer = document.getElementById("module-filter-pills");
+    if (!pillContainer) return;
+
+    const candidates = [
+      { id: "all", label: "All" },
+      { id: "prereq", label: "Pre-requisites" },
+      { id: "mod1", label: "Module 1" },
+      { id: "mod2", label: "Module 2" },
+      { id: "mod3", label: "Module 3" },
+      { id: "appendix", label: "Appendix" },
+      { id: "projects", label: "Projects" }
+    ];
+
+    const available = candidates.filter((c) => {
+      if (c.id === "all") return true;
+      return keysToRender.some((k) => data[k] && this._matchesModuleFilter(data[k].title, c.id));
+    });
+
+    if (available.length <= 1) {
+      pillContainer.innerHTML = "";
+      return;
+    }
+
+    pillContainer.innerHTML = available
+      .map(
+        (c) =>
+          `<button type="button" class="filter-pill ${this.activeModuleFilter === c.id ? "active" : ""}" data-mod-filter="${c.id}">${c.label}</button>`
+      )
+      .join("");
+
+    pillContainer.querySelectorAll(".filter-pill[data-mod-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.activeModuleFilter = btn.dataset.modFilter;
+        this.renderResources(this.resourceDataRaw);
+      });
+    });
+  }
+
   renderResources(data) {
     this.resourceDataRaw = data;
     this.container.innerHTML = "";
     const keysToRender = this.requestedKeys || Object.keys(data).filter(k => k !== 'null');
+
+    this._buildModuleFilters(data, keysToRender);
 
     const isAdmin = window.authManager && window.authManager.userProfile && window.authManager.userProfile.role === 'admin';
 
@@ -195,6 +229,7 @@ class ResourcesApp {
 
     keysToRender.forEach((key) => {
       if (data[key]) {
+          if (!this._matchesModuleFilter(data[key].title, this.activeModuleFilter)) return;
           if (this.searchQuery) {
               const group = data[key];
               const groupText = `${group.title} ${(group.resources || []).map(r => `${r.title || ''} ${r.desc || ''}`).join(' ')}`.toLowerCase();

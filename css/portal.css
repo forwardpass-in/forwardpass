@@ -21,11 +21,11 @@
     padding: 48px 0;
 }
 
-/* Responsive Full-Page Quiz Grid */
+/* Single-Column Card Flow */
 #quiz-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 #quiz-list .quiz-card {

@@ -126,11 +126,11 @@
     font-size: 14px;
 }
 
-/* --- CLEAN ROADMAP GRID --- */
+/* --- CLEAN SINGLE-COLUMN ROADMAP FLOW --- */
 .roadmap-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .module-card {

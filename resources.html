@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Study Resources — ForwardPass</title>
-        <meta name="description" content="Curated AI study resources, Colab code workspaces, and video courses on ForwardPass." />
+        <meta name="description" content="Curated AI study resources, Colab code workspaces, and course series on ForwardPass." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/resources.css" />
@@ -84,13 +84,7 @@
             </div>
 
             <div class="toolbar-row">
-                <div class="filter-pills">
-                    <a href="resources.html?type=courses" class="filter-pill" data-tab-type="courses" style="text-decoration:none;">Course Series</a>
-                    <a href="resources.html?type=workshops" class="filter-pill" data-tab-type="workshops" style="text-decoration:none;"><span class="live-dot"></span>Live Workshops</a>
-                    <a href="resources.html?type=cohorts" class="filter-pill" data-tab-type="cohorts" style="text-decoration:none;">Cohorts</a>
-                    <a href="resources.html" class="filter-pill" data-tab-type="standard" style="text-decoration:none;">Study Resources</a>
-                    <a href="resources.html?type=workspace" class="filter-pill" data-tab-type="workspace" style="text-decoration:none;">Code Workspace</a>
-                </div>
+                <div class="filter-pills" id="module-filter-pills" role="tablist" aria-label="Filter by module"></div>
 
                 <div class="search-box">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
