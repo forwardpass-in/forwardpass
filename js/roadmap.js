@@ -11,7 +11,7 @@ const ROADMAP_MODULES = [
     quizKeys: [],
     links: [
       { label: "Study Resources", href: "resources.html", primary: true },
-      { label: "Python Video Course", href: "resources.html?type=courses", primary: false }
+      { label: "Python Course Series", href: "resources.html?type=courses", primary: false }
     ]
   },
   {

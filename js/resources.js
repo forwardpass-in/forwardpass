@@ -6,7 +6,9 @@ class ResourcesApp {
     this.resourceTypes = {
         standard: { id: "standard", title: "Study Resources", db_node: "resources", quiz_key: "resources_keys", desc: "Review the materials below to assist with your learning.", view_path: "resources", dl_path: "resources" },
         workspace: { id: "workspace", title: "Code Workspace", db_node: "code_workspace", quiz_key: "workspace_keys", desc: "Access Python notebooks, hands-on coding labs, and GitHub projects.", view_path: "workspace", dl_path: "workspace" },
-        courses: { id: "courses", title: "Video Courses", db_node: "courses", quiz_key: "course_keys", desc: "Access video lectures and course materials.", view_path: "courses", dl_path: "courses" }
+        courses: { id: "courses", title: "Course Series", db_node: "courses", quiz_key: "course_keys", desc: "Access structured lecture series and course materials.", view_path: "courses", dl_path: "courses" },
+        workshops: { id: "workshops", title: "AI Workshops", db_node: "workshops", quiz_key: "workshop_keys", desc: "Hands-on AI workshops, live build sessions, and guided labs.", view_path: "workshops", dl_path: "workshops" },
+        cohorts: { id: "cohorts", title: "Cohorts", db_node: "cohorts", quiz_key: "cohort_keys", desc: "Cohort schedules, peer study tracks, and group milestones.", view_path: "cohorts", dl_path: "cohorts" }
     };
     
     const urlParams = new URLSearchParams(window.location.search);
@@ -243,16 +245,57 @@ class ResourcesApp {
     return wrapper;
   }
 
+  _getResourceIcon(res) {
+    const text = `${res.link || ''} ${res.title || ''} ${res.desc || ''}`.toLowerCase();
+    // Video
+    if (/youtube\.com|youtu\.be|vimeo\.com|recording|video|lecture|playlist/.test(text)) {
+      return {
+        label: "Video",
+        svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`
+      };
+    }
+    // Code / Notebook
+    if (/colab\.research|github\.com|kaggle\.com|\.ipynb|notebook|code|repo/.test(text)) {
+      return {
+        label: "Code",
+        svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`
+      };
+    }
+    // PDF / Book / Slides / Paper
+    if (/\.pdf|view_resource\.html|arxiv\.org|book|slide|paper/.test(text)) {
+      return {
+        label: "Document",
+        svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
+      };
+    }
+    // Article / Web link
+    if (res.link) {
+      return {
+        label: "Article",
+        svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+      };
+    }
+    // Note / Other
+    return {
+      label: "Note",
+      svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+    };
+  }
+
   buildListItem(res) {
     let linkArea = "";
-    if (res.desc && res.link) linkArea = `<a href="${res.link}" target="_blank">${res.desc}</a>`;
-    else if (res.link) linkArea = `<a href="${res.link}" target="_blank">${res.link}</a>`;
+    if (res.desc && res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.desc}</a>`;
+    else if (res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.link}</a>`;
     else if (res.desc) linkArea = `<span>${res.desc}</span>`;
-    
-    if (res.title && linkArea) return `<li><strong>${res.title}</strong> : ${linkArea}</li>`;
-    if (res.title) return `<li><strong>${res.title}</strong></li>`;
-    if (linkArea) return `<li>${linkArea}</li>`;
-    return "";
+
+    let body = "";
+    if (res.title && linkArea) body = `<strong>${res.title}</strong> : ${linkArea}`;
+    else if (res.title) body = `<strong>${res.title}</strong>`;
+    else if (linkArea) body = linkArea;
+    else return "";
+
+    const icon = this._getResourceIcon(res);
+    return `<li><span class="res-icon" title="${icon.label}">${icon.svg}</span><span class="res-item-body">${body}</span></li>`;
   }
 
   showError(message) {

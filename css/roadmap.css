@@ -29,6 +29,14 @@
     max-width: 780px;
 }
 
+.resources-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
 .hero-motto {
     display: inline-block;
     font-family: "JetBrains Mono", monospace;

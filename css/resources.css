@@ -13,39 +13,67 @@
     margin-top: 20px;
 }
 
-/* Responsive Multi-Column Resource Grid */
+/* Masonry Multi-Column Layout (eliminates empty vertical gaps) */
 #resources-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-    gap: 20px;
-    align-items: start;
+    column-count: 2;
+    column-gap: 20px;
 }
 
 #resources-container .resource-card {
-    margin-bottom: 0;
-    height: 100%;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 20px;
+    display: inline-block;
+    width: 100%;
 }
 
 #resources-container .insert-btn-wrapper,
 #resources-container .restricted-box,
 #resources-container .resource-empty-message {
-    grid-column: 1 / -1;
+    column-span: all;
+    width: 100%;
 }
 
 .resource-list {
     margin: 0;
-    padding-left: 18px;
+    padding: 0;
+    list-style: none;
 }
 
 .resource-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin-bottom: 12px;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--text-secondary);
 }
 
 .resource-list li:last-child {
     margin-bottom: 0;
+}
+
+.res-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-accent);
+    opacity: 0.9;
+}
+
+.res-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.res-item-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .resource-list strong {
@@ -91,8 +119,8 @@
     padding: 40px 20px;
 }
 
-@media (max-width: 540px) {
+@media (max-width: 860px) {
     #resources-container {
-        grid-template-columns: 1fr;
+        column-count: 1;
     }
 }
