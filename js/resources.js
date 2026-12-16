@@ -196,8 +196,11 @@ class ResourcesApp {
       if (data[key]) {
           if (this.searchQuery) {
               const group = data[key];
-              const groupText = `${group.title} ${(group.resources || []).map(r => `${r.title || ''} ${r.desc || ''}`).join(' ')}`.toLowerCase();
-              if (!groupText.includes(this.searchQuery)) return;
+              const normalize = (s) => s.toLowerCase().replace(/[-_\s]+/g, '');
+              const groupText = `${group.title} ${(group.resources || []).map(r => `${r.title || ''} ${r.desc || ''}`).join(' ')}`;
+              const rawMatch = groupText.toLowerCase().includes(this.searchQuery);
+              const normMatch = normalize(groupText).includes(normalize(this.searchQuery));
+              if (!rawMatch && !normMatch) return;
           }
           this.container.appendChild(this.buildResourceCard(key, data[key]));
           if (isAdmin) {

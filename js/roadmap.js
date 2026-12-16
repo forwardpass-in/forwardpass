@@ -25,8 +25,8 @@ const ROADMAP_MODULES = [
     topics: ["Logistic Regression", "SVM & k-NN", "Decision Trees & XGBoost", "k-Means & PCA", "Isolation Forest", "GridSearchCV & ROC"],
     quizKeys: [],
     links: [
-      { label: "ML Study Notes", href: "resources.html?q=Module-1", primary: true },
-      { label: "Colab Notebooks", href: "resources.html?type=workspace&q=Module-1", primary: false }
+      { label: "ML Study Notes", href: "resources.html?q=Classical%20ML", primary: true },
+      { label: "Colab Notebooks", href: "resources.html?type=workspace&q=Foundations", primary: false }
     ]
   },
   {
@@ -41,8 +41,8 @@ const ROADMAP_MODULES = [
     quizKeys: ["1", "2", "3", "4"],
     links: [
       { label: "Practice Quizzes (1–4)", href: "quizzes.html?filter=mlp", primary: true },
-      { label: "DL Resources", href: "resources.html?q=Module-2", primary: false },
-      { label: "Colab Labs", href: "resources.html?type=workspace&q=Module-2", primary: false }
+      { label: "DL Resources", href: "resources.html?q=Deep%20Learning", primary: false },
+      { label: "Colab Labs", href: "resources.html?type=workspace&q=Deeplearning", primary: false }
     ]
   },
   {
@@ -57,7 +57,7 @@ const ROADMAP_MODULES = [
     quizKeys: ["5", "6", "7"],
     links: [
       { label: "Practice Quizzes (5–7)", href: "quizzes.html?filter=rnn", primary: true },
-      { label: "NLP Notes", href: "resources.html?q=Module-3", primary: false }
+      { label: "NLP Notes", href: "resources.html?q=Attention", primary: false }
     ]
   },
   {
@@ -73,7 +73,7 @@ const ROADMAP_MODULES = [
     links: [
       { label: "Transformer Quizzes (8–9)", href: "quizzes.html?filter=transformers", primary: true },
       { label: "Karpathy LLM Series", href: "resources.html?type=courses&q=Karpathy", primary: false },
-      { label: "Colab Labs", href: "resources.html?type=workspace&q=Module-3", primary: false }
+      { label: "Colab Labs", href: "resources.html?type=workspace&q=NLP", primary: false }
     ]
   },
   {

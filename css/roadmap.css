@@ -39,26 +39,27 @@
 
 .hero-fp-logo {
     position: absolute;
-    right: -10px;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    width: 210px;
-    height: 210px;
+    width: 185px;
+    height: 185px;
     object-fit: cover;
-    opacity: 0.34;
+    opacity: 0.88;
     mix-blend-mode: lighten;
-    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 32%, transparent 72%);
-    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 32%, transparent 72%);
+    filter: drop-shadow(0 0 18px rgba(0, 230, 184, 0.32));
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 52%, transparent 82%);
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 52%, transparent 82%);
     pointer-events: none;
     z-index: 1;
 }
 
 @media (max-width: 700px) {
     .hero-fp-logo {
-        width: 150px;
-        height: 150px;
-        opacity: 0.22;
-        right: -20px;
+        width: 135px;
+        height: 135px;
+        opacity: 0.45;
+        right: -10px;
     }
 }
 
