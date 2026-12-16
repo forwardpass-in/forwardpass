@@ -25,6 +25,18 @@
       "code_workspace": {
         ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true" 
+      },
+      "courses": {
+        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true" 
+      },
+      "workshops": {
+        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true" 
+      },
+      "cohorts": {
+        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true" 
       }
     },
     
@@ -64,6 +76,18 @@
       "$pageId": { 
         "total": { ".write": true, ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)" } 
       } 
+    },
+
+    "upvotes": {
+      ".read": true,
+      "$nodeId": {
+        "$itemKey": {
+          "total": {
+            ".write": true,
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        }
+      }
     },
 
     "users": {

@@ -14,7 +14,15 @@
             <div class="modal-content" style="max-width: 700px;">
                 <h2 id="res-modal-title">Add Resource Group</h2>
                 <input type="hidden" id="res-edit-key" />
-                <div class="form-group"><label>Group Title</label><input type="text" id="cms-res-title" placeholder="e.g. 1. Classical Machine Learning" /></div>
+                <div class="form-group"><label>Title</label><input type="text" id="cms-res-title" placeholder="e.g. 1. Classical Machine Learning" /></div>
+
+                <div id="event-cms-fields" style="display: none;">
+                    <div class="form-group"><label>Topic / Track</label><input type="text" id="cms-res-topic" placeholder="e.g. Agentic AI, LLMs, Deep Learning" /></div>
+                    <div class="form-group"><label>Instructor Name</label><input type="text" id="cms-res-instructor" placeholder="e.g. Prof. Andrew Ng / Harshad Inarkar" /></div>
+                    <div class="form-group"><label>Time / Timeline</label><input type="text" id="cms-res-time" placeholder="e.g. Saturdays 7:00 PM IST or Jan 2027 - Apr 2027" /></div>
+                    <div class="form-group" id="cms-platform-group"><label>University / LMS Platform</label><input type="text" id="cms-res-platform" placeholder="e.g. Stanford Online / Great Learning Olympus" /></div>
+                    <div class="form-group"><label>Info / Description</label><textarea id="cms-res-info" rows="2" placeholder="Brief overview of the workshop or cohort..."></textarea></div>
+                </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Links / Sub-resources</h3>

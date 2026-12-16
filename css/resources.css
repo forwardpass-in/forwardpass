@@ -22,7 +22,11 @@
     margin-top: 20px;
 }
 
-/* Single-Column Card Flow */
+.page-content.wide-layout {
+    max-width: 1200px;
+}
+
+/* Single-Column Card Flow (Study Resources, Code Workspace, Course Series) */
 #resources-container {
     display: flex;
     flex-direction: column;
@@ -34,12 +38,143 @@
     width: 100%;
 }
 
+/* Multi-Column Grid Layout (Live Workshops & Cohorts) */
+#resources-container.grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+#resources-container.grid-cards .resource-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
 #resources-container .insert-btn-wrapper,
 #resources-container .restricted-box,
 #resources-container .resource-empty-message {
+    grid-column: 1 / -1;
     width: 100%;
 }
 
+/* --- WORKSHOP / COHORT STRUCTURED CARD DETAILS --- */
+.event-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.event-topic-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.1);
+    border: 1px solid rgba(0, 230, 184, 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.event-platform-pill {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--secondary-accent);
+    background: rgba(109, 164, 163, 0.12);
+    border: 1px solid var(--surface-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.event-meta-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 12px 0 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(109, 164, 163, 0.16);
+}
+
+.event-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.event-meta-row svg {
+    width: 14px;
+    height: 14px;
+    color: var(--secondary-accent);
+    flex-shrink: 0;
+}
+
+.event-meta-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.event-info {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0 0 16px 0;
+}
+
+.event-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(109, 164, 163, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* --- UPVOTE BUTTON --- */
+.upvote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(14, 30, 33, 0.7);
+    border: 1px solid var(--surface-border);
+    color: var(--text-secondary);
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.upvote-btn:hover {
+    border-color: var(--hover-green);
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.08);
+}
+
+.upvote-btn.upvoted {
+    background: rgba(0, 230, 184, 0.14);
+    border-color: rgba(0, 230, 184, 0.5);
+    color: var(--hover-green);
+    box-shadow: 0 0 12px rgba(0, 230, 184, 0.18);
+}
+
+.upvote-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* --- RESOURCE LIST & ICONS --- */
 .resource-list {
     margin: 0;
     padding: 0;
@@ -125,8 +260,8 @@
     padding: 40px 20px;
 }
 
-@media (max-width: 860px) {
-    #resources-container {
-        column-count: 1;
+@media (max-width: 540px) {
+    #resources-container.grid-cards {
+        grid-template-columns: 1fr;
     }
 }
