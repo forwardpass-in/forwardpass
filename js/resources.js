@@ -7,7 +7,7 @@ class ResourcesApp {
         standard: { id: "standard", title: "Study Resources", db_node: "resources", quiz_key: "resources_keys", desc: "Review the materials below to assist with your learning.", view_path: "resources", dl_path: "resources" },
         workspace: { id: "workspace", title: "Code Workspace", db_node: "code_workspace", quiz_key: "workspace_keys", desc: "Access Python notebooks, hands-on coding labs, and GitHub projects.", view_path: "workspace", dl_path: "workspace" },
         courses: { id: "courses", title: "Course Series", db_node: "courses", quiz_key: "course_keys", desc: "Access structured lecture series and course materials.", view_path: "courses", dl_path: "courses" },
-        workshops: { id: "workshops", title: "AI Workshops", db_node: "workshops", quiz_key: "workshop_keys", desc: "Hands-on AI workshops, live build sessions, and guided labs.", view_path: "workshops", dl_path: "workshops" },
+        workshops: { id: "workshops", title: "Live Workshops", db_node: "workshops", quiz_key: "workshop_keys", desc: "Hands-on live AI workshops, build sessions, and guided labs.", view_path: "workshops", dl_path: "workshops" },
         cohorts: { id: "cohorts", title: "Cohorts", db_node: "cohorts", quiz_key: "cohort_keys", desc: "Cohort schedules, peer study tracks, and group milestones.", view_path: "cohorts", dl_path: "cohorts" }
     };
     

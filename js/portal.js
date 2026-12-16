@@ -9,7 +9,7 @@ class PortalApp {
         standard: { id: "standard", title: "Study Resources", db_node: "resources", quiz_key: "resources_keys" },
         workspace: { id: "workspace", title: "Code Workspace", db_node: "code_workspace", quiz_key: "workspace_keys" },
         courses: { id: "courses", title: "Course Series", db_node: "courses", quiz_key: "course_keys" },
-        workshops: { id: "workshops", title: "AI Workshops", db_node: "workshops", quiz_key: "workshop_keys" },
+        workshops: { id: "workshops", title: "Live Workshops", db_node: "workshops", quiz_key: "workshop_keys" },
         cohorts: { id: "cohorts", title: "Cohorts", db_node: "cohorts", quiz_key: "cohort_keys" }
     };
 

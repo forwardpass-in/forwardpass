@@ -18,6 +18,18 @@ function generateNewDatabaseKey(dataset) {
  */
 function bootstrapApp(AppClass, onReady) {
   document.addEventListener("DOMContentLoaded", () => {
+    // Force-clear browser autofill on search inputs
+    document.querySelectorAll('.search-input').forEach((input) => {
+      input.value = '';
+      [80, 250, 600].forEach((delay) => {
+        setTimeout(() => {
+          if (document.activeElement !== input && input.value !== '') {
+            input.value = '';
+          }
+        }, delay);
+      });
+    });
+
     // Initialize Auth globally
     window.authManager = new AuthManager(firebase.database());
     

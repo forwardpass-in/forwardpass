@@ -13,22 +13,18 @@
         <!-- STICKY LIQUID GLASS NAVBAR -->
         <header class="navbar">
             <div class="navbar-inner">
-                <a href="index.html" class="brand-link">
-                    <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
-                    <div class="brand-text">
-                        <span class="brand-name">Forward<span>Pass</span></span>
-                        <span class="brand-tagline">AI Engineering Hub</span>
-                    </div>
+                <a href="index.html" class="brand-link" title="ForwardPass">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass" class="brand-logo" />
                 </a>
 
                 <nav class="nav-links" id="primary-nav">
                     <a href="index.html" class="nav-item active">Roadmap</a>
+                    <a href="resources.html?type=courses" class="nav-item">Course Series</a>
+                    <a href="resources.html?type=workshops" class="nav-item"><span class="live-dot"></span>Live Workshops</a>
+                    <a href="resources.html?type=cohorts" class="nav-item">Cohorts</a>
                     <a href="quizzes.html" class="nav-item">Practice Quizzes</a>
                     <a href="resources.html" class="nav-item">Study Resources</a>
                     <a href="resources.html?type=workspace" class="nav-item">Code Workspace</a>
-                    <a href="resources.html?type=courses" class="nav-item">Course Series</a>
-                    <a href="resources.html?type=workshops" class="nav-item">AI Workshops</a>
-                    <a href="resources.html?type=cohorts" class="nav-item">Cohorts</a>
                 </nav>
 
                 <div class="nav-right">
@@ -48,18 +44,19 @@
         </header>
 
         <main class="page-content">
-            <!-- SIMPLE HERO -->
+            <!-- HERO WITH SWARM LOGO -->
             <section class="hero-banner">
                 <div class="resources-header-top">
                     <div class="hero-inner">
                         <h1 class="hero-title" style="margin-bottom: 10px;">Forward<span>Pass</span></h1>
                         <p class="hero-subtitle" style="margin-bottom: 20px;">
-                            ForwardPass: Reinforced Learning. Distilled Intelligence. Certify and Pass. Deploy Forward. Pass it Forward.
+                            Reinforced Learning. Distilled Intelligence. Certify and Pass. Deploy Forward. Pass it Forward.
                         </p>
                         <div class="hero-actions">
                             <a href="#roadmap" class="btn btn-primary">Explore Roadmap</a>
-                            <a href="quizzes.html" class="btn btn-secondary">Practice Quizzes</a>
-                            <a href="resources.html" class="btn btn-ghost">Study Resources</a>
+                            <a href="resources.html?type=courses" class="btn btn-secondary">Course Series</a>
+                            <a href="resources.html?type=workshops" class="btn btn-secondary"><span class="live-dot"></span>Live Workshops</a>
+                            <a href="resources.html?type=cohorts" class="btn btn-secondary">Cohorts</a>
                         </div>
                     </div>
                     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
@@ -92,7 +89,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input type="search" id="roadmap-search" class="search-input" placeholder="Search modules or topics..." />
+                        <input type="search" id="roadmap-search" name="fp_roadmap_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search modules or topics..." />
                     </div>
                 </div>
 
@@ -108,12 +105,12 @@
                 </div>
                 <div class="footer-links">
                     <a href="index.html">Roadmap</a>
+                    <a href="resources.html?type=courses">Course Series</a>
+                    <a href="resources.html?type=workshops">Live Workshops</a>
+                    <a href="resources.html?type=cohorts">Cohorts</a>
                     <a href="quizzes.html">Practice Quizzes</a>
                     <a href="resources.html">Study Resources</a>
                     <a href="resources.html?type=workspace">Code Workspace</a>
-                    <a href="resources.html?type=courses">Course Series</a>
-                    <a href="resources.html?type=workshops">AI Workshops</a>
-                    <a href="resources.html?type=cohorts">Cohorts</a>
                 </div>
             </div>
         </footer>

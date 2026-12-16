@@ -82,22 +82,18 @@
         <!-- STICKY LIQUID GLASS NAVBAR -->
         <header class="navbar">
             <div class="navbar-inner">
-                <a href="index.html" class="brand-link">
-                    <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
-                    <div class="brand-text">
-                        <span class="brand-name">Forward<span>Pass</span></span>
-                        <span class="brand-tagline">AI Engineering Hub</span>
-                    </div>
+                <a href="index.html" class="brand-link" title="ForwardPass">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass" class="brand-logo" />
                 </a>
 
                 <nav class="nav-links" id="primary-nav">
                     <a href="index.html" class="nav-item">Roadmap</a>
+                    <a href="resources.html?type=courses" class="nav-item">Course Series</a>
+                    <a href="resources.html?type=workshops" class="nav-item"><span class="live-dot"></span>Live Workshops</a>
+                    <a href="resources.html?type=cohorts" class="nav-item">Cohorts</a>
                     <a href="quizzes.html" class="nav-item active">Practice Quizzes</a>
                     <a href="resources.html" class="nav-item">Study Resources</a>
                     <a href="resources.html?type=workspace" class="nav-item">Code Workspace</a>
-                    <a href="resources.html?type=courses" class="nav-item">Course Series</a>
-                    <a href="resources.html?type=workshops" class="nav-item">AI Workshops</a>
-                    <a href="resources.html?type=cohorts" class="nav-item">Cohorts</a>
                 </nav>
 
                 <div class="nav-right">
@@ -152,7 +148,7 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="quiz-search" class="search-input" placeholder="Search quizzes..." />
+                    <input type="search" id="quiz-search" name="fp_quiz_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search quizzes..." />
                 </div>
             </div>
 
@@ -167,12 +163,12 @@
                 </div>
                 <div class="footer-links">
                     <a href="index.html">Roadmap</a>
+                    <a href="resources.html?type=courses">Course Series</a>
+                    <a href="resources.html?type=workshops">Live Workshops</a>
+                    <a href="resources.html?type=cohorts">Cohorts</a>
                     <a href="quizzes.html">Practice Quizzes</a>
                     <a href="resources.html">Study Resources</a>
                     <a href="resources.html?type=workspace">Code Workspace</a>
-                    <a href="resources.html?type=courses">Course Series</a>
-                    <a href="resources.html?type=workshops">AI Workshops</a>
-                    <a href="resources.html?type=cohorts">Cohorts</a>
                 </div>
             </div>
         </footer>
