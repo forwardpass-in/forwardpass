@@ -10,8 +10,8 @@ const ROADMAP_MODULES = [
     topics: ["Statistics & Probability", "Linear Algebra", "PCA & Dimensionality", "NumPy & Pandas", "Matplotlib"],
     quizKeys: [],
     links: [
-      { label: "Study Resources", href: "resources.html", primary: true },
-      { label: "Python Course Series", href: "resources.html?type=courses", primary: false }
+      { label: "Study Resources", href: "resources.html?q=Pre-requisites", primary: true },
+      { label: "Python Course Series", href: "resources.html?type=courses&q=Python", primary: false }
     ]
   },
   {
@@ -25,8 +25,8 @@ const ROADMAP_MODULES = [
     topics: ["Logistic Regression", "SVM & k-NN", "Decision Trees & XGBoost", "k-Means & PCA", "Isolation Forest", "GridSearchCV & ROC"],
     quizKeys: [],
     links: [
-      { label: "ML Study Notes", href: "resources.html", primary: true },
-      { label: "Colab Notebooks", href: "resources.html?type=workspace", primary: false }
+      { label: "ML Study Notes", href: "resources.html?q=Module-1", primary: true },
+      { label: "Colab Notebooks", href: "resources.html?type=workspace&q=Module-1", primary: false }
     ]
   },
   {
@@ -41,8 +41,8 @@ const ROADMAP_MODULES = [
     quizKeys: ["1", "2", "3", "4"],
     links: [
       { label: "Practice Quizzes (1–4)", href: "quizzes.html?filter=mlp", primary: true },
-      { label: "DL Resources", href: "resources.html", primary: false },
-      { label: "Colab Labs", href: "resources.html?type=workspace", primary: false }
+      { label: "DL Resources", href: "resources.html?q=Module-2", primary: false },
+      { label: "Colab Labs", href: "resources.html?type=workspace&q=Module-2", primary: false }
     ]
   },
   {
@@ -57,7 +57,7 @@ const ROADMAP_MODULES = [
     quizKeys: ["5", "6", "7"],
     links: [
       { label: "Practice Quizzes (5–7)", href: "quizzes.html?filter=rnn", primary: true },
-      { label: "NLP Notes", href: "resources.html", primary: false }
+      { label: "NLP Notes", href: "resources.html?q=Module-3", primary: false }
     ]
   },
   {
@@ -72,8 +72,8 @@ const ROADMAP_MODULES = [
     quizKeys: ["8", "9"],
     links: [
       { label: "Transformer Quizzes (8–9)", href: "quizzes.html?filter=transformers", primary: true },
-      { label: "Karpathy LLM Series", href: "resources.html?type=courses", primary: false },
-      { label: "Colab Labs", href: "resources.html?type=workspace", primary: false }
+      { label: "Karpathy LLM Series", href: "resources.html?type=courses&q=Karpathy", primary: false },
+      { label: "Colab Labs", href: "resources.html?type=workspace&q=Module-3", primary: false }
     ]
   },
   {
@@ -87,8 +87,8 @@ const ROADMAP_MODULES = [
     topics: ["Text Embeddings", "Chunking Strategies", "Vector Databases", "Similarity Math", "RAG Evaluation"],
     quizKeys: [],
     links: [
-      { label: "RAG & Vector DB Notes", href: "resources.html", primary: true },
-      { label: "GenAI Learning Path", href: "resources.html?type=courses", primary: false }
+      { label: "RAG & Vector DB Notes", href: "resources.html?q=RAG", primary: true },
+      { label: "GenAI Learning Path", href: "resources.html?type=courses&q=Gen%20AI", primary: false }
     ]
   },
   {
@@ -102,8 +102,8 @@ const ROADMAP_MODULES = [
     topics: ["Tool Calling", "ReAct & Planning", "Multi-Agent Swarms", "Orchestration", "Agentic RAG"],
     quizKeys: [],
     links: [
-      { label: "Agentic AI Appendix", href: "resources.html", primary: true },
-      { label: "Code Projects", href: "resources.html?type=workspace", primary: false }
+      { label: "Agentic AI Appendix", href: "resources.html?q=Agentic", primary: true },
+      { label: "Code Projects", href: "resources.html?type=workspace&q=Projects", primary: false }
     ]
   },
   {
@@ -117,8 +117,8 @@ const ROADMAP_MODULES = [
     topics: ["MLOps & Deployment", "Model Explainability", "AutoML & Tuning", "Audio & Vision", "End-to-End Projects"],
     quizKeys: [],
     links: [
-      { label: "Explore Projects", href: "resources.html?type=workspace", primary: true },
-      { label: "MLOps Resources", href: "resources.html", primary: false }
+      { label: "Explore Projects", href: "resources.html?type=workspace&q=Projects", primary: true },
+      { label: "MLOps Resources", href: "resources.html?q=MLOps", primary: false }
     ]
   }
 ];
@@ -180,7 +180,7 @@ class RoadmapApp {
     const scores = window.authManager.userScores || {};
     const completedCount = Object.keys(scores).length;
     pill.style.display = "inline";
-    pill.innerHTML = `&middot; Completed: <strong>${completedCount} / 9</strong>`;
+    pill.innerHTML = ` &nbsp;|&nbsp; QZ: <strong>${completedCount}/9</strong>`;
   }
 
   _getModuleProgressHTML(quizKeys) {

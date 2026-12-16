@@ -18,12 +18,13 @@ function generateNewDatabaseKey(dataset) {
  */
 function bootstrapApp(AppClass, onReady) {
   document.addEventListener("DOMContentLoaded", () => {
-    // Force-clear browser autofill on search inputs
+    // Force-clear browser autofill on search inputs (unless pre-populated from URL ?q=)
     document.querySelectorAll('.search-input').forEach((input) => {
+      if (input.dataset.fromUrl === 'true') return;
       input.value = '';
       [80, 250, 600].forEach((delay) => {
         setTimeout(() => {
-          if (document.activeElement !== input && input.value !== '') {
+          if (input.dataset.fromUrl !== 'true' && document.activeElement !== input && input.value !== '') {
             input.value = '';
           }
         }, delay);

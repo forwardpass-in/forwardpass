@@ -14,6 +14,8 @@ class ResourcesApp {
     const urlParams = new URLSearchParams(window.location.search);
     this.quizKey = urlParams.get("quiz_key");
     this.typeId = urlParams.get("type") || 'standard';
+    const keysParam = urlParams.get("keys");
+    const initialQuery = urlParams.get("q") || "";
     
     // Fallback to standard if unknown parameter is passed
     if (!this.resourceTypes[this.typeId]) this.typeId = 'standard';
@@ -23,15 +25,19 @@ class ResourcesApp {
     this.quizKeyField = this.activeConfig.quiz_key;
     this.pageTitleName = this.activeConfig.title;
     
-    this.requestedKeys = null; 
+    this.requestedKeys = keysParam ? keysParam.split(',').map(s => s.trim()).filter(Boolean) : null; 
     this.quizTitle = null;     
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
-    this.searchQuery = "";
+    this.searchQuery = initialQuery.trim().toLowerCase();
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
     const searchInput = document.getElementById('resource-search');
     if (searchInput) {
+      if (initialQuery) {
+        searchInput.value = initialQuery;
+        searchInput.dataset.fromUrl = "true";
+      }
       searchInput.addEventListener('input', (e) => {
         this.searchQuery = e.target.value.trim().toLowerCase();
         if (this.dataLoaded) this.renderResources(this.resourceDataRaw);
@@ -166,7 +172,11 @@ class ResourcesApp {
   renderResources(data) {
     this.resourceDataRaw = data;
     this.container.innerHTML = "";
-    const keysToRender = this.requestedKeys || Object.keys(data).filter(k => k !== 'null');
+    let keysToRender = this.requestedKeys || Object.keys(data).filter(k => k !== 'null');
+    // Fallback to all keys + search if explicit keys mapping isn't available in DB
+    if (this.requestedKeys && !this.requestedKeys.some(k => data[k])) {
+      keysToRender = Object.keys(data).filter(k => k !== 'null');
+    }
 
     const isAdmin = window.authManager && window.authManager.userProfile && window.authManager.userProfile.role === 'admin';
 
