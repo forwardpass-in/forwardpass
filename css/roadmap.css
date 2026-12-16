@@ -1,4 +1,4 @@
-/* --- LIQUID GLASS HERO WITH SUBMERGED FP LOGO --- */
+/* --- LIQUID GLASS HERO WITH SHARP HIGHLIGHTED FP LOGO --- */
 .hero-banner {
     position: relative;
     border-radius: 22px;
@@ -6,7 +6,7 @@
     background: linear-gradient(155deg, var(--surface), rgba(5, 12, 14, 0.78));
     backdrop-filter: blur(28px) saturate(140%);
     -webkit-backdrop-filter: blur(28px) saturate(140%);
-    padding: 36px 34px;
+    padding: 40px 34px 34px;
     margin-bottom: 30px;
     overflow: hidden;
     box-shadow:
@@ -14,52 +14,39 @@
         inset 0 1px 0 var(--glass-edge);
 }
 
-.hero-banner .view-count {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    font-size: 10.5px;
-    padding: 3px 10px;
-    z-index: 3;
-}
-
 .hero-flex {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    position: relative;
+    gap: 28px;
 }
 
 .hero-inner {
-    max-width: 620px;
-    position: relative;
-    z-index: 2;
+    max-width: 600px;
 }
 
 .hero-fp-logo {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 185px;
-    height: 185px;
+    width: 148px;
+    height: 148px;
+    flex-shrink: 0;
+    margin-top: 12px;
+    border-radius: 22px;
     object-fit: cover;
-    opacity: 0.88;
-    mix-blend-mode: lighten;
-    filter: drop-shadow(0 0 18px rgba(0, 230, 184, 0.32));
-    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 52%, transparent 82%);
-    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 52%, transparent 82%);
-    pointer-events: none;
-    z-index: 1;
+    border: 1.5px solid rgba(0, 230, 184, 0.5);
+    box-shadow: 0 0 30px rgba(0, 230, 184, 0.3), 0 12px 30px rgba(0, 0, 0, 0.6);
+    background: #000;
 }
 
 @media (max-width: 700px) {
+    .hero-flex {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+    }
     .hero-fp-logo {
-        width: 135px;
-        height: 135px;
-        opacity: 0.45;
-        right: -10px;
+        width: 96px;
+        height: 96px;
+        margin-top: 8px;
+        border-radius: 16px;
     }
 }
 

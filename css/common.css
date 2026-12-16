@@ -307,6 +307,7 @@ body {
 
 .header-card h1 {
     margin: 0 0 8px 0;
+    padding-right: 150px;
     font-family: "Poppins", sans-serif;
     font-size: clamp(24px, 3vw, 32px);
     font-weight: 600;
