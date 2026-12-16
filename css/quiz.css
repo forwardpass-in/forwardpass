@@ -1,4 +1,8 @@
 /* --- FULL-PAGE 2-COLUMN QUIZ WORKSPACE --- */
+.quiz-page-content {
+    max-width: 1120px;
+}
+
 .quiz-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;

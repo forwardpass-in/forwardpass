@@ -100,6 +100,8 @@ class PortalApp {
           for (const key in dbTypes) {
               this.resourceTypes[key] = { ...this.resourceTypes[key], ...dbTypes[key] };
           }
+          if (this.resourceTypes.courses) this.resourceTypes.courses.title = "Course Series";
+          if (this.resourceTypes.workshops) this.resourceTypes.workshops.title = "Live Workshops";
       }
 
       this.quizConfigData = snapshot.val();

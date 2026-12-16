@@ -41,8 +41,9 @@
     --amber-text: #fbbf24;
 
     /* Layout */
-    --container-max: 1320px;
-    --nav-height: 76px;
+    --container-max: 1200px;
+    --flow-max: 880px;
+    --nav-height: 68px;
     --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
@@ -239,7 +240,7 @@ body {
 }
 
 .page-content {
-    max-width: var(--container-max);
+    max-width: var(--flow-max);
     width: 100%;
     margin: 0 auto;
     padding: 28px 24px 64px;

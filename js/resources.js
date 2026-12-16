@@ -28,7 +28,6 @@ class ResourcesApp {
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
     this.searchQuery = "";
-    this.activeModuleFilter = urlParams.get("module") || "all";
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
     const searchInput = document.getElementById('resource-search');
@@ -80,6 +79,12 @@ class ResourcesApp {
       el.classList.toggle('active', el.dataset.navType === this.typeId);
     });
 
+    // Swarm logo banner only for Live Workshops and Cohorts
+    const headerCard = document.querySelector('.header-card');
+    if (headerCard) {
+      headerCard.classList.toggle('swarm-hero', this.typeId === 'workshops' || this.typeId === 'cohorts');
+    }
+
     const pList = document.querySelectorAll('.header-card p');
     pList.forEach(p => {
         if (p.innerText.includes("Review the materials") || p.innerText.includes("Access") || p.dataset.dynamicDesc) {
@@ -121,7 +126,10 @@ class ResourcesApp {
           for (const key in dbTypes) {
               this.resourceTypes[key] = { ...this.resourceTypes[key], ...dbTypes[key] };
           }
-          // Re-sync active config in case properties (like titles) changed in DB
+          // Enforce consistent UI titles regardless of legacy DB labels
+          if (this.resourceTypes.courses) this.resourceTypes.courses.title = "Course Series";
+          if (this.resourceTypes.workshops) this.resourceTypes.workshops.title = "Live Workshops";
+          // Re-sync active config in case properties changed in DB
           this.activeConfig = this.resourceTypes[this.typeId];
           this.dbPath = `configs/${this.activeConfig.db_node}`;
           this.pageTitleName = this.activeConfig.title;
@@ -155,63 +163,10 @@ class ResourcesApp {
     }
   }
 
-  _matchesModuleFilter(title, filterId) {
-    if (filterId === "all") return true;
-    const t = (title || "").toLowerCase();
-    if (filterId === "prereq") return t.includes("pre-requisite") || t.includes("prerequisite");
-    if (filterId === "mod1") return t.includes("module-1") || t.includes("module 1");
-    if (filterId === "mod2") return t.includes("module-2") || t.includes("module 2");
-    if (filterId === "mod3") return t.includes("module-3") || t.includes("module 3");
-    if (filterId === "appendix") return t.includes("appendix");
-    if (filterId === "projects") return t.includes("project");
-    return true;
-  }
-
-  _buildModuleFilters(data, keysToRender) {
-    const pillContainer = document.getElementById("module-filter-pills");
-    if (!pillContainer) return;
-
-    const candidates = [
-      { id: "all", label: "All" },
-      { id: "prereq", label: "Pre-requisites" },
-      { id: "mod1", label: "Module 1" },
-      { id: "mod2", label: "Module 2" },
-      { id: "mod3", label: "Module 3" },
-      { id: "appendix", label: "Appendix" },
-      { id: "projects", label: "Projects" }
-    ];
-
-    const available = candidates.filter((c) => {
-      if (c.id === "all") return true;
-      return keysToRender.some((k) => data[k] && this._matchesModuleFilter(data[k].title, c.id));
-    });
-
-    if (available.length <= 1) {
-      pillContainer.innerHTML = "";
-      return;
-    }
-
-    pillContainer.innerHTML = available
-      .map(
-        (c) =>
-          `<button type="button" class="filter-pill ${this.activeModuleFilter === c.id ? "active" : ""}" data-mod-filter="${c.id}">${c.label}</button>`
-      )
-      .join("");
-
-    pillContainer.querySelectorAll(".filter-pill[data-mod-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.activeModuleFilter = btn.dataset.modFilter;
-        this.renderResources(this.resourceDataRaw);
-      });
-    });
-  }
-
   renderResources(data) {
     this.resourceDataRaw = data;
     this.container.innerHTML = "";
     const keysToRender = this.requestedKeys || Object.keys(data).filter(k => k !== 'null');
-
-    this._buildModuleFilters(data, keysToRender);
 
     const isAdmin = window.authManager && window.authManager.userProfile && window.authManager.userProfile.role === 'admin';
 
@@ -229,7 +184,6 @@ class ResourcesApp {
 
     keysToRender.forEach((key) => {
       if (data[key]) {
-          if (!this._matchesModuleFilter(data[key].title, this.activeModuleFilter)) return;
           if (this.searchQuery) {
               const group = data[key];
               const groupText = `${group.title} ${(group.resources || []).map(r => `${r.title || ''} ${r.desc || ''}`).join(' ')}`.toLowerCase();

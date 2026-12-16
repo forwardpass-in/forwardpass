@@ -13,10 +13,6 @@
         <!-- STICKY LIQUID GLASS NAVBAR -->
         <header class="navbar">
             <div class="navbar-inner">
-                <a href="index.html" class="brand-link" title="ForwardPass">
-                    <img src="docs/images/fp_logo.png" alt="ForwardPass" class="brand-logo" />
-                </a>
-
                 <nav class="nav-links" id="primary-nav">
                     <a href="index.html" class="nav-item active">Roadmap</a>
                     <a href="resources.html?type=courses" class="nav-item">Course Series</a>
@@ -44,9 +40,9 @@
         </header>
 
         <main class="page-content">
-            <!-- HERO WITH SWARM LOGO -->
+            <!-- HERO WITH FP LOGO ON RIGHT -->
             <section class="hero-banner">
-                <div class="resources-header-top">
+                <div class="hero-flex">
                     <div class="hero-inner">
                         <h1 class="hero-title" style="margin-bottom: 10px;">Forward<span>Pass</span></h1>
                         <p class="hero-subtitle" style="margin-bottom: 20px;">
@@ -59,8 +55,9 @@
                             <a href="resources.html?type=cohorts" class="btn btn-secondary">Cohorts</a>
                         </div>
                     </div>
-                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+                    <div class="hero-right">
                         <div class="view-count">Views: <span id="portal-visitor-count">...</span> &nbsp;|&nbsp; Downloads: <span id="portal-download-count">0</span></div>
+                        <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="hero-fp-logo" />
                         <span id="user-progress-pill" style="display: none; font-size:12px; color:var(--secondary-accent);"></span>
                     </div>
                 </div>
@@ -76,15 +73,7 @@
                 </div>
 
                 <div class="toolbar-row">
-                    <div class="filter-pills" role="tablist" aria-label="Filter roadmap by track">
-                        <button class="filter-pill active" data-track="all">All Modules</button>
-                        <button class="filter-pill" data-track="foundations">Foundations</button>
-                        <button class="filter-pill" data-track="deep-learning">Deep Learning</button>
-                        <button class="filter-pill" data-track="llms">LLMs &amp; GenAI</button>
-                        <button class="filter-pill" data-track="agents">Agents &amp; MLOps</button>
-                    </div>
-
-                    <div class="search-box">
+                    <div class="search-box" style="max-width: 100%;">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
