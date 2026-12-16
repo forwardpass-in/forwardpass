@@ -1,0 +1,65 @@
+.portal-page {
+    padding: 48px 20px;
+}
+
+.portal-container .header-card {
+    padding: 36px 32px 32px;
+    text-align: center;
+}
+
+.portal-container .header-card p {
+    margin-bottom: 20px;
+}
+
+#loading {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.quiz-card {
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.quiz-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--secondary-accent);
+}
+
+.action-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Elegant Quiz Card Adjustments with Glass */
+.smart-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap; 
+    
+    /* Dynamically controlled by portal.js (Red, Yellow, Teal, Green) */
+    color: var(--badge-color, var(--hover-green));
+    border: 1px solid var(--badge-color, rgba(0, 230, 184, 0.3));
+    
+    /* Restored the progress bar gradient fill, blending into a dark translucent glass */
+    background: linear-gradient(
+        to right, 
+        var(--badge-bg-fill, rgba(0, 230, 184, 0.15)) var(--fill-percent, 0%), 
+        rgba(8, 15, 17, 0.4) var(--fill-percent, 0%)
+    );
+    
+    /* Retains the modern liquid glass feel */
+    backdrop-filter: blur(4px);
+}
+
+.fallback-badge {
+    background: rgba(74, 124, 123, 0.15);
+    color: var(--primary-accent);
+    border: 1px solid rgba(74, 124, 123, 0.3);
+}
