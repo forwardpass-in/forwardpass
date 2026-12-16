@@ -14,6 +14,14 @@ class ResourcesApp {
     const urlParams = new URLSearchParams(window.location.search);
     this.quizKey = urlParams.get("quiz_key");
     this.typeId = urlParams.get("type") || 'standard';
+    if (this.typeId === 'workshops') {
+      window.location.replace('workshops.html');
+      return;
+    }
+    if (this.typeId === 'cohorts') {
+      window.location.replace('cohorts.html');
+      return;
+    }
     const keysParam = urlParams.get("keys");
     const initialQuery = urlParams.get("q") || "";
     
@@ -85,20 +93,6 @@ class ResourcesApp {
     document.querySelectorAll('.nav-item[data-nav-type]').forEach(el => {
       el.classList.toggle('active', el.dataset.navType === this.typeId);
     });
-
-    // Swarm logo banner + wide multi-column grid only for Live Workshops and Cohorts
-    const isEventTab = this.typeId === 'workshops' || this.typeId === 'cohorts';
-    const headerCard = document.querySelector('.header-card');
-    if (headerCard) {
-      headerCard.classList.toggle('swarm-hero', isEventTab);
-    }
-    const pageContent = document.querySelector('.page-content');
-    if (pageContent) {
-      pageContent.classList.toggle('wide-layout', isEventTab);
-    }
-    if (this.container) {
-      this.container.classList.toggle('grid-cards', isEventTab);
-    }
 
     const pList = document.querySelectorAll('.header-card p');
     pList.forEach(p => {
@@ -297,57 +291,15 @@ class ResourcesApp {
   buildResourceCard(key, group) {
     const card = document.createElement("div");
     card.className = "resource-card";
-    const listItems = (group.resources || []).map((res) => this.buildListItem(res)).filter(Boolean).join("");
-    const upvoteHTML = this.buildUpvoteButtonHTML(key);
-
-    if (this.typeId === "workshops" || this.typeId === "cohorts") {
-      const topicPill = group.topic ? `<span class="event-topic-pill">${group.topic}</span>` : "";
-      const platformVal = group.platform || group.university || "";
-      const platformPill = platformVal ? `<span class="event-platform-pill">${platformVal}</span>` : "";
-      const badgesHTML = (topicPill || platformPill) ? `<div class="event-badges">${topicPill}${platformPill}</div>` : "";
-
-      const timeVal = group.time || group.timeline || "";
-      const metaRows = [];
-      if (group.instructor) {
-        metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${group.instructor}</span></div>`);
-      }
-      if (timeVal) {
-        metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="event-meta-label">Schedule:</span> <span>${timeVal}</span></div>`);
-      }
-      if (platformVal) {
-        metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span class="event-meta-label">Platform / Univ:</span> <span>${platformVal}</span></div>`);
-      }
-
-      const metaHTML = metaRows.length > 0 ? `<div class="event-meta-grid">${metaRows.join("")}</div>` : "";
-      const infoHTML = group.info ? `<p class="event-info">${group.info}</p>` : "";
-      const linksHTML = listItems ? `<ul class="resource-list" style="margin-bottom: 14px;">${listItems}</ul>` : "";
-
-      card.innerHTML = `
-        <div>
-          ${badgesHTML}
-          <div class="card-header-flex">
-            <h2 class="card-title-text">${group.title}</h2>
-            <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${key}')">Edit</button>
-          </div>
-          ${metaHTML}
-          ${infoHTML}
-          ${linksHTML}
-        </div>
-        <div class="event-card-footer">
-          ${upvoteHTML}
-          <span style="font-size:11.5px; color:var(--text-muted);">${this.typeId === "cohorts" ? "Cohort Track" : "Live Session"}</span>
-        </div>
-      `;
-      return card;
-    }
+    const listItems = (group.resources || [])
+      .map((res, idx) => this.buildListItem(res, `${key}_${idx}`))
+      .filter(Boolean)
+      .join("");
 
     card.innerHTML = `
       <div class="card-header-flex">
         <h2 class="card-title-text">${key}. ${group.title}</h2>
-        <div style="display:flex; align-items:center; gap:8px;">
-          ${upvoteHTML}
-          <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${key}')">Edit</button>
-        </div>
+        <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${key}')">Edit</button>
       </div>
       <ul class="resource-list">${listItems}</ul>
     `;
@@ -406,7 +358,7 @@ class ResourcesApp {
     };
   }
 
-  buildListItem(res) {
+  buildListItem(res, bulletKey = null) {
     let linkArea = "";
     if (res.desc && res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.desc}</a>`;
     else if (res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.link}</a>`;
@@ -419,7 +371,8 @@ class ResourcesApp {
     else return "";
 
     const icon = this._getResourceIcon(res);
-    return `<li><span class="res-icon" title="${icon.label}">${icon.svg}</span><span class="res-item-body">${body}</span></li>`;
+    const upvoteHTML = bulletKey ? this.buildUpvoteButtonHTML(bulletKey) : "";
+    return `<li><div class="res-item-main"><span class="res-icon" title="${icon.label}">${icon.svg}</span><span class="res-item-body">${body}</span></div>${upvoteHTML}</li>`;
   }
 
   showError(message) {
@@ -445,30 +398,11 @@ class ResourcesApp {
     const subContainer = document.getElementById('sub-resources-container');
     subContainer.innerHTML = "";
 
-    const isEventTab = this.typeId === 'workshops' || this.typeId === 'cohorts';
-    const eventFields = document.getElementById('event-cms-fields');
-    if (eventFields) eventFields.style.display = isEventTab ? 'block' : 'none';
-
     if (editKey && this.resourceDataRaw[editKey]) {
-      const item = this.resourceDataRaw[editKey];
-      document.getElementById('cms-res-title').value = item.title || "";
-      if (isEventTab) {
-        document.getElementById('cms-res-topic').value = item.topic || "";
-        document.getElementById('cms-res-instructor').value = item.instructor || "";
-        document.getElementById('cms-res-time').value = item.time || item.timeline || "";
-        document.getElementById('cms-res-platform').value = item.platform || item.university || "";
-        document.getElementById('cms-res-info').value = item.info || "";
-      }
-      (item.resources || []).forEach(res => this.addSubResourceRow(res));
+      document.getElementById('cms-res-title').value = this.resourceDataRaw[editKey].title;
+      this.resourceDataRaw[editKey].resources.forEach(res => this.addSubResourceRow(res));
     } else {
       document.getElementById('cms-res-title').value = "";
-      if (isEventTab) {
-        document.getElementById('cms-res-topic').value = "";
-        document.getElementById('cms-res-instructor').value = "";
-        document.getElementById('cms-res-time').value = "";
-        document.getElementById('cms-res-platform').value = "";
-        document.getElementById('cms-res-info').value = "";
-      }
       this.addSubResourceRow(); 
     }
     
@@ -508,25 +442,10 @@ class ResourcesApp {
       }))
       .filter(res => res.title || res.desc || res.link);
 
-    const isEventTab = this.typeId === 'workshops' || this.typeId === 'cohorts';
-    const groupPayload = { title: groupTitle, resources: resourcesList };
-
-    if (isEventTab) {
-      const topic = document.getElementById('cms-res-topic')?.value.trim();
-      const instructor = document.getElementById('cms-res-instructor')?.value.trim();
-      const time = document.getElementById('cms-res-time')?.value.trim();
-      const platform = document.getElementById('cms-res-platform')?.value.trim();
-      const info = document.getElementById('cms-res-info')?.value.trim();
-      if (topic) groupPayload.topic = topic;
-      if (instructor) groupPayload.instructor = instructor;
-      if (time) groupPayload.time = time;
-      if (platform) groupPayload.platform = platform;
-      if (info) groupPayload.info = info;
-    }
-
-    if (resourcesList.length === 0 && !groupPayload.info) return alert("Please add at least one link/entry or info description.");
+    if (resourcesList.length === 0) return alert("Please add at least one link/entry.");
 
     const updates = {};
+    const groupPayload = { title: groupTitle, resources: resourcesList };
 
     try {
       if (editKey) {

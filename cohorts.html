@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cohorts — ForwardPass</title>
+        <meta name="description" content="Structured AI cohort courses across timelines, partner universities, and LMS platforms on ForwardPass." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/cohorts.css" />
+    </head>
+    <body class="page-shell" data-event-type="cohorts">
+        <!-- ADMIN COHORT MODAL -->
+        <div id="event-modal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 640px;">
+                <h2 id="event-modal-title">Add Cohort Course</h2>
+                <input type="hidden" id="event-edit-key" />
+                <div class="form-group"><label>Course / Cohort Title</label><input type="text" id="cms-event-title" placeholder="e.g. Post Graduate Program in GenAI & ML" /></div>
+                <div class="form-group"><label>Topic / Track</label><input type="text" id="cms-event-topic" placeholder="e.g. Generative AI & LLMs" /></div>
+                <div class="form-group"><label>Instructor Name</label><input type="text" id="cms-event-instructor" placeholder="e.g. Prof. Bryce / Faculty Lead" /></div>
+                <div class="form-group"><label>Timeline / Batch Dates</label><input type="text" id="cms-event-time" placeholder="e.g. Jan 2027 – May 2027 (16 Weeks)" /></div>
+                <div class="form-group"><label>Associated University / Institution</label><input type="text" id="cms-event-university" placeholder="e.g. IIIT-H / MIT / UT Austin" /></div>
+                <div class="form-group"><label>LMS Platform</label><input type="text" id="cms-event-platform" placeholder="e.g. Great Learning Olympus / Coursera / edX" /></div>
+                <div class="form-group"><label>Info / Overview</label><textarea id="cms-event-info" rows="2" placeholder="Cohort syllabus highlights, prerequisites, or milestones..."></textarea></div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Cohort Links</h3>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="window.eventsApp.addLinkRow()">+ Add Link</button>
+                </div>
+                <div id="event-links-container"></div>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="document.getElementById('event-modal').style.display='none'">Cancel</button>
+                    <button class="btn btn-primary" id="save-event-btn">Save Cohort</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVBAR -->
+        <header class="navbar">
+            <div class="navbar-inner">
+                <nav class="nav-links" id="primary-nav">
+                    <a href="index.html" class="nav-item">Roadmap</a>
+                    <a href="resources.html?type=courses" class="nav-item">Course Series</a>
+                    <a href="workshops.html" class="nav-item"><span class="live-dot"></span>Live Workshops</a>
+                    <a href="cohorts.html" class="nav-item active">Cohorts</a>
+                    <a href="quizzes.html" class="nav-item">Practice Quizzes</a>
+                    <a href="resources.html" class="nav-item">Study Resources</a>
+                    <a href="resources.html?type=workspace" class="nav-item">Code Workspace</a>
+                </nav>
+
+                <div class="nav-right">
+                    <div class="auth-area">
+                        <div class="auth-info" id="auth-status"></div>
+                        <div id="auth-actions"></div>
+                    </div>
+                    <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('primary-nav').classList.toggle('open')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content cohorts-page-content">
+            <div class="header-card swarm-hero">
+                <div class="view-count">VW: <span id="visitor-count">...</span></div>
+                <h1>Cohorts</h1>
+                <p>Structured AI courses across timelines, associated universities, and LMS platforms.</p>
+                <div class="cohorts-header-actions">
+                    <a href="index.html" class="btn btn-secondary">← Course Roadmap</a>
+                    <button class="btn btn-primary admin-only" onclick="window.eventsApp.openEventModal()">+ Add Cohort</button>
+                </div>
+            </div>
+
+            <div class="toolbar-row">
+                <div class="search-box" style="max-width: 100%;">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="event-search" name="fp_cohort_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search cohorts by course, university, LMS platform, or timeline..." />
+                </div>
+            </div>
+
+            <div id="status-msg">Loading cohorts...</div>
+            <div id="events-container" class="cohorts-grid"></div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <img src="docs/images/fp_logo.png" alt="ForwardPass" />
+                    <span><strong>ForwardPass</strong> — Built for Engineers Who Ship</span>
+                </div>
+                <div class="footer-links">
+                    <a href="index.html">Roadmap</a>
+                    <a href="resources.html?type=courses">Course Series</a>
+                    <a href="workshops.html">Live Workshops</a>
+                    <a href="cohorts.html">Cohorts</a>
+                    <a href="quizzes.html">Practice Quizzes</a>
+                    <a href="resources.html">Study Resources</a>
+                    <a href="resources.html?type=workspace">Code Workspace</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/view-counter.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/events.js"></script>
+    </body>
+</html>
