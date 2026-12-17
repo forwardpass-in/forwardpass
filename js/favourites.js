@@ -11,11 +11,9 @@
  * <button data-fav-node data-fav-id>, including buttons rendered later.
  *
  * WHO is favouriting
- *   Logged-in users use their account uid. Everyone else gets a Firebase
- *   *anonymous* uid, created lazily on their first favourite (not on page load)
- *   and kept by the browser. Either way the favourite is stored on the server
- *   against that uid, so it survives refreshes and cleared site data, and for
- *   logged-in users it follows them across devices.
+ *   Signed-in members only (authenticated Firebase uid). Guests who click a heart
+ *   are prompted to log in / register. Favourites are stored on the server
+ *   against that uid, so they follow the member across refreshes and devices.
  *
  * DATA (enforced by data/firebase_rules.txt)
  *   favourites/<node>/<uid>/<item> = true      who favourited what
@@ -69,7 +67,7 @@
           resolve(u);
         });
       });
-      // Re-read "my favourites" whenever the identity changes (login / logout / first anonymous vote).
+      // Re-read "my favourites" whenever the signed-in user changes (login / logout).
       auth.onAuthStateChanged(() => this.attached.forEach((n) => this._loadMine(n)));
     }
 
@@ -120,13 +118,7 @@
     async _uid() {
       await this.authReady;
       const cur = firebase.auth().currentUser;
-      if (cur) return cur.uid;
-      try {
-        return (await firebase.auth().signInAnonymously()).user.uid;
-      } catch (e) {
-        console.error("[favourites] anonymous sign-in failed (enable Anonymous in Firebase Console > Authentication > Sign-in method):", e.code || e.message);
-        return null;
-      }
+      return cur && !cur.isAnonymous ? cur.uid : null;
     }
 
     /* ---------- paint cache ---------- */
@@ -171,7 +163,11 @@
       this.busy.add(lock);
       try {
         const uid = await this._uid();
-        if (!uid) return notify("Favourites are unavailable right now. Please log in and try again.");
+        if (!uid) {
+          const authModal = document.getElementById("auth-modal");
+          if (authModal) authModal.style.display = "flex";
+          return notify("Please log in or register to save favourites.");
+        }
 
         const had = this.has(node, id), delta = had ? -1 : 1;
         const prevMine = this.mine[node] || {}, prevCounts = this.counts[node] || {};

@@ -224,15 +224,6 @@ class AuthManager {
   }
 
   async handleAuthStateChange(user) {
-    // Anonymous sessions exist only so visitors can favourite items (js/favourites.js).
-    // They have no profile, so treat them as logged-out and never run the profile checks below,
-    // which would otherwise purge them.
-    if (user && user.isAnonymous) {
-      if (this._resolvedOnce) return;
-      user = null;
-    }
-    this._resolvedOnce = true;
-
     const authStatus = document.getElementById('auth-status');
     const authActions = document.getElementById('auth-actions');
 
