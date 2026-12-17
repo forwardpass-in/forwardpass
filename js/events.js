@@ -11,7 +11,7 @@ class EventsApp {
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
     this.customDate = "";          // 'YYYY-MM-DD'
-    this.selectedTags = new Set();
+    this.selectedTopic = "all";
 
     document.getElementById("save-event-btn")?.addEventListener("click", () => this.saveEvent());
     const searchInput = document.getElementById("event-search");
@@ -67,6 +67,15 @@ class EventsApp {
           picker.classList.remove("active");
           document.querySelector('.filter-pill[data-date-filter="all"]')?.classList.add("active");
         }
+        if (this.dataLoaded) this.renderEvents(this.rawData);
+      });
+    }
+
+    const topicSelect = document.getElementById("workshop-topic-select");
+    if (topicSelect) {
+      topicSelect.addEventListener("change", (e) => {
+        this.selectedTopic = e.target.value || "all";
+        topicSelect.classList.toggle("active", this.selectedTopic !== "all");
         if (this.dataLoaded) this.renderEvents(this.rawData);
       });
     }
@@ -160,50 +169,24 @@ class EventsApp {
     return now >= start && now <= start + 30 * 60 * 1000;
   }
 
-  _renderTagFilterPills(keys) {
-    const container = document.getElementById("workshop-tag-filters");
-    if (!container || this.isCohort) return;
+  _renderTopicDropdown(keys) {
+    const select = document.getElementById("workshop-topic-select");
+    if (!select || this.isCohort) return;
 
-    const tagMap = new Map();
+    const topicMap = new Map();
     keys.forEach((k) => {
       this._extractTags(this.rawData[k]).forEach((t) => {
         const lower = t.toLowerCase();
-        if (!tagMap.has(lower)) tagMap.set(lower, t);
+        if (!topicMap.has(lower)) topicMap.set(lower, t);
       });
     });
 
-    if (tagMap.size === 0) {
-      container.innerHTML = "";
-      return;
-    }
-
-    const pills = Array.from(tagMap.entries())
-      .map(([lower, display]) => {
-        const active = this.selectedTags.has(lower) ? " active" : "";
-        return `<button type="button" class="filter-pill${active}" data-tag="${lower}">${display}</button>`;
-      })
-      .join("");
-
-    const clearBtn =
-      this.selectedTags.size > 0
-        ? `<button type="button" class="filter-pill" id="clear-tags-btn" style="color:var(--red-text); border-color:var(--red-border);">Clear Tags</button>`
-        : "";
-
-    container.innerHTML = `<span class="tag-filter-label">Tags:</span>${pills}${clearBtn}`;
-
-    container.querySelectorAll(".filter-pill[data-tag]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tag = btn.dataset.tag;
-        if (this.selectedTags.has(tag)) this.selectedTags.delete(tag);
-        else this.selectedTags.add(tag);
-        this.renderEvents(this.rawData);
-      });
+    const options = [`<option value="all">All Topics</option>`];
+    Array.from(topicMap.entries()).forEach(([lower, display]) => {
+      const selected = this.selectedTopic === lower ? " selected" : "";
+      options.push(`<option value="${lower}"${selected}>${display}</option>`);
     });
-
-    document.getElementById("clear-tags-btn")?.addEventListener("click", () => {
-      this.selectedTags.clear();
-      this.renderEvents(this.rawData);
-    });
+    select.innerHTML = options.join("");
   }
 
   renderEvents(data) {
@@ -212,7 +195,7 @@ class EventsApp {
     const keys = Object.keys(this.rawData).filter((k) => k !== "null" && this.rawData[k]);
 
     if (!this.isCohort) {
-      this._renderTagFilterPills(keys);
+      this._renderTopicDropdown(keys);
     }
 
     const now = new Date();
@@ -237,15 +220,14 @@ class EventsApp {
           if (this.dateFilter === "custom" && this.customDate && dayKey !== this.customDate) return false;
         }
 
-        if (this.selectedTags.size > 0) {
-          const cardTags = this._extractTags(g).map((t) => t.toLowerCase());
-          const hasMatch = Array.from(this.selectedTags).some((t) => cardTags.includes(t));
-          if (!hasMatch) return false;
+        if (this.selectedTopic !== "all") {
+          const cardTopics = this._extractTags(g).map((t) => t.toLowerCase());
+          if (!cardTopics.includes(this.selectedTopic)) return false;
         }
       }
 
       if (!this.searchQuery) return true;
-      const hay = `${g.title || ""} ${g.topic || ""} ${g.instructor || ""} ${g.university || ""} ${g.platform || ""} ${g.time || ""} ${g.timeline || ""} ${g.info || ""}`.toLowerCase();
+      const hay = `${g.title || ""} ${g.topic || ""} ${g.instructor || ""} ${g.team || ""} ${g.university || ""} ${g.platform || ""} ${g.time || ""} ${g.timeline || ""} ${g.info || ""}`.toLowerCase();
       return hay.includes(this.searchQuery);
     });
 
@@ -264,9 +246,9 @@ class EventsApp {
     if (filteredKeys.length === 0) {
       const msg = document.createElement("p");
       msg.className = "empty-events";
-      msg.innerText = this.searchQuery || this.selectedTags.size > 0 || this.dateFilter !== "all"
+      msg.innerText = this.searchQuery || this.selectedTopic !== "all" || this.dateFilter !== "all"
         ? `No ${this.isCohort ? "cohorts" : "workshops"} match the selected filters.`
-        : `No ${this.isCohort ? "cohorts" : this.workshopTab === "past" ? "past workshops" : "live workshops"} scheduled.`;
+        : `No ${this.isCohort ? "cohorts" : this.workshopTab === "past" ? "past workshops" : "upcoming workshops"} scheduled.`;
       this.container.appendChild(msg);
       return;
     }
@@ -295,6 +277,9 @@ class EventsApp {
     const metaRows = [];
     if (item.instructor) {
       metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${item.instructor}</span></div>`);
+    }
+    if (item.team && item.team.trim()) {
+      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${item.team.trim()}</span></div>`);
     }
     const rawSchedule = item.timeline || item.time;
     const schedule = !this.isCohort && parsedDate ? this._formatWorkshopDate(parsedDate, rawSchedule) : rawSchedule;
@@ -356,6 +341,8 @@ class EventsApp {
     document.getElementById("cms-event-title").value = item.title || "";
     document.getElementById("cms-event-topic").value = item.topic || "";
     document.getElementById("cms-event-instructor").value = item.instructor || "";
+    const teamInput = document.getElementById("cms-event-team");
+    if (teamInput) teamInput.value = item.team || "";
     document.getElementById("cms-event-time").value = item.timeline || item.time || "";
     document.getElementById("cms-event-info").value = item.info || "";
 
@@ -403,6 +390,9 @@ class EventsApp {
         }))
         .filter((r) => r.desc || r.link)
     };
+
+    const teamVal = document.getElementById("cms-event-team")?.value.trim();
+    if (teamVal) payload.team = teamVal;
 
     if (this.isCohort) {
       payload.university = document.getElementById("cms-event-university").value.trim();

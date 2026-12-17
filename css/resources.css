@@ -146,16 +146,21 @@
 }
 
 .upvote-btn:hover {
-    border-color: var(--hover-green);
-    color: var(--hover-green);
-    background: rgba(0, 230, 184, 0.08);
+    border-color: rgba(251, 191, 36, 0.6);
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
 }
 
 .upvote-btn.upvoted {
-    background: rgba(0, 230, 184, 0.14);
-    border-color: rgba(0, 230, 184, 0.45);
-    color: var(--hover-green);
-    box-shadow: 0 0 10px rgba(0, 230, 184, 0.14);
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
+}
+
+.upvote-btn.upvoted .heart-icon {
+    fill: #fbbf24;
+    stroke: #fbbf24;
 }
 
 .upvote-btn svg {

@@ -16,8 +16,9 @@
                 <h2 id="event-modal-title">Add Live Workshop</h2>
                 <input type="hidden" id="event-edit-key" />
                 <div class="form-group"><label>Workshop Title</label><input type="text" id="cms-event-title" placeholder="e.g. Building Agentic RAG from Scratch" /></div>
-                <div class="form-group"><label>Topic / Tags (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Agentic AI, RL, Harness" /></div>
+                <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Agentic AI, RL, Harness" /></div>
                 <div class="form-group"><label>Instructor Name</label><input type="text" id="cms-event-instructor" placeholder="e.g. Harshad Inarkar" /></div>
+                <div class="form-group"><label>Instructor Team (Optional)</label><input type="text" id="cms-event-team" placeholder="e.g. ForwardPass AI Lab" /></div>
                 <div class="form-group"><label>Date &amp; Time (e.g. Dec 17, 2026 10:30 PM)</label><input type="text" id="cms-event-time" placeholder="Dec 17, 2026 10:30 PM" /></div>
                 <div class="form-group"><label>Info / Description</label><textarea id="cms-event-info" rows="2" placeholder="What attendees will build and learn..."></textarea></div>
 
@@ -48,30 +49,30 @@
             </div>
 
             <div class="workshop-controls">
-                <div class="workshop-controls-row">
+                <div class="workshop-controls-group">
                     <div class="filter-pills" role="tablist" aria-label="Workshop timeline">
-                        <button type="button" class="filter-pill active" data-workshop-tab="upcoming">Upcoming &amp; Today</button>
-                        <button type="button" class="filter-pill" data-workshop-tab="past">Past Events</button>
+                        <button type="button" class="filter-pill active" data-workshop-tab="upcoming">Upcoming</button>
+                        <button type="button" class="filter-pill" data-workshop-tab="past">Past</button>
                     </div>
 
                     <div class="filter-pills" id="workshop-date-filters">
-                        <button type="button" class="filter-pill active" data-date-filter="all">All Dates</button>
+                        <button type="button" class="filter-pill active" data-date-filter="all">All</button>
                         <button type="button" class="filter-pill" data-date-filter="today">Today</button>
                         <button type="button" class="filter-pill" data-date-filter="tomorrow">Tomorrow</button>
-                        <input type="date" id="workshop-date-picker" class="date-input" title="Filter by custom date" aria-label="Custom date filter" />
+                        <input type="date" id="workshop-date-picker" class="date-input" title="Custom date" aria-label="Custom date filter" />
                     </div>
+
+                    <select id="workshop-topic-select" class="topic-select" aria-label="Filter by topic">
+                        <option value="all">All Topics</option>
+                    </select>
                 </div>
 
-                <div class="workshop-controls-row">
-                    <div class="tag-filters-row" id="workshop-tag-filters"></div>
-
-                    <div class="search-box">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="search" id="event-search" name="fp_workshop_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search workshops by title, instructor, or tag..." />
-                    </div>
+                <div class="search-box" style="min-width: 220px; max-width: 280px;">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="event-search" name="fp_workshop_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search workshops..." />
                 </div>
             </div>
 

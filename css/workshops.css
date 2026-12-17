@@ -79,23 +79,25 @@
     margin-right: 2px;
 }
 
-/* Workshop Filter Controls */
+/* Clean Single-Row Workshop Filter Controls */
 .workshop-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.workshop-controls-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 22px;
 }
 
-.date-input {
+.workshop-controls-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.date-input,
+.topic-select {
     padding: 7px 12px;
     border-radius: 999px;
     background: rgba(8, 18, 20, 0.72);
@@ -109,24 +111,12 @@
 }
 
 .date-input:focus,
-.date-input.active {
+.date-input.active,
+.topic-select:focus,
+.topic-select.active {
     outline: none;
     border-color: var(--hover-green);
     color: var(--hover-green);
-}
-
-.tag-filters-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.tag-filter-label {
-    font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 500;
-    margin-right: 2px;
 }
 
 .workshop-badges {
@@ -249,16 +239,21 @@
 }
 
 .upvote-btn:hover {
-    border-color: var(--hover-green);
-    color: var(--hover-green);
-    background: rgba(0, 230, 184, 0.08);
+    border-color: rgba(251, 191, 36, 0.6);
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.08);
 }
 
 .upvote-btn.upvoted {
-    background: rgba(0, 230, 184, 0.14);
-    border-color: rgba(0, 230, 184, 0.5);
-    color: var(--hover-green);
-    box-shadow: 0 0 12px rgba(0, 230, 184, 0.16);
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+}
+
+.upvote-btn.upvoted .heart-icon {
+    fill: #fbbf24;
+    stroke: #fbbf24;
 }
 
 .upvote-btn svg {
