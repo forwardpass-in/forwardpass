@@ -8,12 +8,65 @@ class EventsApp {
     this.rawData = {};
     this.upvotes = new UpvoteManager(database, this.eventType, "window.eventsApp.upvotes");
     this.searchQuery = "";
+    this.workshopTab = "upcoming"; // 'upcoming' | 'past'
+    this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
+    this.customDate = "";          // 'YYYY-MM-DD'
+    this.selectedTags = new Set();
 
     document.getElementById("save-event-btn")?.addEventListener("click", () => this.saveEvent());
     const searchInput = document.getElementById("event-search");
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         this.searchQuery = e.target.value.trim().toLowerCase();
+        if (this.dataLoaded) this.renderEvents(this.rawData);
+      });
+    }
+
+    if (!this.isCohort) {
+      this._bindWorkshopControls();
+    }
+  }
+
+  _bindWorkshopControls() {
+    document.querySelectorAll(".filter-pill[data-workshop-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill[data-workshop-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        this.workshopTab = btn.dataset.workshopTab;
+        const dateGroup = document.getElementById("workshop-date-filters");
+        if (dateGroup) dateGroup.style.display = this.workshopTab === "past" ? "none" : "flex";
+        if (this.dataLoaded) this.renderEvents(this.rawData);
+      });
+    });
+
+    document.querySelectorAll(".filter-pill[data-date-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill[data-date-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        this.dateFilter = btn.dataset.dateFilter;
+        const picker = document.getElementById("workshop-date-picker");
+        if (picker) {
+          picker.value = "";
+          picker.classList.remove("active");
+        }
+        this.customDate = "";
+        if (this.dataLoaded) this.renderEvents(this.rawData);
+      });
+    });
+
+    const picker = document.getElementById("workshop-date-picker");
+    if (picker) {
+      picker.addEventListener("change", (e) => {
+        this.customDate = e.target.value;
+        document.querySelectorAll(".filter-pill[data-date-filter]").forEach((b) => b.classList.remove("active"));
+        if (this.customDate) {
+          this.dateFilter = "custom";
+          picker.classList.add("active");
+        } else {
+          this.dateFilter = "all";
+          picker.classList.remove("active");
+          document.querySelector('.filter-pill[data-date-filter="all"]')?.classList.add("active");
+        }
         if (this.dataLoaded) this.renderEvents(this.rawData);
       });
     }
@@ -52,6 +105,12 @@ class EventsApp {
 
       this.upvotes.subscribe();
       this.renderEvents(snapshot.exists() ? snapshot.val() : {});
+
+      if (!this.isCohort && !this._ongoingTimer) {
+        this._ongoingTimer = setInterval(() => {
+          if (this.dataLoaded) this.renderEvents(this.rawData);
+        }, 60000);
+      }
     } catch (err) {
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
@@ -59,24 +118,155 @@ class EventsApp {
     }
   }
 
+  _parseWorkshopDate(str) {
+    if (!str) return null;
+    const d = new Date(str.trim());
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  _formatWorkshopDate(dateObj, rawStr) {
+    if (!dateObj) return rawStr || "";
+    const datePart = dateObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    });
+    const timePart = dateObj.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    });
+    return `${datePart} ${timePart}`;
+  }
+
+  _toDayKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  _extractTags(item) {
+    return (item.topic || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  _isOngoing(dateObj) {
+    if (!dateObj) return false;
+    const now = Date.now();
+    const start = dateObj.getTime();
+    return now >= start && now <= start + 30 * 60 * 1000;
+  }
+
+  _renderTagFilterPills(keys) {
+    const container = document.getElementById("workshop-tag-filters");
+    if (!container || this.isCohort) return;
+
+    const tagMap = new Map();
+    keys.forEach((k) => {
+      this._extractTags(this.rawData[k]).forEach((t) => {
+        const lower = t.toLowerCase();
+        if (!tagMap.has(lower)) tagMap.set(lower, t);
+      });
+    });
+
+    if (tagMap.size === 0) {
+      container.innerHTML = "";
+      return;
+    }
+
+    const pills = Array.from(tagMap.entries())
+      .map(([lower, display]) => {
+        const active = this.selectedTags.has(lower) ? " active" : "";
+        return `<button type="button" class="filter-pill${active}" data-tag="${lower}">${display}</button>`;
+      })
+      .join("");
+
+    const clearBtn =
+      this.selectedTags.size > 0
+        ? `<button type="button" class="filter-pill" id="clear-tags-btn" style="color:var(--red-text); border-color:var(--red-border);">Clear Tags</button>`
+        : "";
+
+    container.innerHTML = `<span class="tag-filter-label">Tags:</span>${pills}${clearBtn}`;
+
+    container.querySelectorAll(".filter-pill[data-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tag;
+        if (this.selectedTags.has(tag)) this.selectedTags.delete(tag);
+        else this.selectedTags.add(tag);
+        this.renderEvents(this.rawData);
+      });
+    });
+
+    document.getElementById("clear-tags-btn")?.addEventListener("click", () => {
+      this.selectedTags.clear();
+      this.renderEvents(this.rawData);
+    });
+  }
+
   renderEvents(data) {
     this.rawData = data || {};
     this.container.innerHTML = "";
     const keys = Object.keys(this.rawData).filter((k) => k !== "null" && this.rawData[k]);
 
-    const filteredKeys = keys.filter((key) => {
-      if (!this.searchQuery) return true;
+    if (!this.isCohort) {
+      this._renderTagFilterPills(keys);
+    }
+
+    const now = new Date();
+    const todayKey = this._toDayKey(now);
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrowKey = this._toDayKey(tomorrow);
+
+    let filteredKeys = keys.filter((key) => {
       const g = this.rawData[key];
+
+      if (!this.isCohort) {
+        const parsed = this._parseWorkshopDate(g.time || g.timeline);
+        const dayKey = parsed ? this._toDayKey(parsed) : null;
+        const isPastDate = dayKey !== null && dayKey < todayKey;
+
+        if (this.workshopTab === "past") {
+          if (!isPastDate) return false;
+        } else {
+          if (isPastDate) return false;
+          if (this.dateFilter === "today" && dayKey !== todayKey) return false;
+          if (this.dateFilter === "tomorrow" && dayKey !== tomorrowKey) return false;
+          if (this.dateFilter === "custom" && this.customDate && dayKey !== this.customDate) return false;
+        }
+
+        if (this.selectedTags.size > 0) {
+          const cardTags = this._extractTags(g).map((t) => t.toLowerCase());
+          const hasMatch = Array.from(this.selectedTags).some((t) => cardTags.includes(t));
+          if (!hasMatch) return false;
+        }
+      }
+
+      if (!this.searchQuery) return true;
       const hay = `${g.title || ""} ${g.topic || ""} ${g.instructor || ""} ${g.university || ""} ${g.platform || ""} ${g.time || ""} ${g.timeline || ""} ${g.info || ""}`.toLowerCase();
       return hay.includes(this.searchQuery);
     });
 
+    // Order workshop cards by date/time
+    if (!this.isCohort) {
+      filteredKeys.sort((a, b) => {
+        const da = this._parseWorkshopDate(this.rawData[a].time || this.rawData[a].timeline);
+        const db = this._parseWorkshopDate(this.rawData[b].time || this.rawData[b].timeline);
+        if (!da && !db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return this.workshopTab === "past" ? db - da : da - db;
+      });
+    }
+
     if (filteredKeys.length === 0) {
       const msg = document.createElement("p");
       msg.className = "empty-events";
-      msg.innerText = this.searchQuery
-        ? `No ${this.isCohort ? "cohorts" : "workshops"} match "${this.searchQuery}".`
-        : `No ${this.isCohort ? "cohorts" : "live workshops"} scheduled yet.`;
+      msg.innerText = this.searchQuery || this.selectedTags.size > 0 || this.dateFilter !== "all"
+        ? `No ${this.isCohort ? "cohorts" : "workshops"} match the selected filters.`
+        : `No ${this.isCohort ? "cohorts" : this.workshopTab === "past" ? "past workshops" : "live workshops"} scheduled.`;
       this.container.appendChild(msg);
       return;
     }
@@ -88,21 +278,26 @@ class EventsApp {
 
   buildCard(key, item) {
     const card = document.createElement("article");
-    card.className = this.isCohort ? "cohort-card" : "workshop-card";
+    const parsedDate = !this.isCohort ? this._parseWorkshopDate(item.time || item.timeline) : null;
+    const ongoing = !this.isCohort && this._isOngoing(parsedDate);
+    card.className = this.isCohort ? "cohort-card" : `workshop-card${ongoing ? " is-ongoing" : ""}`;
 
-    const topicHTML = item.topic ? `<span class="topic-pill">${item.topic}</span>` : "";
+    const tags = this._extractTags(item);
+    const topicHTML = tags.map((t) => `<span class="topic-pill">${t}</span>`).join("");
+    const ongoingBadge = ongoing ? `<span class="ongoing-badge"><span class="live-dot"></span>Live Now</span>` : "";
     const univHTML = item.university ? `<span class="platform-pill">${item.university}</span>` : "";
     const platHTML = item.platform ? `<span class="platform-pill">${item.platform}</span>` : "";
     const badgesHTML =
-      topicHTML || univHTML || platHTML
-        ? `<div class="${this.isCohort ? "cohort-badges" : "workshop-badges"}">${topicHTML}${univHTML}${platHTML}</div>`
+      ongoingBadge || topicHTML || univHTML || platHTML
+        ? `<div class="${this.isCohort ? "cohort-badges" : "workshop-badges"}">${ongoingBadge}${topicHTML}${univHTML}${platHTML}</div>`
         : "";
 
     const metaRows = [];
     if (item.instructor) {
       metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${item.instructor}</span></div>`);
     }
-    const schedule = item.timeline || item.time;
+    const rawSchedule = item.timeline || item.time;
+    const schedule = !this.isCohort && parsedDate ? this._formatWorkshopDate(parsedDate, rawSchedule) : rawSchedule;
     if (schedule) {
       metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="event-meta-label">${this.isCohort ? "Timeline:" : "Time:"}</span> <span>${schedule}</span></div>`);
     }

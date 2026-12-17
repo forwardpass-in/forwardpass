@@ -5,9 +5,9 @@
 class LayoutShell {
   static NAV_ITEMS = [
     { id: "roadmap", label: "Roadmap", href: "index.html" },
-    { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
     { id: "workshops", label: "Live Workshops", href: "workshops.html", live: true },
     { id: "cohorts", label: "Cohorts", href: "cohorts.html" },
+    { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
     { id: "quizzes", label: "Practice Quizzes", href: "quizzes.html" },
     { id: "standard", label: "Study Resources", href: "resources.html" },
     { id: "workspace", label: "Code Workspace", href: "resources.html?type=workspace" }
