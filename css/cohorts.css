@@ -178,21 +178,21 @@
 }
 
 .upvote-btn:hover {
-    border-color: rgba(251, 191, 36, 0.6);
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.08);
+    border-color: rgba(244, 63, 94, 0.55);
+    color: #fb7185;
+    background: rgba(244, 63, 94, 0.08);
 }
 
 .upvote-btn.upvoted {
-    background: rgba(251, 191, 36, 0.14);
-    border-color: rgba(251, 191, 36, 0.55);
-    color: #fbbf24;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: #fb7185;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.2);
 }
 
 .upvote-btn.upvoted .heart-icon {
-    fill: #fbbf24;
-    stroke: #fbbf24;
+    fill: #f43f5e;
+    stroke: #f43f5e;
 }
 
 .upvote-btn svg {
