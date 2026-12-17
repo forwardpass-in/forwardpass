@@ -142,15 +142,55 @@ class RoadmapApp {
     this.bindControls();
     this.renderRoadmap();
 
-    document.addEventListener("auth-resolved", () => {
+    document.addEventListener("auth-resolved", async () => {
       this.renderRoadmap();
       this.updateHeroUserStats();
+      if (window.authManager) {
+        const settings = await window.authManager.fetchSettings();
+        window.authManager.injectDiscordPromo(settings);
+      }
     });
 
     document.addEventListener("scores-updated", () => {
       this.renderRoadmap();
       this.updateHeroUserStats();
     });
+  }
+
+  async openSettingsModal() {
+    const modal = document.getElementById("settings-modal");
+    if (!modal || !window.authManager) return;
+    const settings = await window.authManager.fetchSettings();
+
+    document.getElementById("cms-quiz-access").value = settings.QUIZ_ACCESS_LEVEL || "unrestricted";
+    document.getElementById("cms-res-access").value = settings.RESOURCES_ACCESS_LEVEL || "unrestricted";
+    document.getElementById("cms-discord-show").value = settings.show_discord_promo === true ? "true" : "false";
+    document.getElementById("cms-discord-link1").value = settings.discord_link1_join || "https://discord.com";
+    document.getElementById("cms-discord-link2").value = settings.discord_link2_channel || "https://discord.com";
+
+    modal.style.display = "flex";
+  }
+
+  async saveSettings() {
+    const quizAccess = document.getElementById("cms-quiz-access").value;
+    const resAccess = document.getElementById("cms-res-access").value;
+    const showDiscord = document.getElementById("cms-discord-show").value === "true";
+    const link1 = document.getElementById("cms-discord-link1").value.trim();
+    const link2 = document.getElementById("cms-discord-link2").value.trim();
+
+    try {
+      await this.database.ref("settings").update({
+        QUIZ_ACCESS_LEVEL: quizAccess,
+        RESOURCES_ACCESS_LEVEL: resAccess,
+        show_discord_promo: showDiscord,
+        discord_link1_join: link1,
+        discord_link2_channel: link2
+      });
+      alert("Portal Settings updated successfully!");
+      document.getElementById("settings-modal").style.display = "none";
+    } catch (e) {
+      alert("Error saving settings: " + e.message);
+    }
   }
 
   bindControls() {
