@@ -96,8 +96,7 @@
     gap: 8px;
 }
 
-.date-input,
-.topic-select {
+.date-input {
     padding: 7px 12px;
     border-radius: 999px;
     background: rgba(8, 18, 20, 0.72);
@@ -111,12 +110,116 @@
 }
 
 .date-input:focus,
-.date-input.active,
-.topic-select:focus,
-.topic-select.active {
+.date-input.active {
     outline: none;
     border-color: var(--hover-green);
     color: var(--hover-green);
+}
+
+/* Searchable Multi-Select Topics Combobox */
+.topic-combobox {
+    position: relative;
+    min-width: 170px;
+}
+
+.topic-filter-input {
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(8, 18, 20, 0.72);
+    border: 1px solid var(--surface-border);
+    color: var(--text-heading);
+    font-family: "Inter", sans-serif;
+    font-size: 12.5px;
+    transition: border-color 0.2s ease;
+}
+
+.topic-filter-input::placeholder {
+    color: var(--text-muted);
+}
+
+.topic-filter-input:focus {
+    outline: none;
+    border-color: var(--hover-green);
+}
+
+.topic-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 210px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: rgba(8, 18, 21, 0.96);
+    border: 1px solid var(--surface-border-bright);
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 50;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+}
+
+.topic-dropdown.open {
+    display: block;
+}
+
+.topic-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.topic-option:hover {
+    background: rgba(0, 230, 184, 0.12);
+    color: var(--hover-green);
+}
+
+.selected-topics-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.selected-topics-bar:empty {
+    display: none;
+}
+
+.selected-topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.12);
+    border: 1px solid rgba(0, 230, 184, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.selected-topic-chip button {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
 }
 
 .workshop-badges {

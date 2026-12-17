@@ -62,9 +62,10 @@
                         <input type="date" id="workshop-date-picker" class="date-input" title="Custom date" aria-label="Custom date filter" />
                     </div>
 
-                    <select id="workshop-topic-select" class="topic-select" aria-label="Filter by topic">
-                        <option value="all">All Topics</option>
-                    </select>
+                    <div class="topic-combobox" id="topic-combobox">
+                        <input type="text" id="topic-filter-input" name="fp_topic_filter" class="topic-filter-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Filter topics..." aria-label="Filter by topics" />
+                        <div class="topic-dropdown" id="topic-dropdown"></div>
+                    </div>
                 </div>
 
                 <div class="search-box" style="min-width: 220px; max-width: 280px;">
@@ -75,6 +76,8 @@
                     <input type="search" id="event-search" name="fp_workshop_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search workshops..." />
                 </div>
             </div>
+
+            <div id="selected-topics-bar" class="selected-topics-bar"></div>
 
             <div id="status-msg">Loading live workshops...</div>
             <div id="events-container" class="workshops-grid"></div>

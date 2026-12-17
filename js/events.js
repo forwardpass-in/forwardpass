@@ -11,7 +11,8 @@ class EventsApp {
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
     this.customDate = "";          // 'YYYY-MM-DD'
-    this.selectedTopic = "all";
+    this.selectedTopics = new Map(); // lower -> display label
+    this.availableTopics = new Map();
 
     document.getElementById("save-event-btn")?.addEventListener("click", () => this.saveEvent());
     const searchInput = document.getElementById("event-search");
@@ -71,12 +72,23 @@ class EventsApp {
       });
     }
 
-    const topicSelect = document.getElementById("workshop-topic-select");
-    if (topicSelect) {
-      topicSelect.addEventListener("change", (e) => {
-        this.selectedTopic = e.target.value || "all";
-        topicSelect.classList.toggle("active", this.selectedTopic !== "all");
-        if (this.dataLoaded) this.renderEvents(this.rawData);
+    const topicInput = document.getElementById("topic-filter-input");
+    const topicDropdown = document.getElementById("topic-dropdown");
+    const combobox = document.getElementById("topic-combobox");
+
+    if (topicInput && topicDropdown) {
+      topicInput.addEventListener("focus", () => {
+        this._renderTopicDropdown(topicInput.value);
+        topicDropdown.classList.add("open");
+      });
+      topicInput.addEventListener("input", () => {
+        this._renderTopicDropdown(topicInput.value);
+        topicDropdown.classList.add("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (combobox && !combobox.contains(e.target)) {
+          topicDropdown.classList.remove("open");
+        }
       });
     }
   }
@@ -169,24 +181,71 @@ class EventsApp {
     return now >= start && now <= start + 30 * 60 * 1000;
   }
 
-  _renderTopicDropdown(keys) {
-    const select = document.getElementById("workshop-topic-select");
-    if (!select || this.isCohort) return;
-
-    const topicMap = new Map();
+  _collectAvailableTopics(keys) {
+    this.availableTopics.clear();
     keys.forEach((k) => {
       this._extractTags(this.rawData[k]).forEach((t) => {
         const lower = t.toLowerCase();
-        if (!topicMap.has(lower)) topicMap.set(lower, t);
+        if (!this.availableTopics.has(lower)) this.availableTopics.set(lower, t);
       });
     });
+  }
 
-    const options = [`<option value="all">All Topics</option>`];
-    Array.from(topicMap.entries()).forEach(([lower, display]) => {
-      const selected = this.selectedTopic === lower ? " selected" : "";
-      options.push(`<option value="${lower}"${selected}>${display}</option>`);
+  _renderTopicDropdown(filterText = "") {
+    const dropdown = document.getElementById("topic-dropdown");
+    const input = document.getElementById("topic-filter-input");
+    if (!dropdown || this.isCohort) return;
+
+    const q = filterText.trim().toLowerCase();
+    const matches = Array.from(this.availableTopics.entries()).filter(([lower, display]) => {
+      if (this.selectedTopics.has(lower)) return false;
+      return !q || display.toLowerCase().includes(q);
     });
-    select.innerHTML = options.join("");
+
+    if (matches.length === 0) {
+      dropdown.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching topics</div>`;
+      return;
+    }
+
+    dropdown.innerHTML = matches
+      .map(([lower, display]) => `<button type="button" class="topic-option" data-topic-val="${lower}">${display}</button>`)
+      .join("");
+
+    dropdown.querySelectorAll(".topic-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        const lower = opt.dataset.topicVal;
+        const display = this.availableTopics.get(lower) || lower;
+        this.selectedTopics.set(lower, display);
+        if (input) input.value = "";
+        dropdown.classList.remove("open");
+        this.renderEvents(this.rawData);
+      });
+    });
+  }
+
+  _renderSelectedTopicsBar() {
+    const bar = document.getElementById("selected-topics-bar");
+    if (!bar || this.isCohort) return;
+
+    if (this.selectedTopics.size === 0) {
+      bar.innerHTML = "";
+      return;
+    }
+
+    const chips = Array.from(this.selectedTopics.entries())
+      .map(
+        ([lower, display]) =>
+          `<span class="selected-topic-chip">${display}<button type="button" data-remove-topic="${lower}" aria-label="Remove ${display}">&times;</button></span>`
+      )
+      .join("");
+
+    bar.innerHTML = chips;
+    bar.querySelectorAll("[data-remove-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.selectedTopics.delete(btn.dataset.removeTopic);
+        this.renderEvents(this.rawData);
+      });
+    });
   }
 
   renderEvents(data) {
@@ -195,7 +254,8 @@ class EventsApp {
     const keys = Object.keys(this.rawData).filter((k) => k !== "null" && this.rawData[k]);
 
     if (!this.isCohort) {
-      this._renderTopicDropdown(keys);
+      this._collectAvailableTopics(keys);
+      this._renderSelectedTopicsBar();
     }
 
     const now = new Date();
@@ -220,9 +280,10 @@ class EventsApp {
           if (this.dateFilter === "custom" && this.customDate && dayKey !== this.customDate) return false;
         }
 
-        if (this.selectedTopic !== "all") {
+        if (this.selectedTopics.size > 0) {
           const cardTopics = this._extractTags(g).map((t) => t.toLowerCase());
-          if (!cardTopics.includes(this.selectedTopic)) return false;
+          const hasMatch = Array.from(this.selectedTopics.keys()).some((t) => cardTopics.includes(t));
+          if (!hasMatch) return false;
         }
       }
 
@@ -246,7 +307,7 @@ class EventsApp {
     if (filteredKeys.length === 0) {
       const msg = document.createElement("p");
       msg.className = "empty-events";
-      msg.innerText = this.searchQuery || this.selectedTopic !== "all" || this.dateFilter !== "all"
+      msg.innerText = this.searchQuery || this.selectedTopics.size > 0 || this.dateFilter !== "all"
         ? `No ${this.isCohort ? "cohorts" : "workshops"} match the selected filters.`
         : `No ${this.isCohort ? "cohorts" : this.workshopTab === "past" ? "past workshops" : "upcoming workshops"} scheduled.`;
       this.container.appendChild(msg);
