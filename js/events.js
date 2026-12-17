@@ -6,7 +6,6 @@ class EventsApp {
     this.dbPath = `configs/${this.eventType}`;
     this.container = document.getElementById("events-container");
     this.rawData = {};
-    this.upvotes = new UpvoteManager(database, this.eventType, "window.eventsApp.upvotes");
     this.searchQuery = "";
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
@@ -124,7 +123,7 @@ class EventsApp {
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
 
-      this.upvotes.subscribe();
+      Favourites.attach(this.eventType);
       this.renderEvents(snapshot.exists() ? snapshot.val() : {});
 
       if (!this.isCohort && !this._ongoingTimer) {
@@ -367,7 +366,7 @@ class EventsApp {
       .filter(Boolean)
       .join("");
 
-    const upvoteHTML = this.upvotes.buildButtonHTML(key);
+    const upvoteHTML = Favourites.button(this.eventType, key);
 
     card.innerHTML = `
       <div>

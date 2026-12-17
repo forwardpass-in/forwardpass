@@ -1,0 +1,26 @@
+/* Favourites (♥) — the only stylesheet for heart buttons (see js/favourites.js).
+   Default = card size (workshops, cohorts). `.fav-compact` = list bullets (resources). */
+.fav-btn {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(14, 30, 33, 0.55); border: 1px solid rgba(109, 164, 163, 0.24);
+    color: var(--text-secondary); font: 600 12px "Inter", sans-serif; cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.fav-btn:hover { border-color: rgba(244, 63, 94, 0.55); color: #fb7185; background: rgba(244, 63, 94, 0.08); }
+.fav-btn:active { transform: scale(0.94); }
+.fav-btn:focus-visible { outline: 2px solid #fb7185; outline-offset: 2px; }
+.fav-btn.is-fav { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.5); color: #fb7185; box-shadow: 0 0 12px rgba(244, 63, 94, 0.2); }
+.fav-btn.is-fav .fav-heart { fill: #f43f5e; stroke: #f43f5e; animation: favPop 0.28s ease; }
+.fav-heart { width: 13px; height: 13px; }
+.fav-count { min-width: 1ch; font-variant-numeric: tabular-nums; }
+@keyframes favPop { 50% { transform: scale(1.35); } }
+
+/* compact pill used on resource bullets */
+.fav-btn.fav-compact { gap: 4px; padding: 3px 9px; margin-top: 1px; background: rgba(14, 30, 33, 0.42); border-color: rgba(109, 164, 163, 0.2); color: var(--text-muted); font-size: 11px; }
+.fav-btn.fav-compact .fav-heart { width: 11px; height: 11px; }
+
+/* error toast (self-contained so the module has no UI dependencies) */
+#fav-toasts { position: fixed; z-index: 3000; right: 20px; bottom: 20px; display: grid; gap: 10px; width: min(360px, calc(100vw - 40px)); }
+.fav-toast { padding: 13px 16px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; color: var(--text-heading); background: rgba(8, 22, 24, 0.94); border: 1px solid rgba(244, 63, 94, 0.5); box-shadow: 0 20px 44px -10px #000; backdrop-filter: blur(16px); }
+@media (prefers-reduced-motion: reduce) { .fav-btn, .fav-heart { animation: none !important; transition: none !important; } }

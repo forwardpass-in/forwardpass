@@ -80,11 +80,22 @@
 
     "upvotes": {
       ".read": true,
-      "$nodeId": {
-        "$itemKey": {
+      "$node": {
+        "$item": {
           "total": {
-            ".write": true,
-            ".validate": "newData.isNumber() && newData.val() >= 0"
+            ".write": "auth != null",
+            ".validate": "$node.matches(/^(resources|code_workspace|courses|workshops|cohorts)$/) && $item.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() === (data.exists() ? data.val() : 0) + (newRoot.child('favourites').child($node).child(auth.uid).child($item).exists() ? 1 : 0) - (root.child('favourites').child($node).child(auth.uid).child($item).exists() ? 1 : 0)"
+          }
+        }
+      }
+    },
+
+    "favourites": {
+      "$node": {
+        "$uid": {
+          "$item": {
+            ".write": "auth != null && $uid === auth.uid && $node.matches(/^(resources|code_workspace|courses|workshops|cohorts)$/) && $item.matches(/^[A-Za-z0-9_-]{1,40}$/) && (newData.exists() ? (!data.exists() && newRoot.child('upvotes').child($node).child($item).child('total').val() === (root.child('upvotes').child($node).child($item).child('total').exists() ? root.child('upvotes').child($node).child($item).child('total').val() : 0) + 1) : (data.exists() && newRoot.child('upvotes').child($node).child($item).child('total').val() === (root.child('upvotes').child($node).child($item).child('total').exists() ? root.child('upvotes').child($node).child($item).child('total').val() : 0) - 1))",
+            ".validate": "newData.val() === true"
           }
         }
       }

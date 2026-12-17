@@ -325,45 +325,6 @@
     gap: 10px;
 }
 
-.upvote-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(14, 30, 33, 0.55);
-    border: 1px solid rgba(109, 164, 163, 0.24);
-    color: var(--text-secondary);
-    font-family: "Inter", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.upvote-btn:hover {
-    border-color: rgba(244, 63, 94, 0.55);
-    color: #fb7185;
-    background: rgba(244, 63, 94, 0.08);
-}
-
-.upvote-btn.upvoted {
-    background: rgba(244, 63, 94, 0.14);
-    border-color: rgba(244, 63, 94, 0.5);
-    color: #fb7185;
-    box-shadow: 0 0 12px rgba(244, 63, 94, 0.2);
-}
-
-.upvote-btn.upvoted .heart-icon {
-    fill: #f43f5e;
-    stroke: #f43f5e;
-}
-
-.upvote-btn svg {
-    width: 13px;
-    height: 13px;
-}
-
 .empty-events {
     grid-column: 1 / -1;
     text-align: center;

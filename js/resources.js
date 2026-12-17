@@ -37,7 +37,6 @@ class ResourcesApp {
     this.quizTitle = null;     
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
-    this.upvotes = new UpvoteManager(database, this.activeConfig.db_node, "window.resourcesApp.upvotes");
     this.searchQuery = initialQuery.trim().toLowerCase();
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
@@ -144,8 +143,7 @@ class ResourcesApp {
       const snapshot = await this.database.ref(this.dbPath).once("value");
       document.getElementById("status-msg").style.display = "none";
 
-      this.upvotes.setNode(this.activeConfig.db_node);
-      this.upvotes.subscribe();
+      Favourites.attach(this.activeConfig.db_node);
       
       // If the database is completely empty, just render an empty screen gracefully
       if (!snapshot.exists()) {
@@ -287,7 +285,7 @@ class ResourcesApp {
     else return "";
 
     const icon = this._getResourceIcon(res);
-    const upvoteHTML = bulletKey ? this.upvotes.buildButtonHTML(bulletKey) : "";
+    const upvoteHTML = bulletKey ? Favourites.button(this.activeConfig.db_node, bulletKey, { compact: true }) : "";
     return `<li><div class="res-item-main"><span class="res-icon" title="${icon.label}">${icon.svg}</span><span class="res-item-body">${body}</span></div>${upvoteHTML}</li>`;
   }
 
