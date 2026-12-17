@@ -37,7 +37,7 @@ class ResourcesApp {
     this.quizTitle = null;     
     this.container = document.getElementById("resources-container");
     this.resourceDataRaw = {};
-    this.upvoteCounts = {};
+    this.upvotes = new UpvoteManager(database, this.activeConfig.db_node, "window.resourcesApp.upvotes");
     this.searchQuery = initialQuery.trim().toLowerCase();
     
     document.getElementById('save-res-btn')?.addEventListener('click', () => this.saveResourceGroup());
@@ -104,28 +104,15 @@ class ResourcesApp {
   }
 
   async loadResources() {
-    const settings = await window.authManager.fetchSettings();
-    const access = settings.RESOURCES_ACCESS_LEVEL || 'unrestricted';
-    const user = window.authManager.userProfile;
-    const verified = window.authManager.auth.currentUser?.emailVerified;
-
-    window.authManager.injectDiscordPromo(settings);
-
-    if (access !== 'unrestricted' && (!user || user.role !== 'admin')) {
+    const allowed = await window.authManager.checkAccess("RESOURCES_ACCESS_LEVEL", this.pageTitleName, this.container, {
+      onBeforeBlock: () => {
         const dlBtn = document.getElementById("download-btn");
         if (dlBtn) dlBtn.style.display = "none";
-
-        if (!user) {
-            this.container.innerHTML = window.authManager.generateRestrictedHTML(this.pageTitleName, "login");
-            document.getElementById("status-msg").style.display = "none";
-            return;
-        }
-        if (access === 'enforce_verify_email' && !verified) {
-            this.container.innerHTML = window.authManager.generateRestrictedHTML(this.pageTitleName, "verify");
-            document.getElementById("status-msg").style.display = "none";
-            return;
-        }
-    }
+        const statusEl = document.getElementById("status-msg");
+        if (statusEl) statusEl.style.display = "none";
+      }
+    });
+    if (!allowed) return;
 
     try {
       // Fetch dynamic configuration AND active quiz parameters
@@ -157,11 +144,8 @@ class ResourcesApp {
       const snapshot = await this.database.ref(this.dbPath).once("value");
       document.getElementById("status-msg").style.display = "none";
 
-      // Subscribe to live upvote counts for this tab
-      this.database.ref(`upvotes/${this.activeConfig.db_node}`).on("value", (upSnap) => {
-        this.upvoteCounts = upSnap.val() || {};
-        this._refreshUpvoteButtons();
-      });
+      this.upvotes.setNode(this.activeConfig.db_node);
+      this.upvotes.subscribe();
       
       // If the database is completely empty, just render an empty screen gracefully
       if (!snapshot.exists()) {
@@ -226,68 +210,6 @@ class ResourcesApp {
     }
   }
 
-  _getUpvoteStorageKey(key) {
-    return `fp_upvote_${this.activeConfig.db_node}_${key}`;
-  }
-
-  _hasUpvoted(key) {
-    return localStorage.getItem(this._getUpvoteStorageKey(key)) === "true";
-  }
-
-  _getUpvoteCount(key) {
-    const val = this.upvoteCounts?.[key];
-    if (typeof val === "number") return val;
-    if (val && typeof val.total === "number") return val.total;
-    return 0;
-  }
-
-  _refreshUpvoteButtons() {
-    document.querySelectorAll(".upvote-btn[data-upvote-key]").forEach((btn) => {
-      const k = btn.getAttribute("data-upvote-key");
-      const count = this._getUpvoteCount(k);
-      const active = this._hasUpvoted(k);
-      btn.classList.toggle("upvoted", active);
-      const countEl = btn.querySelector(".upvote-count");
-      if (countEl) countEl.innerText = String(count);
-    });
-  }
-
-  async toggleUpvote(key) {
-    const storageKey = this._getUpvoteStorageKey(key);
-    const alreadyUpvoted = this._hasUpvoted(key);
-    const delta = alreadyUpvoted ? -1 : 1;
-
-    if (alreadyUpvoted) {
-      localStorage.removeItem(storageKey);
-    } else {
-      localStorage.setItem(storageKey, "true");
-    }
-
-    // Optimistic UI update
-    const current = this._getUpvoteCount(key);
-    this.upvoteCounts[key] = { total: Math.max(0, current + delta) };
-    this._refreshUpvoteButtons();
-
-    try {
-      await this.database
-        .ref(`upvotes/${this.activeConfig.db_node}/${key}/total`)
-        .set(firebase.database.ServerValue.increment(delta));
-    } catch (e) {
-      console.warn("Upvote sync error (ensure upvotes DB rule is enabled):", e.message);
-    }
-  }
-
-  buildUpvoteButtonHTML(key) {
-    const count = this._getUpvoteCount(key);
-    const activeClass = this._hasUpvoted(key) ? " upvoted" : "";
-    return `
-      <button type="button" class="upvote-btn${activeClass}" data-upvote-key="${key}" onclick="window.resourcesApp.toggleUpvote('${key}')" title="Upvote">
-        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
-        <span class="upvote-count">${count}</span>
-      </button>
-    `;
-  }
-
   buildResourceCard(key, group) {
     const card = document.createElement("div");
     card.className = "resource-card";
@@ -309,7 +231,6 @@ class ResourcesApp {
   buildInsertButton(afterKey) {
     const wrapper = document.createElement("div");
     wrapper.className = "insert-btn-wrapper admin-only";
-    
     wrapper.innerHTML = `
       <button class="btn btn-secondary btn-icon btn-circle" onclick="window.resourcesApp.openResourceModal(null, '${afterKey}')" title="Insert New Entry Here">
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -323,35 +244,30 @@ class ResourcesApp {
 
   _getResourceIcon(res) {
     const text = `${res.link || ''} ${res.title || ''} ${res.desc || ''}`.toLowerCase();
-    // Video
     if (/youtube\.com|youtu\.be|vimeo\.com|recording|video|lecture|playlist/.test(text)) {
       return {
         label: "Video",
         svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`
       };
     }
-    // Code / Notebook
     if (/colab\.research|github\.com|kaggle\.com|\.ipynb|notebook|code|repo/.test(text)) {
       return {
         label: "Code",
         svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`
       };
     }
-    // PDF / Book / Slides / Paper
     if (/\.pdf|view_resource\.html|arxiv\.org|book|slide|paper/.test(text)) {
       return {
         label: "Document",
         svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
       };
     }
-    // Article / Web link
     if (res.link) {
       return {
         label: "Article",
         svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
       };
     }
-    // Note / Other
     return {
       label: "Note",
       svg: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
@@ -371,7 +287,7 @@ class ResourcesApp {
     else return "";
 
     const icon = this._getResourceIcon(res);
-    const upvoteHTML = bulletKey ? this.buildUpvoteButtonHTML(bulletKey) : "";
+    const upvoteHTML = bulletKey ? this.upvotes.buildButtonHTML(bulletKey) : "";
     return `<li><div class="res-item-main"><span class="res-icon" title="${icon.label}">${icon.svg}</span><span class="res-item-body">${body}</span></div>${upvoteHTML}</li>`;
   }
 
@@ -518,18 +434,11 @@ class ResourcesApp {
     btn.innerText = "Saving..."; btn.disabled = true;
     try {
       const htmlString = this.generateOfflineResourcesHtml(this.resourceDataRaw);
-      const blob = new Blob([htmlString], { type: "text/html" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      
       const filePrefix = this.activeConfig.id === 'standard' ? 'resources_' : `${this.activeConfig.id}_`;
-      if (this.quizTitle) {
-        a.download = `${filePrefix}${this.quizTitle.replace(/[^a-z0-9]+/gi, ' ').trim().replace(/\s+/g, '_').toLowerCase()}_offline.html`;
-      } else {
-        a.download = `${filePrefix}full_offline.html`;
-      }
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      const filename = this.quizTitle
+        ? `${filePrefix}${this.quizTitle.replace(/[^a-z0-9]+/gi, ' ').trim().replace(/\s+/g, '_').toLowerCase()}_offline.html`
+        : `${filePrefix}full_offline.html`;
+      downloadHtmlFile(filename, htmlString);
       
       const dlPath = `portal_downloads/${this.activeConfig.dl_path}/total`;
       this.database.ref(dlPath).set(firebase.database.ServerValue.increment(1));

@@ -68,23 +68,8 @@ class PortalApp {
   }
 
   async loadQuizzes() {
-    const settings = await window.authManager.fetchSettings();
-    const access = settings.QUIZ_ACCESS_LEVEL || 'unrestricted';
-    const user = window.authManager.userProfile;
-    const verified = window.authManager.auth.currentUser?.emailVerified;
-
-    window.authManager.injectDiscordPromo(settings);
-
-    if (access !== 'unrestricted' && (!user || user.role !== 'admin')) {
-        if (!user) {
-            this.listContainer.innerHTML = window.authManager.generateRestrictedHTML("Quizzes", "login");
-            return;
-        }
-        if (access === 'enforce_verify_email' && !verified) {
-            this.listContainer.innerHTML = window.authManager.generateRestrictedHTML("Quizzes", "verify");
-            return;
-        }
-    }
+    const allowed = await window.authManager.checkAccess("QUIZ_ACCESS_LEVEL", "Quizzes", this.listContainer);
+    if (!allowed) return;
 
     try {
       // Fetch Quiz Data AND Dynamic Resource Types simultaneously
@@ -339,12 +324,8 @@ class PortalApp {
       const dbKey = quizInfo.input_file.replace(".json", "");
       const dataSnap = await this.database.ref(`quizzes/${dbKey}`).once("value");
       const htmlString = this.generateOfflineQuizHtml(quizInfo.title, dataSnap.val());
-      const blob = new Blob([htmlString], { type: "text/html" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${quizInfo.title.replace(/[^a-z0-9]+/gi, ' ').trim().replace(/\s+/g, '_').toLowerCase()}_offline.html`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      const filename = `${quizInfo.title.replace(/[^a-z0-9]+/gi, ' ').trim().replace(/\s+/g, '_').toLowerCase()}_offline.html`;
+      downloadHtmlFile(filename, htmlString);
       this.database.ref("portal_downloads/main/total").set(firebase.database.ServerValue.increment(1));
     } catch (e) { alert("Failed to generate offline quiz."); } finally { btn.innerHTML = originalHtml; btn.disabled = false; }
   }

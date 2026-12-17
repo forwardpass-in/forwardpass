@@ -23,28 +23,15 @@ class QuizApp {
   }
 
   async loadQuiz() {
-    const settings = await window.authManager.fetchSettings();
-    const access = settings.QUIZ_ACCESS_LEVEL || 'unrestricted';
-    const user = window.authManager.userProfile;
-    const verified = window.authManager.auth.currentUser?.emailVerified;
-
-    // --- DRY Content-Level Access Gating ---
-    if (access !== 'unrestricted' && (!user || user.role !== 'admin')) {
+    const container = document.getElementById("questions-container");
+    const allowed = await window.authManager.checkAccess("QUIZ_ACCESS_LEVEL", "Quiz", container, {
+      injectDiscord: false,
+      onBeforeBlock: () => {
         const statusEl = document.getElementById("status-msg");
         if (statusEl) statusEl.style.display = "none";
-        
-        const container = document.getElementById("questions-container");
-        if (!container) return;
-
-        if (!user) {
-            container.innerHTML = window.authManager.generateRestrictedHTML("Quiz", "login");
-            return;
-        }
-        if (access === 'enforce_verify_email' && !verified) {
-            container.innerHTML = window.authManager.generateRestrictedHTML("Quiz", "verify");
-            return;
-        }
-    }
+      }
+    });
+    if (!allowed || !container) return;
 
     try {
       const infoSnap = await this.database.ref(`configs/index/${this.quizKey}`).once("value");

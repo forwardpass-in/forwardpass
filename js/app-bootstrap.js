@@ -7,17 +7,33 @@ function generateNewDatabaseKey(dataset) {
 }
 
 /**
- * Boots the given page-controller class once the DOM is ready. Firebase and
- * App Check are already initialized by firebase-config.js / app-check.js,
- * loaded earlier in the page.
+ * Shared helper to trigger a client-side HTML file download.
+ */
+function downloadHtmlFile(filename, htmlString) {
+    const blob = new Blob([htmlString], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+/**
+ * Boots the shared LayoutShell, AuthManager, and the given page-controller class
+ * once the DOM is ready.
  *
  * @param {new (database: firebase.database.Database) => {init: () => void}} AppClass
- * @param {(app: object) => void} [onReady] Optional callback receiving the
- *   constructed instance, for pages that need a module-level reference
- *   (e.g. an inline `onclick` handler calling back into the app).
+ * @param {(app: object) => void} [onReady]
  */
 function bootstrapApp(AppClass, onReady) {
   document.addEventListener("DOMContentLoaded", () => {
+    if (window.LayoutShell) {
+      new window.LayoutShell().init();
+    }
+
     // Force-clear browser autofill on search inputs (unless pre-populated from URL ?q=)
     document.querySelectorAll('.search-input').forEach((input) => {
       if (input.dataset.fromUrl === 'true') return;
@@ -31,9 +47,9 @@ function bootstrapApp(AppClass, onReady) {
       });
     });
 
-    // Initialize Auth globally
+    // Initialize Auth globally after LayoutShell renders #auth-status / #auth-actions
     window.authManager = new AuthManager(firebase.database());
-    
+
     const app = new AppClass(firebase.database());
     app.init();
     if (onReady) {

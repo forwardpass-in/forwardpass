@@ -294,6 +294,35 @@ class AuthManager {
     this.auth.signOut().then(() => window.location.reload());
   }
 
+  /**
+   * Centralized access gating for Quizzes, Resources, Workshops, and Cohorts.
+   * Returns true if the current user is permitted, or renders the restricted
+   * prompt into targetContainer and returns false.
+   */
+  async checkAccess(settingKey, resourceTitle, targetContainer, { injectDiscord = true, onBeforeBlock = null } = {}) {
+    const settings = await this.fetchSettings();
+    const access = settings[settingKey] || "unrestricted";
+    const user = this.userProfile;
+    const verified = this.auth.currentUser?.emailVerified;
+
+    if (injectDiscord) {
+      this.injectDiscordPromo(settings);
+    }
+
+    if (access !== "unrestricted" && (!user || user.role !== "admin")) {
+      if (onBeforeBlock) onBeforeBlock();
+      if (!user) {
+        if (targetContainer) targetContainer.innerHTML = this.generateRestrictedHTML(resourceTitle, "login");
+        return false;
+      }
+      if (access === "enforce_verify_email" && !verified) {
+        if (targetContainer) targetContainer.innerHTML = this.generateRestrictedHTML(resourceTitle, "verify");
+        return false;
+      }
+    }
+    return true;
+  }
+
   // --- UPDATED: New Catchy Button-Driven Promo HTML ---
   generateRestrictedHTML(title, type) {
     if (type === 'login') {

@@ -6,7 +6,7 @@ class EventsApp {
     this.dbPath = `configs/${this.eventType}`;
     this.container = document.getElementById("events-container");
     this.rawData = {};
-    this.upvoteCounts = {};
+    this.upvotes = new UpvoteManager(database, this.eventType, "window.eventsApp.upvotes");
     this.searchQuery = "";
 
     document.getElementById("save-event-btn")?.addEventListener("click", () => this.saveEvent());
@@ -36,90 +36,26 @@ class EventsApp {
   }
 
   async loadEvents() {
-    const settings = await window.authManager.fetchSettings();
-    const access = settings.RESOURCES_ACCESS_LEVEL || "unrestricted";
-    const user = window.authManager.userProfile;
-    const verified = window.authManager.auth.currentUser?.emailVerified;
-
-    window.authManager.injectDiscordPromo(settings);
-
-    if (access !== "unrestricted" && (!user || user.role !== "admin")) {
-      const statusEl = document.getElementById("status-msg");
-      if (statusEl) statusEl.style.display = "none";
-      const label = this.isCohort ? "Cohorts" : "Live Workshops";
-      if (!user) {
-        this.container.innerHTML = window.authManager.generateRestrictedHTML(label, "login");
-        return;
+    const label = this.isCohort ? "Cohorts" : "Live Workshops";
+    const allowed = await window.authManager.checkAccess("RESOURCES_ACCESS_LEVEL", label, this.container, {
+      onBeforeBlock: () => {
+        const statusEl = document.getElementById("status-msg");
+        if (statusEl) statusEl.style.display = "none";
       }
-      if (access === "enforce_verify_email" && !verified) {
-        this.container.innerHTML = window.authManager.generateRestrictedHTML(label, "verify");
-        return;
-      }
-    }
+    });
+    if (!allowed) return;
 
     try {
       const snapshot = await this.database.ref(this.dbPath).once("value");
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
 
-      this.database.ref(`upvotes/${this.eventType}`).on("value", (upSnap) => {
-        this.upvoteCounts = upSnap.val() || {};
-        this._refreshUpvoteButtons();
-      });
-
+      this.upvotes.subscribe();
       this.renderEvents(snapshot.exists() ? snapshot.val() : {});
     } catch (err) {
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
       this.container.innerHTML = `<p class="error-text">Unable to load ${this.isCohort ? "cohorts" : "live workshops"}.</p>`;
-    }
-  }
-
-  _getUpvoteStorageKey(key) {
-    return `fp_upvote_${this.eventType}_${key}`;
-  }
-
-  _hasUpvoted(key) {
-    return localStorage.getItem(this._getUpvoteStorageKey(key)) === "true";
-  }
-
-  _getUpvoteCount(key) {
-    const val = this.upvoteCounts?.[key];
-    if (typeof val === "number") return val;
-    if (val && typeof val.total === "number") return val.total;
-    return 0;
-  }
-
-  _refreshUpvoteButtons() {
-    document.querySelectorAll(".upvote-btn[data-upvote-key]").forEach((btn) => {
-      const k = btn.getAttribute("data-upvote-key");
-      const countEl = btn.querySelector(".upvote-count");
-      if (countEl) countEl.innerText = String(this._getUpvoteCount(k));
-      btn.classList.toggle("upvoted", this._hasUpvoted(k));
-    });
-  }
-
-  async toggleUpvote(key) {
-    const storageKey = this._getUpvoteStorageKey(key);
-    const alreadyUpvoted = this._hasUpvoted(key);
-    const delta = alreadyUpvoted ? -1 : 1;
-
-    if (alreadyUpvoted) {
-      localStorage.removeItem(storageKey);
-    } else {
-      localStorage.setItem(storageKey, "true");
-    }
-
-    const current = this._getUpvoteCount(key);
-    this.upvoteCounts[key] = { total: Math.max(0, current + delta) };
-    this._refreshUpvoteButtons();
-
-    try {
-      await this.database
-        .ref(`upvotes/${this.eventType}/${key}/total`)
-        .set(firebase.database.ServerValue.increment(delta));
-    } catch (e) {
-      console.warn("Upvote sync error:", e.message);
     }
   }
 
@@ -190,8 +126,7 @@ class EventsApp {
       .filter(Boolean)
       .join("");
 
-    const activeClass = this._hasUpvoted(key) ? " upvoted" : "";
-    const count = this._getUpvoteCount(key);
+    const upvoteHTML = this.upvotes.buildButtonHTML(key);
 
     card.innerHTML = `
       <div>
@@ -205,10 +140,7 @@ class EventsApp {
         ${linksHTML ? `<ul class="event-links-list">${linksHTML}</ul>` : ""}
       </div>
       <div class="event-card-footer">
-        <button type="button" class="upvote-btn${activeClass}" data-upvote-key="${key}" onclick="window.eventsApp.toggleUpvote('${key}')" title="Upvote">
-          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
-          <span class="upvote-count">${count}</span>
-        </button>
+        ${upvoteHTML}
         <span style="font-size:11.5px; color:var(--text-muted);">${this.isCohort ? "Cohort Course" : "Live Workshop"}</span>
       </div>
     `;
