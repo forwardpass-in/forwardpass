@@ -198,7 +198,7 @@ class ProfileApp {
             <p style="font-size:13px; color:var(--text-muted);">${FPSafe.esc(authProfile.email || "")}</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="index.html" class="btn btn-secondary btn-small">← Learning Path</a>
+            <a href="learning-path.html" class="btn btn-secondary btn-small">← Learning Path</a>
             <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.toggleEdit(true)">Edit Profile</button>
           </div>
         </div>

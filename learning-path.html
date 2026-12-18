@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Learning Path — ForwardPass</title>
+        <meta name="description" content="ForwardPass AI Learning Path: Reinforced Learning. Distilled Intelligence. Forward Deployed." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/roadmap.css" />
+    </head>
+    <body class="page-shell">
+        <!-- SETTINGS MODAL -->
+        <div id="settings-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h2>Portal Settings</h2>
+
+                <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--text-heading);">Access Control</h3>
+                <div class="form-group">
+                    <label>Quiz Access Level</label>
+                    <select id="cms-quiz-access">
+                        <option value="unrestricted">Unrestricted (Public)</option>
+                        <option value="enforce_register">Require Login</option>
+                        <option value="enforce_verify_email">Require Verified Email</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Resources Access Level</label>
+                    <select id="cms-res-access">
+                        <option value="unrestricted">Unrestricted (Public)</option>
+                        <option value="enforce_register">Require Login</option>
+                        <option value="enforce_verify_email">Require Verified Email</option>
+                    </select>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--surface-border); margin: 20px 0;" />
+
+                <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--text-heading);">Discord Integration</h3>
+                <div class="form-group">
+                    <label>Show Discord Promo Strip?</label>
+                    <select id="cms-discord-show">
+                        <option value="false">No (Hidden)</option>
+                        <option value="true">Yes (Visible to Logged-in Users)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Link 1 (Join Server URL)</label>
+                    <input type="text" id="cms-discord-link1" placeholder="https://discord.gg/..." />
+                </div>
+                <div class="form-group">
+                    <label>Link 2 (Explore Channel URL)</label>
+                    <input type="text" id="cms-discord-link2" placeholder="https://discord.com/channels/..." />
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="document.getElementById('settings-modal').style.display='none'">Cancel</button>
+                    <button class="btn btn-primary" onclick="window.roadmapApp.saveSettings()">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="app-navbar"></div>
+
+        <main class="page-content">
+            <!-- LEARNING PATH HEADER CARD -->
+            <section class="header-card">
+                <div class="view-count">VW: <span id="portal-visitor-count">...</span> &nbsp;|&nbsp; DL: <span id="portal-download-count">0</span><span id="user-progress-pill" style="display: none;"></span></div>
+                <h1>AI Learning Path</h1>
+                <p>Follow the curriculum sequentially or jump directly into any module's quizzes, study notes, and notebooks.</p>
+                <div class="hero-actions" style="margin-top: 20px;">
+                    <a href="resources.html?type=courses" class="btn btn-primary">Course Series</a>
+                    <a href="workshops.html" class="btn btn-secondary"><span class="live-dot"></span>Live Workshops</a>
+                    <a href="cohorts.html" class="btn btn-secondary">Cohorts</a>
+                    <button class="btn btn-secondary admin-only" onclick="window.roadmapApp.openSettingsModal()">Portal Settings</button>
+                </div>
+            </section>
+
+            <!-- ROADMAP SECTION -->
+            <section id="roadmap">
+                <div class="toolbar-row">
+                    <div class="search-box" style="max-width: 100%;">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="search" id="roadmap-search" name="fp_roadmap_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search learning path modules or topics..." />
+                    </div>
+                </div>
+
+                <div id="roadmap-grid" class="roadmap-grid"></div>
+            </section>
+        </main>
+
+        <div id="app-footer"></div>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/view-counter.js"></script>
+        <script src="js/safe.js"></script>
+        <script src="js/layout.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/cleanup.js"></script>
+        <script src="js/roadmap.js"></script>
+    </body>
+</html>

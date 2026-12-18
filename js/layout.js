@@ -4,7 +4,7 @@
  */
 class LayoutShell {
   static LEARN_ITEMS = [
-    { id: "roadmap", label: "Learning Path", href: "index.html" },
+    { id: "roadmap", label: "Learning Path", href: "learning-path.html" },
     { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
     { id: "standard", label: "Resources", href: "resources.html" },
     { id: "quizzes", label: "Quizzes", href: "quizzes.html" },
@@ -54,7 +54,7 @@ class LayoutShell {
       return document.body.dataset.navActive;
     }
     const path = window.location.pathname.split("/").pop() || "index.html";
-    if (path === "index.html" || path === "") return "roadmap";
+    if (path === "learning-path.html" || path === "index.html" || path === "") return "roadmap";
     if (path === "quizzes.html" || path === "quiz.html") return "quizzes";
     if (path === "workshops.html") return "workshops";
     if (path === "cohorts.html") return "cohorts";
