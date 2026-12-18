@@ -2,42 +2,37 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "settings": {
       ".read": true,
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
     },
-
     "allowed_admins": {
-      ".read": true,
+      ".read": false,
       ".write": false
     },
-
     "configs": {
       "index": {
-        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/QUIZ_ACCESS_LEVEL').exists() || root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/QUIZ_ACCESS_LEVEL').exists() || root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true"
       },
       "$resourceNode": {
-        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+        ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/RESOURCES_ACCESS_LEVEL').exists() || root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/RESOURCES_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true"
       }
     },
-
     "quizzes": {
-      ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/QUIZ_ACCESS_LEVEL').exists() || root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
+      ".read": "(auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin') || !root.child('settings/QUIZ_ACCESS_LEVEL').exists() || root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'unrestricted' || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_register') || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('settings/QUIZ_ACCESS_LEVEL').val() === 'enforce_verify_email' && auth.token.email_verified === true)",
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.token.email_verified === true"
     },
-
     "usernames": {
-      ".read": true,
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$username": {
+        ".read": true,
         ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
-        ".validate": "newData.val() === auth.uid"
+        ".validate": "newData.val() === auth.uid && $username.length >= 2 && $username.length <= 30 && !$username.matches(/^([Aa][Dd][Mm][Ii][Nn]([Ii][Ss][Tt][Rr][Aa][Tt][Oo][Rr])?|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]|[Mm][Oo][Dd][Ee][Rr][Aa][Tt][Oo][Rr]|[Rr][Oo][Oo][Tt]|[Ss][Tt][Aa][Ff][Ff]|[Ff][Oo][Rr][Ww][Aa][Rr][Dd][Pp][Aa][Ss][Ss])$/)"
       }
     },
-
     "portal_views": {
       ".read": true,
       "$pageId": {
@@ -48,10 +43,10 @@
         "unique": {
           ".write": true,
           ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
-        }
+        },
+        ".validate": "$pageId.matches(/^(main|courses|resources|workspace|workshops|cohorts|quizzes)$/)"
       }
     },
-
     "quiz_views": {
       ".read": true,
       "$quizId": {
@@ -62,20 +57,20 @@
         "unique": {
           ".write": true,
           ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
-        }
+        },
+        ".validate": "$quizId.matches(/^quiz_[0-9]{1,4}$/)"
       }
     },
-
     "portal_downloads": {
       ".read": true,
       "$pageId": {
         "total": {
           ".write": true,
           ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
-        }
+        },
+        ".validate": "$pageId.matches(/^(main|courses|resources|workspace|workshops|cohorts|quizzes)$/)"
       }
     },
-
     "upvotes": {
       ".read": true,
       "$node": {
@@ -87,7 +82,6 @@
         }
       }
     },
-
     "favourites": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$node": {
@@ -100,33 +94,61 @@
         }
       }
     },
-
     "users": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
         ".read": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
         ".write": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
-        "role": { ".validate": "!data.exists() || data.val() === newData.val()" },
-        "username": { ".validate": "!data.exists() || data.val() === newData.val()" },
-        "email": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" }
+        "role": {
+          ".validate": "(data.exists() && data.val() === newData.val()) || (!data.exists() && newData.val() === 'user')"
+        },
+        "username": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30 && !newData.val().matches(/[<>\"'&`]/) && (!data.exists() || data.val() === newData.val())"
+        },
+        "email": {
+          ".validate": "newData.isString() && (data.exists() ? data.val() === newData.val() : newData.val() === auth.token.email)"
+        },
+        ".validate": "newData.hasChildren(['username','email','role'])",
+        "hide_discord_promo": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
-
     "scores": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
         ".read": "auth != null && $uid === auth.uid",
-        ".write": "auth != null && $uid === auth.uid"
+        ".write": "auth != null && $uid === auth.uid",
+        "$quizId": {
+          ".validate": "$quizId.matches(/^[0-9]{1,4}$/)",
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() <= newData.parent().child('total').val()"
+          },
+          "total": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     },
-
     "quiz_states": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
         ".read": "auth != null && $uid === auth.uid",
-        ".write": "auth != null && $uid === auth.uid"
+        ".write": "auth != null && $uid === auth.uid",
+        "$quizId": {
+          ".validate": "$quizId.matches(/^[0-9]{1,4}$/)",
+          "$q": {
+            ".validate": "$q.matches(/^[0-9]{1,4}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+          }
+        }
       }
     }
   }

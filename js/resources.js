@@ -218,7 +218,7 @@ class ResourcesApp {
 
     card.innerHTML = `
       <div class="card-header-flex">
-        <h2 class="card-title-text">${key}. ${group.title}</h2>
+        <h2 class="card-title-text">${FPSafe.esc(key)}. ${FPSafe.esc(group.title)}</h2>
         <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${key}')">Edit</button>
       </div>
       <ul class="resource-list">${listItems}</ul>
@@ -274,13 +274,14 @@ class ResourcesApp {
 
   buildListItem(res, bulletKey = null) {
     let linkArea = "";
-    if (res.desc && res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.desc}</a>`;
-    else if (res.link) linkArea = `<a href="${res.link}" target="_blank" rel="noopener">${res.link}</a>`;
-    else if (res.desc) linkArea = `<span>${res.desc}</span>`;
+    const href = FPSafe.esc(FPSafe.url(res.link)); // "" for javascript:/data: etc.
+    if (res.desc && href) linkArea = `<a href="${href}" target="_blank" rel="noopener noreferrer">${FPSafe.esc(res.desc)}</a>`;
+    else if (href) linkArea = `<a href="${href}" target="_blank" rel="noopener noreferrer">${FPSafe.esc(res.link)}</a>`;
+    else if (res.desc) linkArea = `<span>${FPSafe.esc(res.desc)}</span>`;
 
     let body = "";
-    if (res.title && linkArea) body = `<strong>${res.title}</strong> : ${linkArea}`;
-    else if (res.title) body = `<strong>${res.title}</strong>`;
+    if (res.title && linkArea) body = `<strong>${FPSafe.esc(res.title)}</strong> : ${linkArea}`;
+    else if (res.title) body = `<strong>${FPSafe.esc(res.title)}</strong>`;
     else if (linkArea) body = linkArea;
     else return "";
 
@@ -449,7 +450,7 @@ class ResourcesApp {
       const group = data[key];
       if (!group) return "";
       const listItems = group.resources.map(res => this.buildListItem(res)).filter(Boolean).join("");
-      return `<div class="card"><h2>${key}. ${group.title}</h2><ul>${listItems}</ul></div>`;
+      return `<div class="card"><h2>${FPSafe.esc(key)}. ${FPSafe.esc(group.title)}</h2><ul>${listItems}</ul></div>`;
     }).join("");
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${this.pageTitleName} - Offline</title><style>body { font-family: 'Arial', sans-serif; background-color: #000; color: #cbd5e1; margin: 0; padding: 40px 20px; display: flex; justify-content: center; line-height: 1.6; }.container { max-width: 640px; width: 100%; }.header { background: #0b1517; padding: 30px; border-radius: 16px; border: 1px solid #1a2f33; margin-bottom: 24px; text-align: center; border-top: 5px solid #4a7c7b; }h1 { margin: 0 0 10px 0; font-size: 24px; color: #e2e8f0; }.card { background: #0b1517; padding: 24px; border-radius: 16px; border: 1px solid #1a2f33; border-left: 4px solid #4a7c7b; margin-bottom: 20px; }h2 { margin: 0 0 16px 0; font-size: 18px; color: #e2e8f0; }ul { margin: 0; padding-left: 22px; }li { margin-bottom: 12px; }a { color: #6da4a3; text-decoration: underline; text-underline-offset: 3px; }a:hover { color: #e2e8f0; text-decoration-color: #6da4a3; }</style></head><body><div class="container"><div class="header"><h1>${this.pageTitleName}</h1><p style="margin: 0; color: #94a3b8;">Offline Reference Copy</p></div>${contentHtml}</div></body></html>`;
   }

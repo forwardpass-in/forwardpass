@@ -325,10 +325,10 @@ class EventsApp {
     card.className = this.isCohort ? "cohort-card" : `workshop-card${ongoing ? " is-ongoing" : ""}`;
 
     const tags = this._extractTags(item);
-    const topicHTML = tags.map((t) => `<span class="topic-pill">${t}</span>`).join("");
+    const topicHTML = tags.map((t) => `<span class="topic-pill">${FPSafe.esc(t)}</span>`).join("");
     const ongoingBadge = ongoing ? `<span class="ongoing-badge"><span class="live-dot"></span>Live Now</span>` : "";
-    const univHTML = item.university ? `<span class="platform-pill">${item.university}</span>` : "";
-    const platHTML = item.platform ? `<span class="platform-pill">${item.platform}</span>` : "";
+    const univHTML = item.university ? `<span class="platform-pill">${FPSafe.esc(item.university)}</span>` : "";
+    const platHTML = item.platform ? `<span class="platform-pill">${FPSafe.esc(item.platform)}</span>` : "";
     const badgesHTML =
       ongoingBadge || topicHTML || univHTML || platHTML
         ? `<div class="${this.isCohort ? "cohort-badges" : "workshop-badges"}">${ongoingBadge}${topicHTML}${univHTML}${platHTML}</div>`
@@ -336,32 +336,33 @@ class EventsApp {
 
     const metaRows = [];
     if (item.instructor) {
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${item.instructor}</span></div>`);
+      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${FPSafe.esc(item.instructor)}</span></div>`);
     }
     if (item.team && item.team.trim()) {
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${item.team.trim()}</span></div>`);
+      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${FPSafe.esc(item.team.trim())}</span></div>`);
     }
     const rawSchedule = item.timeline || item.time;
     const schedule = !this.isCohort && parsedDate ? this._formatWorkshopDate(parsedDate, rawSchedule) : rawSchedule;
     if (schedule) {
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="event-meta-label">${this.isCohort ? "Timeline:" : "Time:"}</span> <span>${schedule}</span></div>`);
+      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="event-meta-label">${this.isCohort ? "Timeline:" : "Time:"}</span> <span>${FPSafe.esc(schedule)}</span></div>`);
     }
     if (this.isCohort && (item.university || item.platform)) {
       const org = [item.university, item.platform].filter(Boolean).join(" · ");
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span class="event-meta-label">University / LMS:</span> <span>${org}</span></div>`);
+      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span class="event-meta-label">University / LMS:</span> <span>${FPSafe.esc(org)}</span></div>`);
     }
 
     const metaHTML = metaRows.length ? `<div class="event-meta-grid">${metaRows.join("")}</div>` : "";
-    const infoHTML = item.info ? `<p class="event-info">${item.info}</p>` : "";
+    const infoHTML = item.info ? `<p class="event-info">${FPSafe.multiline(item.info)}</p>` : "";
 
     const linksHTML = (item.resources || [])
       .map((r) => {
         if (!r.link && !r.desc && !r.title) return "";
-        const label = r.desc || r.title || r.link;
-        const anchor = r.link
-          ? `<a href="${r.link}" target="_blank" rel="noopener">${label}</a>`
+        const label = FPSafe.esc(r.desc || r.title || r.link);
+        const safeLink = FPSafe.url(r.link);
+        const anchor = safeLink
+          ? `<a href="${FPSafe.esc(safeLink)}" target="_blank" rel="noopener noreferrer">${label}</a>`
           : `<span>${label}</span>`;
-        return `<li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>${r.title && r.desc ? `<strong>${r.title}:</strong> ` : ""}${anchor}</li>`;
+        return `<li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>${r.title && r.desc ? `<strong>${FPSafe.esc(r.title)}:</strong> ` : ""}${anchor}</li>`;
       })
       .filter(Boolean)
       .join("");
@@ -372,7 +373,7 @@ class EventsApp {
       <div>
         ${badgesHTML}
         <div class="card-header-flex">
-          <h2 class="card-title-text">${item.title}</h2>
+          <h2 class="card-title-text">${FPSafe.esc(item.title)}</h2>
           <button class="btn btn-secondary btn-small admin-only" onclick="window.eventsApp.openEventModal('${key}')">Edit</button>
         </div>
         ${metaHTML}

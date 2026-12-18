@@ -136,7 +136,7 @@ class QuizApp {
 
     const qText = document.createElement("div");
     qText.className = "question-text";
-    qText.innerHTML = `${index + 1}. ${question.q}`;
+    qText.textContent = `${index + 1}. ${question.q}`;
     card.appendChild(qText);
 
     question.options.forEach((option, optIndex) => {
@@ -146,7 +146,7 @@ class QuizApp {
     const expBox = document.createElement("div");
     expBox.className = "explanation-box";
     expBox.id = `exp-${index}`;
-    expBox.innerHTML = `<strong>Explanation:</strong> ${question.explanation}`;
+    expBox.innerHTML = `<strong>Explanation:</strong> ${FPSafe.esc(question.explanation)}`;
     card.appendChild(expBox);
 
     return card;
@@ -220,7 +220,7 @@ class QuizApp {
 
     if (selectedValue === question.answer) {
       expBox.classList.add("correct");
-      expBox.innerHTML = `<strong>Correct!</strong> ${question.explanation}`;
+      expBox.innerHTML = `<strong>Correct!</strong> ${FPSafe.esc(question.explanation)}`;
       if (navBtn) {
         navBtn.classList.remove("answered", "incorrect");
         navBtn.classList.add("correct");
@@ -229,7 +229,7 @@ class QuizApp {
     } else {
       expBox.classList.remove("correct");
       const answerText = question.options[question.answer];
-      expBox.innerHTML = `<strong>Incorrect or Unanswered.</strong> The correct answer is: <em>${answerText}</em>.<br><br><strong>Explanation:</strong> ${question.explanation}`;
+      expBox.innerHTML = `<strong>Incorrect or Unanswered.</strong> The correct answer is: <em>${FPSafe.esc(answerText)}</em>.<br><br><strong>Explanation:</strong> ${FPSafe.esc(question.explanation)}`;
       if (navBtn) {
         navBtn.classList.remove("answered", "correct");
         navBtn.classList.add("incorrect");

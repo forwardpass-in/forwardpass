@@ -49,18 +49,6 @@ class AuthManager {
     document.getElementById(`tab-${tabName}`).classList.add('active');
   }
 
-  async isEmailAllowed(email) {
-    try {
-      const snap = await this.database.ref('allowed_admins').once('value');
-      if (!snap.exists()) return false;
-      const allowedData = snap.val();
-      const allowedList = Array.isArray(allowedData) ? allowedData : Object.values(allowedData);
-      return allowedList.some(e => e.toLowerCase().trim() === email.trim().toLowerCase());
-    } catch (error) {
-      return false;
-    }
-  }
-
   async fetchSettings() {
     try {
       const snap = await this.database.ref('settings').once('value');
@@ -105,6 +93,7 @@ class AuthManager {
     if (!rawName || rawName.trim() === "") return alert("Please provide a desired username.");
 
     let user = null;
+    this._registering = true;
     try {
       const userCredential = await this.auth.createUserWithEmailAndPassword(email, password);
       user = userCredential.user;
@@ -129,8 +118,7 @@ class AuthManager {
         }
       }
 
-      const isWhitelisted = await this.isEmailAllowed(email);
-      const assignedRole = isWhitelisted ? "admin" : "user";
+      const assignedRole = "user"; // admins are promoted only from the Firebase console (rules reject any other role)
 
       try {
         const updates = {
@@ -158,6 +146,9 @@ class AuthManager {
 
     } catch (error) {
       alert("Registration Error: " + error.message);
+    } finally {
+      this._registering = false;
+      if (this.auth.currentUser) await this.handleAuthStateChange(this.auth.currentUser);
     }
   }
 
@@ -224,6 +215,7 @@ class AuthManager {
   }
 
   async handleAuthStateChange(user) {
+    if (this._registering) return; // register() re-runs this once the profile has been written
     const authStatus = document.getElementById('auth-status');
     const authActions = document.getElementById('auth-actions');
 
@@ -273,7 +265,7 @@ class AuthManager {
       const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); margin-left: 10px; text-decoration: underline;">[Verify Email]</a>` : '';
       const cleanupLink = this.userProfile?.role === 'admin' ? ` <a href="javascript:void(0)" onclick="if(window.runClientCleanup) window.runClientCleanup()" style="font-size:12px; color:var(--red-text); margin-left: 10px; text-decoration: underline;" title="Clean orphaned DB records">[Cleanup]</a>` : '';
       
-      if (authStatus) authStatus.innerHTML = `Hi, <strong style="color: var(--text-heading);">${this.userProfile.username || 'User'}</strong> ${badge}${cleanupLink}${verifyLink}`;
+      if (authStatus) authStatus.innerHTML = `Hi, <strong style="color: var(--text-heading);">${FPSafe.esc(this.userProfile.username || 'User')}</strong> ${badge}${cleanupLink}${verifyLink}`;
       if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
       
@@ -366,8 +358,8 @@ class AuthManager {
     const headerCard = document.querySelector('.header-card');
     if (!headerCard) return;
 
-    const link1 = settings.discord_link1_join || "#";
-    const link2 = settings.discord_link2_channel || "#";
+    const link1 = FPSafe.esc(FPSafe.url(settings.discord_link1_join) || "#");
+    const link2 = FPSafe.esc(encodeURI(FPSafe.url(settings.discord_link2_channel) || "#")).replace(/'/g, "%27");
 
     const promoHTML = `
         <div id="discord-promo-strip" class="discord-promo">
@@ -376,7 +368,7 @@ class AuthManager {
                 <span>Connect, study, and share ideas on our Discord!</span>
             </div>
             <div class="discord-promo-actions">
-                <a href="${link1}" target="_blank" class="btn btn-discord">Join Discord</a>
+                <a href="${link1}" target="_blank" rel="noopener noreferrer" class="btn btn-discord">Join Discord</a>
                 <a href="javascript:void(0)" onclick="window.authManager.dismissDiscordPromo('${link2}')" class="btn btn-discord-outline">Already member</a>
             </div>
         </div>

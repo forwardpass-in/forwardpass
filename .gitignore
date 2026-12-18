@@ -47,3 +47,18 @@ build/
 *.log
 tmp/
 temp/
+# =========================
+# Secrets, backups & exports (never commit)
+# =========================
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.firebase/
+firebase-debug.log
+data/*bkp*.json
+data/*backup*.json
+data/*export*.json
+*.patch

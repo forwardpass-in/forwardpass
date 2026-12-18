@@ -36,7 +36,8 @@
 
     <script src="js/firebase-config.js"></script>
     <script src="js/app-check.js"></script>
-    <script src="js/layout.js"></script>
+    <script src="js/safe.js"></script>
+        <script src="js/layout.js"></script>
     <script src="js/auth.js"></script>
 
     <script>
@@ -56,6 +57,14 @@
                     return;
                 }
 
+                // Only plain file names inside resources_dir/ (no folders, no "..", no odd characters)
+                if (!/^[A-Za-z0-9][A-Za-z0-9 ._()\-]{0,150}\.(pdf|ipynb|zip|txt|md|csv|png|jpe?g)$/i.test(fileName) || fileName.includes('..')) {
+                    document.getElementById("loading-spinner").style.display = "none";
+                    document.getElementById("router-title").innerText = "Invalid File";
+                    document.getElementById("router-msg").innerText = "That file name is not valid.";
+                    return;
+                }
+
                 if (!window.authManager.userProfile) {
                     container.innerHTML = window.authManager.generateRestrictedHTML("Study Resources", "login");
                     return;
@@ -68,6 +77,8 @@
                     document.getElementById("router-title").innerText = "Access Granted!";
                     document.getElementById("router-msg").innerText = "Opening your file...";
 
+                    // Never follow anything that is not a Firebase Storage download URL
+                    if (new URL(downloadUrl).hostname !== 'firebasestorage.googleapis.com') throw new Error('unexpected download host');
                     window.location.replace(downloadUrl);
                 } catch (error) {
                     console.error("Storage Error:", error);

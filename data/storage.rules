@@ -1,0 +1,16 @@
+rules_version = '2';
+// Firebase Storage rules for resources_dir/ (publish in Firebase Console > Storage > Rules)
+// Files are readable only by signed-in, email-verified members and can only be uploaded from the console/admin SDK.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /resources_dir/{file} {
+      allow read: if request.auth != null
+                  && request.auth.token.firebase.sign_in_provider != 'anonymous'
+                  && request.auth.token.email_verified == true;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

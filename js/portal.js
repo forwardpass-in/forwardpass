@@ -184,7 +184,7 @@ class PortalApp {
           <span class="quiz-index-pill">Module Quiz #${key}</span>
         </div>
         <div class="card-header-flex">
-          <h2 class="card-title-text">${quizData.title}</h2>
+          <h2 class="card-title-text">${FPSafe.esc(quizData.title)}</h2>
           ${scoreDisplayHTML}
         </div>
       </div>
