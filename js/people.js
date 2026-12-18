@@ -34,20 +34,19 @@ class PeopleApp {
     this.database = database;
     const params = new URLSearchParams(window.location.search);
     this.activeTab = params.get("tab") === "teams" ? "teams" : "instructors";
-    const initialQuery = params.get("q") || "";
+    this.selectedId = params.get("id") || "";
+    this.selectedName = params.get("name") || "";
 
     this.instructorsData = {};
     this.teamsData = {};
-    this.searchQuery = initialQuery.trim().toLowerCase();
+    this.searchQuery = "";
     this.container = document.getElementById("people-container");
 
     const searchInput = document.getElementById("people-search");
     if (searchInput) {
-      if (initialQuery) {
-        searchInput.value = initialQuery;
-        searchInput.dataset.fromUrl = "true";
-      }
       searchInput.addEventListener("input", (e) => {
+        this.selectedId = "";
+        this.selectedName = "";
         this.searchQuery = e.target.value.trim().toLowerCase();
         if (this.dataLoaded) this.render();
       });
@@ -57,6 +56,8 @@ class PeopleApp {
       btn.classList.toggle("active", btn.dataset.peopleTab === this.activeTab);
       btn.addEventListener("click", () => {
         this.activeTab = btn.dataset.peopleTab;
+        this.selectedId = "";
+        this.selectedName = "";
         document.querySelectorAll(".filter-pill[data-people-tab]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         this._updateAddBtnLabel();
@@ -121,18 +122,40 @@ class PeopleApp {
     const keys = Object.keys(dataset).filter((k) => k !== "null" && dataset[k]);
 
     const filtered = keys.filter((k) => {
-      if (!this.searchQuery) return true;
       const item = dataset[k];
+      if (this.selectedId) {
+        return k === this.selectedId;
+      }
+      if (this.selectedName) {
+        return (item.name || "").trim().toLowerCase() === this.selectedName.trim().toLowerCase();
+      }
+      if (!this.searchQuery) return true;
       const hay = `${item.name || ""} ${item.team || ""} ${item.description || ""}`.toLowerCase();
       return hay.includes(this.searchQuery);
     });
 
+    if (this.selectedId || this.selectedName) {
+      const banner = document.createElement("div");
+      banner.style.cssText = "grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; border-radius:12px; background:rgba(14,30,33,0.65); border:1px solid var(--surface-border); font-size:13px; color:var(--text-secondary);";
+      const profileName = filtered[0] ? dataset[filtered[0]].name : (this.selectedName || `#${this.selectedId}`);
+      banner.innerHTML = `<span>Viewing profile: <strong style="color:var(--text-heading);">${FPSafe.esc(profileName)}</strong></span><button type="button" class="btn btn-secondary btn-small" id="view-all-people-btn">View All ${this.activeTab === "teams" ? "Teams" : "Instructors"}</button>`;
+      this.container.appendChild(banner);
+      document.getElementById("view-all-people-btn")?.addEventListener("click", () => {
+        this.selectedId = "";
+        this.selectedName = "";
+        window.history.replaceState({}, "", `instructors.html?tab=${this.activeTab}`);
+        this.render();
+      });
+    }
+
     if (filtered.length === 0) {
       const p = document.createElement("p");
       p.className = "empty-people";
-      p.innerText = this.searchQuery
-        ? `No ${this.activeTab} match "${this.searchQuery}".`
-        : `No ${this.activeTab} added yet.`;
+      p.innerText = this.selectedId || this.selectedName
+        ? `Profile not found in ${this.activeTab}.`
+        : this.searchQuery
+          ? `No ${this.activeTab} match "${this.searchQuery}".`
+          : `No ${this.activeTab} added yet.`;
       this.container.appendChild(p);
       return;
     }
@@ -142,14 +165,27 @@ class PeopleApp {
     });
   }
 
+  _findTeamId(teamName) {
+    const target = teamName.trim().toLowerCase();
+    for (const [k, v] of Object.entries(this.teamsData)) {
+      if (v && v.name && v.name.trim().toLowerCase() === target) return k;
+    }
+    return null;
+  }
+
   buildCard(key, item) {
     const card = document.createElement("article");
     card.className = "person-card";
 
-    const teamChipHTML =
-      this.activeTab === "instructors" && item.team && item.team.trim()
-        ? `<a href="instructors.html?tab=teams&q=${encodeURIComponent(item.team.trim())}" class="person-team-chip">Team: ${FPSafe.esc(item.team.trim())}</a>`
-        : "";
+    let teamChipHTML = "";
+    if (this.activeTab === "instructors" && item.team && item.team.trim()) {
+      const tName = item.team.trim();
+      const tId = this._findTeamId(tName);
+      const tHref = tId
+        ? `instructors.html?tab=teams&id=${encodeURIComponent(tId)}`
+        : `instructors.html?tab=teams&name=${encodeURIComponent(tName)}`;
+      teamChipHTML = `<a href="${tHref}" class="person-team-chip">Team: ${FPSafe.esc(tName)}</a>`;
+    }
 
     const descHTML = item.description ? `<p class="person-desc">${FPSafe.multiline(item.description)}</p>` : "";
 
@@ -268,6 +304,92 @@ class PeopleApp {
       this.loadData();
     } catch (e) {
       alert("Error saving: " + e.message);
+    }
+  }
+
+  async syncFromEvents() {
+    try {
+      const [wSnap, cSnap, iSnap, tSnap] = await Promise.all([
+        this.database.ref("configs/workshops").once("value"),
+        this.database.ref("configs/cohorts").once("value"),
+        this.database.ref("configs/instructors").once("value"),
+        this.database.ref("configs/teams").once("value")
+      ]);
+
+      const workshops = wSnap.exists() ? wSnap.val() : {};
+      const cohorts = cSnap.exists() ? cSnap.val() : {};
+      const instructors = iSnap.exists() ? { ...iSnap.val() } : {};
+      const teams = tSnap.exists() ? { ...tSnap.val() } : {};
+
+      const existingInst = new Set(
+        Object.values(instructors)
+          .filter((x) => x && x.name)
+          .map((x) => x.name.trim().toLowerCase())
+      );
+      const existingTeam = new Set(
+        Object.values(teams)
+          .filter((x) => x && x.name)
+          .map((x) => x.name.trim().toLowerCase())
+      );
+
+      const discoveredInst = new Map();
+      const discoveredTeam = new Map();
+
+      [workshops, cohorts].forEach((source) => {
+        Object.values(source || {}).forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const rawTeams = (item.team || "").split(",").map((s) => s.trim()).filter(Boolean);
+          rawTeams.forEach((t) => {
+            if (!discoveredTeam.has(t.toLowerCase())) discoveredTeam.set(t.toLowerCase(), t);
+          });
+          const firstTeam = rawTeams[0] || "";
+          const rawInsts = (item.instructor || "").split(",").map((s) => s.trim()).filter(Boolean);
+          rawInsts.forEach((inst) => {
+            const k = inst.toLowerCase();
+            if (!discoveredInst.has(k)) {
+              discoveredInst.set(k, { name: inst, team: firstTeam });
+            } else if (!discoveredInst.get(k).team && firstTeam) {
+              discoveredInst.get(k).team = firstTeam;
+            }
+          });
+        });
+      });
+
+      const updates = {};
+      let addedTeams = 0;
+      let addedInsts = 0;
+
+      for (const [lower, name] of discoveredTeam.entries()) {
+        if (existingTeam.has(lower)) continue;
+        const newKey = window.generateNewDatabaseKey(teams);
+        const payload = { name, description: "", links: [] };
+        teams[newKey] = payload;
+        updates[`configs/teams/${newKey}`] = payload;
+        existingTeam.add(lower);
+        addedTeams++;
+      }
+
+      for (const [lower, info] of discoveredInst.entries()) {
+        if (existingInst.has(lower)) continue;
+        const newKey = window.generateNewDatabaseKey(instructors);
+        const payload = { name: info.name, description: "", links: [] };
+        if (info.team) payload.team = info.team;
+        instructors[newKey] = payload;
+        updates[`configs/instructors/${newKey}`] = payload;
+        existingInst.add(lower);
+        addedInsts++;
+      }
+
+      if (addedTeams === 0 && addedInsts === 0) {
+        alert("All instructors and teams from Workshops & Cohorts are already in the database.");
+        return;
+      }
+
+      await this.database.ref().update(updates);
+      alert(`Synced! Added ${addedInsts} instructor(s) and ${addedTeams} team(s).`);
+      this.loadData();
+    } catch (e) {
+      alert("Sync failed: " + e.message);
     }
   }
 }

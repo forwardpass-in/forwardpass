@@ -6,7 +6,8 @@ class EventsApp {
     this.dbPath = `configs/${this.eventType}`;
     this.container = document.getElementById("events-container");
     this.rawData = {};
-    this.instructorsCatalog = []; // [{ name, team }]
+    this.instructorsCatalog = []; // [{ id, name, team }]
+    this.teamsCatalog = [];       // [{ id, name }]
     this.cmsSelectedInstructors = [];
     this.searchQuery = "";
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
@@ -122,20 +123,30 @@ class EventsApp {
     if (!allowed) return;
 
     try {
-      const [snapshot, instSnap] = await Promise.all([
+      const [snapshot, instSnap, teamSnap] = await Promise.all([
         this.database.ref(this.dbPath).once("value"),
-        this.database.ref("configs/instructors").once("value")
+        this.database.ref("configs/instructors").once("value"),
+        this.database.ref("configs/teams").once("value")
       ]);
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
 
       if (instSnap.exists()) {
         const rawInst = instSnap.val() || {};
-        this.instructorsCatalog = Object.values(rawInst)
-          .filter((x) => x && x.name)
-          .map((x) => ({ name: x.name.trim(), team: (x.team || "").trim() }));
+        this.instructorsCatalog = Object.entries(rawInst)
+          .filter(([k, x]) => k !== "null" && x && x.name)
+          .map(([k, x]) => ({ id: k, name: x.name.trim(), team: (x.team || "").trim() }));
       } else {
         this.instructorsCatalog = [];
+      }
+
+      if (teamSnap.exists()) {
+        const rawTeams = teamSnap.val() || {};
+        this.teamsCatalog = Object.entries(rawTeams)
+          .filter(([k, x]) => k !== "null" && x && x.name)
+          .map(([k, x]) => ({ id: k, name: x.name.trim() }));
+      } else {
+        this.teamsCatalog = [];
       }
 
       Favourites.attach(this.eventType);
@@ -355,7 +366,13 @@ class EventsApp {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
-        .map((name) => `<a href="instructors.html?tab=instructors&q=${encodeURIComponent(name)}" class="meta-entity-link">${FPSafe.esc(name)}</a>`)
+        .map((name) => {
+          const found = this.instructorsCatalog.find((i) => i.name.toLowerCase() === name.toLowerCase());
+          const href = found
+            ? `instructors.html?tab=instructors&id=${encodeURIComponent(found.id)}`
+            : `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
+          return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(name)}</a>`;
+        })
         .join(", ");
       if (instLinks) {
         metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${instLinks}</span></div>`);
@@ -366,7 +383,13 @@ class EventsApp {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
-        .map((team) => `<a href="instructors.html?tab=teams&q=${encodeURIComponent(team)}" class="meta-entity-link">${FPSafe.esc(team)}</a>`)
+        .map((team) => {
+          const found = this.teamsCatalog.find((t) => t.name.toLowerCase() === team.toLowerCase());
+          const href = found
+            ? `instructors.html?tab=teams&id=${encodeURIComponent(found.id)}`
+            : `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
+          return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(team)}</a>`;
+        })
         .join(", ");
       if (teamLinks) {
         metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${teamLinks}</span></div>`);
