@@ -1,0 +1,255 @@
+class ClassroomApp {
+  static LINK_ICONS = {
+    linkedin: {
+      label: "LinkedIn",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
+    },
+    x: {
+      label: "X",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+    },
+    medium: {
+      label: "Medium",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>`
+    },
+    substack: {
+      label: "Substack",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>`
+    },
+    github: {
+      label: "GitHub",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`
+    },
+    youtube: {
+      label: "YouTube",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+    },
+    website: {
+      label: "Website / Other",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+    }
+  };
+
+  constructor(database) {
+    this.database = database;
+    const params = new URLSearchParams(window.location.search);
+    this.eventType = params.get("type") === "cohorts" ? "cohorts" : "workshops";
+    this.eventId = params.get("id") || "1";
+    this.roomPath = `classrooms/${this.eventType}/${this.eventId}`;
+    this.attendees = {};
+
+    const backLink = document.getElementById("back-to-events");
+    if (backLink) {
+      backLink.href = this.eventType === "cohorts" ? "cohorts.html" : "workshops.html";
+      backLink.innerText = this.eventType === "cohorts" ? "← Back to Cohorts" : "← Back to Live Workshops";
+    }
+
+    document.body.dataset.navActive = this.eventType;
+    document.getElementById("enter-room-btn")?.addEventListener("click", () => this.enterRoom());
+    document.getElementById("leave-room-btn")?.addEventListener("click", () => this.leaveRoom());
+  }
+
+  init() {
+    this.loadRoomHeader();
+    this.subscribeRoster();
+
+    document.addEventListener("auth-resolved", () => {
+      this.prefillForUser();
+      this.renderRoster();
+    });
+  }
+
+  _getGuestKey() {
+    let key = localStorage.getItem("fp_guest_room_id");
+    if (!key || !/^guest_[A-Za-z0-9_-]{6,64}$/.test(key)) {
+      const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      key = `guest_${rand}`;
+      localStorage.setItem("fp_guest_room_id", key);
+    }
+    return key;
+  }
+
+  _getCurrentAttendeeKey() {
+    const user = window.authManager?.auth?.currentUser;
+    if (user && window.authManager?.userProfile) return user.uid;
+    return this._getGuestKey();
+  }
+
+  async loadRoomHeader() {
+    try {
+      const snap = await this.database.ref(`configs/${this.eventType}/${this.eventId}`).once("value");
+      if (!snap.exists()) {
+        document.getElementById("room-title").innerText = "Classroom Not Found";
+        document.getElementById("room-subtitle").innerText = "This workshop or cohort could not be found.";
+        return;
+      }
+      const item = snap.val();
+      document.title = `${item.title} Classroom — ForwardPass`;
+      document.getElementById("room-title").innerText = `${item.title} — Classroom`;
+      document.getElementById("room-subtitle").innerText = item.info || "Connect with peers and instructors in this session.";
+
+      const metaParts = [];
+      if (item.instructor) metaParts.push(`Instructor: ${item.instructor}`);
+      if (item.time || item.timeline) metaParts.push(`Schedule: ${item.time || item.timeline}`);
+      if (item.university || item.platform) metaParts.push([item.university, item.platform].filter(Boolean).join(" · "));
+      document.getElementById("room-meta").innerText = metaParts.join("  |  ");
+    } catch (e) {
+      document.getElementById("room-title").innerText = "Classroom";
+      document.getElementById("room-subtitle").innerText = "Unable to load session details.";
+    }
+  }
+
+  async prefillForUser() {
+    const user = window.authManager?.auth?.currentUser;
+    const authProfile = window.authManager?.userProfile;
+    const hintEl = document.getElementById("join-form-hint");
+
+    if (!user || !authProfile) {
+      if (hintEl) hintEl.innerText = "Enter your name (and optional location/link) to join as a guest.";
+      return;
+    }
+
+    if (hintEl) hintEl.innerText = "Logged in — your profile details have been pre-filled.";
+    const nameEl = document.getElementById("room-name");
+    if (nameEl && !nameEl.value) nameEl.value = authProfile.username || "";
+
+    try {
+      const profSnap = await this.database.ref(`profiles/${user.uid}`).once("value");
+      if (!profSnap.exists()) return;
+      const p = profSnap.val() || {};
+
+      const cityEl = document.getElementById("room-city");
+      const countryEl = document.getElementById("room-country");
+      const typeEl = document.getElementById("room-link-type");
+      const urlEl = document.getElementById("room-link-url");
+
+      if (cityEl && !cityEl.value && p.city) cityEl.value = p.city;
+      if (countryEl && !countryEl.value && p.country) countryEl.value = p.country;
+
+      if (urlEl && !urlEl.value) {
+        const links = p.links || [];
+        const preferred = links.find((l) => l.type === "linkedin" && l.url) || links.find((l) => l.url);
+        if (preferred) {
+          if (typeEl && ClassroomApp.LINK_ICONS[preferred.type]) typeEl.value = preferred.type;
+          urlEl.value = preferred.url;
+        } else if (p.website) {
+          if (typeEl) typeEl.value = "website";
+          urlEl.value = p.website;
+        }
+      }
+    } catch (e) {
+      /* optional profile prefill */
+    }
+  }
+
+  subscribeRoster() {
+    this.database.ref(this.roomPath).on("value", (snap) => {
+      this.attendees = snap.val() || {};
+      this.renderRoster();
+    });
+  }
+
+  renderRoster() {
+    const listEl = document.getElementById("roster-list");
+    const countEl = document.getElementById("roster-count");
+    const enterBtn = document.getElementById("enter-room-btn");
+    const leaveBtn = document.getElementById("leave-room-btn");
+    if (!listEl) return;
+
+    const myKey = this._getCurrentAttendeeKey();
+    const inRoom = Boolean(this.attendees[myKey]);
+    if (enterBtn) enterBtn.innerText = inRoom ? "Update My Info" : "Enter Classroom";
+    if (leaveBtn) leaveBtn.style.display = inRoom ? "inline-flex" : "none";
+
+    const entries = Object.entries(this.attendees).filter(([k, v]) => k !== "null" && v && v.name);
+    // Members first, then by joinedAt/name
+    entries.sort(([, a], [, b]) => {
+      if (Boolean(a.isMember) !== Boolean(b.isMember)) return a.isMember ? -1 : 1;
+      return (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
+    });
+
+    if (countEl) {
+      countEl.innerText = `${entries.length} ${entries.length === 1 ? "attendee" : "attendees"}`;
+    }
+
+    if (entries.length === 0) {
+      listEl.innerHTML = `<p class="empty-roster">No one is in this classroom yet. Be the first to enter!</p>`;
+      return;
+    }
+
+    listEl.innerHTML = entries
+      .map(([, a]) => {
+        const loc = [a.city, a.country].filter(Boolean).join(", ");
+        const badgeClass = a.isMember ? "member" : "guest";
+        const badgeLabel = a.isMember ? "Member" : "Guest";
+        const safeUrl = FPSafe.url(a.linkUrl);
+        const iconMeta = ClassroomApp.LINK_ICONS[a.linkType] || ClassroomApp.LINK_ICONS.website;
+        const linkHTML = safeUrl
+          ? `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(iconMeta.label)}" aria-label="${FPSafe.esc(iconMeta.label)}">${iconMeta.svg}</a>`
+          : "";
+
+        return `
+          <div class="attendee-row">
+            <div class="attendee-info">
+              <div class="attendee-name-line">
+                <span class="attendee-name">${FPSafe.esc(a.name)}</span>
+                <span class="attendee-badge ${badgeClass}">${badgeLabel}</span>
+              </div>
+              ${loc ? `<span class="attendee-location">${FPSafe.esc(loc)}</span>` : ""}
+            </div>
+            <div class="attendee-actions">${linkHTML}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  async enterRoom() {
+    const name = document.getElementById("room-name").value.trim();
+    if (!name) return alert("Please enter your name.");
+
+    const city = document.getElementById("room-city").value.trim();
+    const country = document.getElementById("room-country").value.trim();
+    const linkType = document.getElementById("room-link-type").value;
+    const linkUrl = document.getElementById("room-link-url").value.trim();
+
+    if (linkUrl && !FPSafe.url(linkUrl)) {
+      return alert("Please enter a valid http(s) URL for your link.");
+    }
+
+    const user = window.authManager?.auth?.currentUser;
+    const isMember = Boolean(user && window.authManager?.userProfile);
+    const attendeeKey = this._getCurrentAttendeeKey();
+
+    const payload = {
+      name,
+      isMember,
+      joinedAt: Date.now()
+    };
+    if (city) payload.city = city;
+    if (country) payload.country = country;
+    if (linkUrl) {
+      payload.linkType = linkType;
+      payload.linkUrl = linkUrl;
+    }
+
+    try {
+      await this.database.ref(`${this.roomPath}/${attendeeKey}`).set(payload);
+    } catch (e) {
+      alert("Unable to enter classroom: " + e.message);
+    }
+  }
+
+  async leaveRoom() {
+    const attendeeKey = this._getCurrentAttendeeKey();
+    try {
+      await this.database.ref(`${this.roomPath}/${attendeeKey}`).remove();
+    } catch (e) {
+      alert("Unable to leave classroom: " + e.message);
+    }
+  }
+}
+
+bootstrapApp(ClassroomApp, (app) => {
+  window.classroomApp = app;
+});

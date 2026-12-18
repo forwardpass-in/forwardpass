@@ -466,7 +466,10 @@ class EventsApp {
         ${linksHTML ? `<ul class="event-links-list">${linksHTML}</ul>` : ""}
       </div>
       <div class="event-card-footer">
-        ${upvoteHTML}
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${upvoteHTML}
+          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&id=${encodeURIComponent(key)}" class="btn btn-secondary btn-small">Classroom</a>
+        </div>
         <span style="font-size:11.5px; color:var(--text-muted);">${this.isCohort ? "Cohort Course" : "Live Workshop"}</span>
       </div>
     `;

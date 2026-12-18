@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Classroom — ForwardPass</title>
+        <meta name="description" content="Join the live workshop or cohort classroom and connect with fellow attendees." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/classroom.css" />
+    </head>
+    <body class="page-shell">
+        <div id="app-navbar"></div>
+
+        <main class="page-content classroom-page-content">
+            <div style="margin-bottom: 16px;">
+                <a href="workshops.html" id="back-to-events" class="nav-link">← Back to Live Workshops</a>
+            </div>
+
+            <section class="header-card" id="room-header-card">
+                <h1 id="room-title" style="padding-right:0;">Loading Classroom...</h1>
+                <p id="room-subtitle">Fetching session details...</p>
+                <div id="room-meta" style="margin-top: 12px; font-size: 13px; color: var(--text-secondary);"></div>
+            </section>
+
+            <div class="classroom-grid">
+                <!-- ENTER ROOM FORM -->
+                <section class="glass-card">
+                    <h2 style="margin-top:0; font-family:'Poppins',sans-serif; font-size:18px; color:var(--text-heading);" id="join-form-title">Enter Classroom</h2>
+                    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 16px 0;" id="join-form-hint">
+                        Join as a member or guest so classmates can connect with you.
+                    </p>
+
+                    <div class="form-group">
+                        <label>Your Name *</label>
+                        <input type="text" id="room-name" maxlength="80" placeholder="e.g. Harshad Inarkar" />
+                    </div>
+
+                    <div class="classroom-form-grid">
+                        <div class="form-group">
+                            <label>City (Optional)</label>
+                            <input type="text" id="room-city" maxlength="60" placeholder="e.g. Bengaluru" />
+                        </div>
+                        <div class="form-group">
+                            <label>Country (Optional)</label>
+                            <input type="text" id="room-country" maxlength="60" placeholder="e.g. India" />
+                        </div>
+                    </div>
+
+                    <div class="classroom-form-grid">
+                        <div class="form-group">
+                            <label>Link Icon (Optional)</label>
+                            <select id="room-link-type">
+                                <option value="linkedin">LinkedIn</option>
+                                <option value="x">X</option>
+                                <option value="medium">Medium</option>
+                                <option value="substack">Substack</option>
+                                <option value="github">GitHub</option>
+                                <option value="youtube">YouTube</option>
+                                <option value="website">Website / Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Profile / Link URL</label>
+                            <input type="url" id="room-link-url" placeholder="https://..." />
+                        </div>
+                    </div>
+
+                    <div class="form-actions" style="justify-content: flex-start; margin-top: 16px;">
+                        <button type="button" class="btn btn-primary" id="enter-room-btn">Enter Classroom</button>
+                        <button type="button" class="btn btn-secondary" id="leave-room-btn" style="display: none;">Leave Room</button>
+                    </div>
+                </section>
+
+                <!-- ATTENDEES ROSTER -->
+                <section class="glass-card">
+                    <div class="roster-header">
+                        <h2>In This Classroom</h2>
+                        <span class="roster-count-pill" id="roster-count">0 attendees</span>
+                    </div>
+                    <div id="roster-list" class="roster-list">
+                        <p class="empty-roster">Loading attendees...</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <div id="app-footer"></div>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/safe.js"></script>
+        <script src="js/layout.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/classroom.js"></script>
+    </body>
+</html>

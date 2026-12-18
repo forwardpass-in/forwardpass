@@ -1,0 +1,139 @@
+.classroom-page-content {
+    max-width: 1120px;
+}
+
+.classroom-grid {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.classroom-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.roster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.roster-header h2 {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.roster-count-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.1);
+    border: 1px solid rgba(0, 230, 184, 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.attendee-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(8, 18, 20, 0.55);
+    border: 1px solid rgba(109, 164, 163, 0.2);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.attendee-row:hover {
+    border-color: rgba(0, 230, 184, 0.45);
+    background: rgba(14, 34, 38, 0.65);
+}
+
+.attendee-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.attendee-name-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.attendee-name {
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--text-heading);
+}
+
+.attendee-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.attendee-badge.member {
+    color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.12);
+    border: 1px solid rgba(0, 230, 184, 0.3);
+}
+
+.attendee-badge.guest {
+    color: var(--text-secondary);
+    background: rgba(109, 164, 163, 0.1);
+    border: 1px solid rgba(109, 164, 163, 0.22);
+}
+
+.attendee-location {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.attendee-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.empty-roster {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+@media (max-width: 860px) {
+    .classroom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .classroom-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
