@@ -211,7 +211,10 @@ class PeopleApp {
       <div>
         <div class="card-header-flex">
           <h2 class="card-title-text">${FPSafe.esc(item.name || "Untitled")}</h2>
-          <button class="btn btn-secondary btn-small admin-only" onclick="window.peopleApp.openModal('${FPSafe.esc(key)}')">Edit</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-small admin-only" onclick="window.peopleApp.openModal('${FPSafe.esc(key)}')">Edit</button>
+            <button class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.peopleApp.deleteEntry('${FPSafe.esc(key)}')">Remove</button>
+          </div>
         </div>
         ${teamChipHTML}
         ${descHTML}
@@ -307,6 +310,21 @@ class PeopleApp {
     }
   }
 
+  async deleteEntry(key) {
+    const isTeam = this.activeTab === "teams";
+    const dataset = isTeam ? this.teamsData : this.instructorsData;
+    const name = dataset[key]?.name || "this entry";
+    if (!confirm(`Remove ${isTeam ? "team" : "instructor"} "${name}"?`)) return;
+
+    const dbNode = isTeam ? "configs/teams" : "configs/instructors";
+    try {
+      await this.database.ref(`${dbNode}/${key}`).remove();
+      this.loadData();
+    } catch (e) {
+      alert("Error removing entry: " + e.message);
+    }
+  }
+
   async syncFromEvents() {
     try {
       const [wSnap, cSnap, iSnap, tSnap] = await Promise.all([
@@ -338,12 +356,12 @@ class PeopleApp {
       [workshops, cohorts].forEach((source) => {
         Object.values(source || {}).forEach((item) => {
           if (!item || typeof item !== "object") return;
-          const rawTeams = (item.team || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const rawTeams = (item.team || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
           rawTeams.forEach((t) => {
             if (!discoveredTeam.has(t.toLowerCase())) discoveredTeam.set(t.toLowerCase(), t);
           });
           const firstTeam = rawTeams[0] || "";
-          const rawInsts = (item.instructor || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const rawInsts = (item.instructor || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
           rawInsts.forEach((inst) => {
             const k = inst.toLowerCase();
             if (!discoveredInst.has(k)) {

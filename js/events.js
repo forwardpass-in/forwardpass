@@ -9,6 +9,7 @@ class EventsApp {
     this.instructorsCatalog = []; // [{ id, name, team }]
     this.teamsCatalog = [];       // [{ id, name }]
     this.cmsSelectedInstructors = [];
+    this.cmsSelectedTeams = [];
     this.searchQuery = "";
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
@@ -28,7 +29,7 @@ class EventsApp {
     if (!this.isCohort) {
       this._bindWorkshopControls();
     }
-    this._bindCmsInstructorPicker();
+    this._bindCmsPickers();
   }
 
   _bindWorkshopControls() {
@@ -363,7 +364,7 @@ class EventsApp {
     const metaRows = [];
     if (item.instructor) {
       const instLinks = item.instructor
-        .split(",")
+        .split(/[,&]+/)
         .map((s) => s.trim())
         .filter(Boolean)
         .map((name) => {
@@ -380,7 +381,7 @@ class EventsApp {
     }
     if (item.team && item.team.trim()) {
       const teamLinks = item.team
-        .split(",")
+        .split(/[,&]+/)
         .map((s) => s.trim())
         .filter(Boolean)
         .map((team) => {
@@ -442,115 +443,130 @@ class EventsApp {
     return card;
   }
 
-  _bindCmsInstructorPicker() {
-    const input = document.getElementById("cms-instructor-input");
-    const dropdown = document.getElementById("cms-instructor-dropdown");
-    const wrap = document.getElementById("cms-instructor-picker");
+  _bindCmsPickers() {
+    this._setupMultiPicker({
+      inputId: "cms-instructor-input",
+      dropdownId: "cms-instructor-dropdown",
+      wrapId: "cms-instructor-picker",
+      chipsId: "cms-instructor-chips",
+      emptyText: "No matching instructors. Type a name and press Enter.",
+      getSelected: () => this.cmsSelectedInstructors,
+      getCatalog: () => this.instructorsCatalog.map((i) => ({ name: i.name, hint: i.team })),
+      onAdd: (name) => {
+        const match = this.instructorsCatalog.find((i) => i.name.toLowerCase() === name.toLowerCase());
+        if (match && match.team) {
+          match.team.split(/[,&]+/).map((s) => s.trim()).filter(Boolean).forEach((t) => {
+            this._addUniqueItem(this.cmsSelectedTeams, t);
+          });
+          this._renderPickerChips("cms-team-chips", this.cmsSelectedTeams);
+        }
+      }
+    });
+
+    this._setupMultiPicker({
+      inputId: "cms-team-input",
+      dropdownId: "cms-team-dropdown",
+      wrapId: "cms-team-picker",
+      chipsId: "cms-team-chips",
+      emptyText: "No matching teams. Type a name and press Enter.",
+      getSelected: () => this.cmsSelectedTeams,
+      getCatalog: () => this.teamsCatalog.map((t) => ({ name: t.name, hint: "" }))
+    });
+  }
+
+  _addUniqueItem(arr, value) {
+    const clean = value.trim();
+    if (!clean) return false;
+    if (!arr.some((n) => n.toLowerCase() === clean.toLowerCase())) {
+      arr.push(clean);
+      return true;
+    }
+    return false;
+  }
+
+  _renderPickerChips(chipsId, arr) {
+    const box = document.getElementById(chipsId);
+    if (!box) return;
+    box.innerHTML = arr
+      .map(
+        (name, idx) =>
+          `<span class="cms-chip">${FPSafe.esc(name)}<button type="button" data-rm-chip="${idx}" aria-label="Remove ${FPSafe.esc(name)}">&times;</button></span>`
+      )
+      .join("");
+
+    box.querySelectorAll("[data-rm-chip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        arr.splice(parseInt(btn.dataset.rmChip, 10), 1);
+        this._renderPickerChips(chipsId, arr);
+      });
+    });
+  }
+
+  _setupMultiPicker({ inputId, dropdownId, wrapId, chipsId, emptyText, getSelected, getCatalog, onAdd }) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    const wrap = document.getElementById(wrapId);
     if (!input || !dropdown) return;
 
+    const addValue = (val) => {
+      if (this._addUniqueItem(getSelected(), val)) {
+        this._renderPickerChips(chipsId, getSelected());
+      }
+      if (onAdd) onAdd(val.trim());
+    };
+
+    const renderDropdown = (query = "") => {
+      const selected = getSelected();
+      const catalog = getCatalog();
+      const q = query.trim().toLowerCase();
+      const matches = catalog.filter((item) => {
+        if (selected.some((n) => n.toLowerCase() === item.name.toLowerCase())) return false;
+        return !q || item.name.toLowerCase().includes(q) || (item.hint || "").toLowerCase().includes(q);
+      });
+
+      const rows = matches.map(
+        (item) =>
+          `<button type="button" class="topic-option" data-pick-val="${FPSafe.esc(item.name)}"><span>${FPSafe.esc(item.name)}</span>${item.hint ? `<span style="font-size:11px; color:var(--text-muted);">${FPSafe.esc(item.hint)}</span>` : ""}</button>`
+      );
+
+      if (query.trim() && !catalog.some((i) => i.name.toLowerCase() === q)) {
+        rows.push(`<button type="button" class="topic-option" data-pick-val="${FPSafe.esc(query.trim())}">+ Add "${FPSafe.esc(query.trim())}"</button>`);
+      }
+
+      dropdown.innerHTML = rows.length
+        ? rows.join("")
+        : `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">${FPSafe.esc(emptyText)}</div>`;
+
+      dropdown.querySelectorAll("[data-pick-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          addValue(btn.dataset.pickVal);
+          input.value = "";
+          dropdown.classList.remove("open");
+        });
+      });
+    };
+
     input.addEventListener("focus", () => {
-      this._renderCmsInstructorDropdown(input.value);
+      renderDropdown(input.value);
       dropdown.classList.add("open");
     });
-
     input.addEventListener("input", () => {
-      this._renderCmsInstructorDropdown(input.value);
+      renderDropdown(input.value);
       dropdown.classList.add("open");
     });
-
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         const val = input.value.trim();
         if (val) {
-          this._addCmsInstructor(val);
+          addValue(val);
           input.value = "";
           dropdown.classList.remove("open");
         }
       }
     });
-
     document.addEventListener("click", (e) => {
-      if (wrap && !wrap.contains(e.target)) {
-        dropdown.classList.remove("open");
-      }
-    });
-  }
-
-  _addCmsInstructor(name) {
-    const clean = name.trim();
-    if (!clean) return;
-    if (!this.cmsSelectedInstructors.some((n) => n.toLowerCase() === clean.toLowerCase())) {
-      this.cmsSelectedInstructors.push(clean);
-      this._renderCmsInstructorChips();
-    }
-
-    // Auto-populate team from instructors catalog if found
-    const match = this.instructorsCatalog.find((i) => i.name.toLowerCase() === clean.toLowerCase());
-    if (match && match.team) {
-      const teamEl = document.getElementById("cms-event-team");
-      if (teamEl) {
-        const existingTeams = teamEl.value
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (!existingTeams.some((t) => t.toLowerCase() === match.team.toLowerCase())) {
-          existingTeams.push(match.team);
-          teamEl.value = existingTeams.join(", ");
-        }
-      }
-    }
-  }
-
-  _renderCmsInstructorChips() {
-    const box = document.getElementById("cms-instructor-chips");
-    if (!box) return;
-    box.innerHTML = this.cmsSelectedInstructors
-      .map(
-        (name, idx) =>
-          `<span class="cms-chip">${FPSafe.esc(name)}<button type="button" data-rm-inst="${idx}" aria-label="Remove ${FPSafe.esc(name)}">&times;</button></span>`
-      )
-      .join("");
-
-    box.querySelectorAll("[data-rm-inst]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = parseInt(btn.dataset.rmInst, 10);
-        this.cmsSelectedInstructors.splice(idx, 1);
-        this._renderCmsInstructorChips();
-      });
-    });
-  }
-
-  _renderCmsInstructorDropdown(query = "") {
-    const dropdown = document.getElementById("cms-instructor-dropdown");
-    const input = document.getElementById("cms-instructor-input");
-    if (!dropdown) return;
-
-    const q = query.trim().toLowerCase();
-    const matches = this.instructorsCatalog.filter((inst) => {
-      if (this.cmsSelectedInstructors.some((n) => n.toLowerCase() === inst.name.toLowerCase())) return false;
-      return !q || inst.name.toLowerCase().includes(q) || inst.team.toLowerCase().includes(q);
-    });
-
-    const rows = matches.map(
-      (inst) =>
-        `<button type="button" class="topic-option" data-pick-inst="${FPSafe.esc(inst.name)}"><span>${FPSafe.esc(inst.name)}</span>${inst.team ? `<span style="font-size:11px; color:var(--text-muted);">${FPSafe.esc(inst.team)}</span>` : ""}</button>`
-    );
-
-    if (query.trim() && !this.instructorsCatalog.some((i) => i.name.toLowerCase() === q)) {
-      rows.push(`<button type="button" class="topic-option" data-pick-inst="${FPSafe.esc(query.trim())}">+ Add "${FPSafe.esc(query.trim())}"</button>`);
-    }
-
-    dropdown.innerHTML = rows.length
-      ? rows.join("")
-      : `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching instructors. Type a name and press Enter.</div>`;
-
-    dropdown.querySelectorAll("[data-pick-inst]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this._addCmsInstructor(btn.dataset.pickInst);
-        if (input) input.value = "";
-        dropdown.classList.remove("open");
-      });
+      if (wrap && !wrap.contains(e.target)) dropdown.classList.remove("open");
     });
   }
 
@@ -568,16 +584,16 @@ class EventsApp {
     document.getElementById("cms-event-title").value = item.title || "";
     document.getElementById("cms-event-topic").value = item.topic || "";
 
-    this.cmsSelectedInstructors = (item.instructor || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    this._renderCmsInstructorChips();
+    this.cmsSelectedInstructors = (item.instructor || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
+    this._renderPickerChips("cms-instructor-chips", this.cmsSelectedInstructors);
     const instInput = document.getElementById("cms-instructor-input");
     if (instInput) instInput.value = "";
 
-    const teamInput = document.getElementById("cms-event-team");
-    if (teamInput) teamInput.value = item.team || "";
+    this.cmsSelectedTeams = (item.team || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
+    this._renderPickerChips("cms-team-chips", this.cmsSelectedTeams);
+    const teamInput = document.getElementById("cms-team-input");
+    if (teamInput) teamInput.value = "";
+
     document.getElementById("cms-event-time").value = item.timeline || item.time || "";
     document.getElementById("cms-event-info").value = item.info || "";
 
@@ -613,7 +629,10 @@ class EventsApp {
     if (!title) return alert("Title is required.");
 
     const pendingInst = document.getElementById("cms-instructor-input")?.value.trim();
-    if (pendingInst) this._addCmsInstructor(pendingInst);
+    if (pendingInst) this._addUniqueItem(this.cmsSelectedInstructors, pendingInst);
+
+    const pendingTeam = document.getElementById("cms-team-input")?.value.trim();
+    if (pendingTeam) this._addUniqueItem(this.cmsSelectedTeams, pendingTeam);
 
     const payload = {
       title,
@@ -629,7 +648,7 @@ class EventsApp {
         .filter((r) => r.desc || r.link)
     };
 
-    const teamVal = document.getElementById("cms-event-team")?.value.trim();
+    const teamVal = this.cmsSelectedTeams.join(", ");
     if (teamVal) payload.team = teamVal;
 
     if (this.isCohort) {
