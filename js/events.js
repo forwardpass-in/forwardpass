@@ -11,6 +11,9 @@ class EventsApp {
     this.cmsSelectedInstructors = [];
     this.cmsSelectedTeams = [];
     this.searchQuery = "";
+    const urlParams = new URLSearchParams(window.location.search);
+    this.filterInstructor = urlParams.get("instructor") || "";
+    this.filterTeam = urlParams.get("team") || "";
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
     this.customDate = "";          // 'YYYY-MM-DD'
@@ -292,6 +295,18 @@ class EventsApp {
     let filteredKeys = keys.filter((key) => {
       const g = this.rawData[key];
 
+      if (this.filterInstructor) {
+        const target = this.filterInstructor.trim().toLowerCase();
+        const insts = (g.instructor || "").split(/[,&]+/).map((s) => s.trim().toLowerCase());
+        if (!insts.includes(target)) return false;
+      }
+
+      if (this.filterTeam) {
+        const target = this.filterTeam.trim().toLowerCase();
+        const teams = (g.team || "").split(/[,&]+/).map((s) => s.trim().toLowerCase());
+        if (!teams.includes(target)) return false;
+      }
+
       if (!this.isCohort) {
         const parsed = this._parseWorkshopDate(g.time || g.timeline);
         const dayKey = parsed ? this._toDayKey(parsed) : null;
@@ -327,6 +342,21 @@ class EventsApp {
         if (!da) return 1;
         if (!db) return -1;
         return this.workshopTab === "past" ? db - da : da - db;
+      });
+    }
+
+    if (this.filterInstructor || this.filterTeam) {
+      const banner = document.createElement("div");
+      banner.style.cssText = "grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; border-radius:12px; background:rgba(14,30,33,0.65); border:1px solid var(--surface-border); font-size:13px; color:var(--text-secondary);";
+      const who = this.filterInstructor || this.filterTeam;
+      const kind = this.filterInstructor ? "Instructor" : "Team";
+      banner.innerHTML = `<span>Showing ${this.isCohort ? "cohorts" : "workshops"} for ${kind}: <strong style="color:var(--text-heading);">${FPSafe.esc(who)}</strong></span><button type="button" class="btn btn-secondary btn-small" id="clear-entity-filter-btn">View All</button>`;
+      this.container.appendChild(banner);
+      document.getElementById("clear-entity-filter-btn")?.addEventListener("click", () => {
+        this.filterInstructor = "";
+        this.filterTeam = "";
+        window.history.replaceState({}, "", this.isCohort ? "cohorts.html" : "workshops.html");
+        this.renderEvents(this.rawData);
       });
     }
 

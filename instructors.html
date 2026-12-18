@@ -7,6 +7,7 @@
         <meta name="description" content="Meet the instructors and engineering teams behind ForwardPass." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/favourites.css" />
         <link rel="stylesheet" href="css/people.css" />
     </head>
     <body class="page-shell" data-nav-active="instructors">
@@ -16,9 +17,16 @@
                 <h2 id="person-modal-title">Add Instructor</h2>
                 <input type="hidden" id="person-edit-key" />
                 <div class="form-group"><label>Name</label><input type="text" id="cms-person-name" placeholder="e.g. Harshad Inarkar" /></div>
-                <div class="form-group" id="cms-person-team-group"><label>Team (Optional)</label><input type="text" id="cms-person-team" placeholder="e.g. ForwardPass AI Lab" /></div>
+                <div class="form-group" id="cms-person-team-group">
+                    <label>Teams (search &amp; add multiple)</label>
+                    <div class="cms-picker-wrap" id="cms-person-team-picker">
+                        <div class="cms-chips-box" id="cms-person-team-chips"></div>
+                        <input type="text" id="cms-person-team-input" autocomplete="off" placeholder="Type to search or add team..." />
+                        <div class="cms-picker-dropdown" id="cms-person-team-dropdown"></div>
+                    </div>
+                </div>
                 <div class="form-group"><label>Description / Bio</label><textarea id="cms-person-desc" rows="3" placeholder="Expertise, background, focus areas..."></textarea></div>
-                <div class="form-group"><label>Personal / Individual Link (Optional)</label><input type="text" id="cms-person-website" placeholder="https://..." /></div>
+                <div class="form-group"><label>Website (Optional)</label><input type="text" id="cms-person-website" placeholder="https://..." /></div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Social &amp; Writing Links</h3>
@@ -77,6 +85,7 @@
         <script src="js/app-check.js"></script>
         <script src="js/view-counter.js"></script>
         <script src="js/safe.js"></script>
+        <script src="js/favourites.js"></script>
         <script src="js/layout.js"></script>
         <script src="js/auth.js"></script>
         <script src="js/app-bootstrap.js"></script>

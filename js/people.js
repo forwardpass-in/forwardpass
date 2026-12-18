@@ -39,6 +39,9 @@ class PeopleApp {
 
     this.instructorsData = {};
     this.teamsData = {};
+    this.workshopsData = {};
+    this.cohortsData = {};
+    this.cmsSelectedTeams = [];
     this.searchQuery = "";
     this.container = document.getElementById("people-container");
 
@@ -66,6 +69,7 @@ class PeopleApp {
     });
 
     document.getElementById("save-person-btn")?.addEventListener("click", () => this.saveEntry());
+    this._bindTeamPicker();
     this._updateAddBtnLabel();
   }
 
@@ -99,15 +103,28 @@ class PeopleApp {
     if (!allowed) return;
 
     try {
-      const [instSnap, teamSnap] = await Promise.all([
+      const [instSnap, teamSnap, wSnap, cSnap] = await Promise.all([
         this.database.ref("configs/instructors").once("value"),
-        this.database.ref("configs/teams").once("value")
+        this.database.ref("configs/teams").once("value"),
+        this.database.ref("configs/workshops").once("value"),
+        this.database.ref("configs/cohorts").once("value")
       ]);
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
 
       this.instructorsData = instSnap.exists() ? instSnap.val() : {};
       this.teamsData = teamSnap.exists() ? teamSnap.val() : {};
+      this.workshopsData = wSnap.exists() ? wSnap.val() : {};
+      this.cohortsData = cSnap.exists() ? cSnap.val() : {};
+
+      Favourites.attach("instructors");
+      Favourites.attach("teams");
+      // Re-sort once initial favourite counts arrive from Firebase
+      if (!this._favSortAttached) {
+        this._favSortAttached = true;
+        this.database.ref("upvotes/instructors").once("value", () => this.render());
+        this.database.ref("upvotes/teams").once("value", () => this.render());
+      }
       this.render();
     } catch (e) {
       const statusEl = document.getElementById("status-msg");
@@ -160,9 +177,30 @@ class PeopleApp {
       return;
     }
 
+    // Sort by favourites descending, then alphabetically by name
+    filtered.sort((a, b) => {
+      const favDiff = Favourites.count(this.activeTab, b) - Favourites.count(this.activeTab, a);
+      if (favDiff !== 0) return favDiff;
+      return (dataset[a].name || "").localeCompare(dataset[b].name || "", undefined, { sensitivity: "base" });
+    });
+
     filtered.forEach((key) => {
       this.container.appendChild(this.buildCard(key, dataset[key]));
     });
+  }
+
+  _countEventsFor(name, field) {
+    const target = (name || "").trim().toLowerCase();
+    if (!target) return { workshops: 0, cohorts: 0 };
+    const matches = (source) =>
+      Object.values(source || {}).filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        return (item[field] || "")
+          .split(/[,&]+/)
+          .map((s) => s.trim().toLowerCase())
+          .includes(target);
+      }).length;
+    return { workshops: matches(this.workshopsData), cohorts: matches(this.cohortsData) };
   }
 
   _findTeamId(teamName) {
@@ -179,12 +217,19 @@ class PeopleApp {
 
     let teamChipHTML = "";
     if (this.activeTab === "instructors" && item.team && item.team.trim()) {
-      const tName = item.team.trim();
-      const tId = this._findTeamId(tName);
-      const tHref = tId
-        ? `instructors.html?tab=teams&id=${encodeURIComponent(tId)}`
-        : `instructors.html?tab=teams&name=${encodeURIComponent(tName)}`;
-      teamChipHTML = `<a href="${tHref}" class="person-team-chip">Team: ${FPSafe.esc(tName)}</a>`;
+      const chips = item.team
+        .split(/[,&]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((tName) => {
+          const tId = this._findTeamId(tName);
+          const tHref = tId
+            ? `instructors.html?tab=teams&id=${encodeURIComponent(tId)}`
+            : `instructors.html?tab=teams&name=${encodeURIComponent(tName)}`;
+          return `<a href="${tHref}" class="person-team-chip">Team: ${FPSafe.esc(tName)}</a>`;
+        })
+        .join(" ");
+      teamChipHTML = `<div style="display:flex; flex-wrap:wrap; gap:6px;">${chips}</div>`;
     }
 
     const descHTML = item.description ? `<p class="person-desc">${FPSafe.multiline(item.description)}</p>` : "";
@@ -193,8 +238,20 @@ class PeopleApp {
     const personalHTML = safeWebsite
       ? `<a href="${FPSafe.esc(safeWebsite)}" target="_blank" rel="noopener noreferrer" class="person-personal-link">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-          Personal Link
+          Website
         </a>`
+      : "";
+
+    const filterParam = this.activeTab === "teams" ? "team" : "instructor";
+    const entityName = item.name || "";
+    const counts = this._countEventsFor(entityName, filterParam);
+    const wLabel = counts.workshops > 0 ? `Live Workshops (${counts.workshops})` : "Live Workshops";
+    const cLabel = counts.cohorts > 0 ? `Cohorts (${counts.cohorts})` : "Cohorts";
+    const eventsRowHTML = entityName
+      ? `<div class="person-events-row">
+          <a href="workshops.html?${filterParam}=${encodeURIComponent(entityName)}" class="person-event-link">${wLabel}</a>
+          <a href="cohorts.html?${filterParam}=${encodeURIComponent(entityName)}" class="person-event-link">${cLabel}</a>
+        </div>`
       : "";
 
     const linksHTML = (item.links || [])
@@ -206,6 +263,8 @@ class PeopleApp {
       })
       .filter(Boolean)
       .join("");
+
+    const favHTML = Favourites.button(this.activeTab, key);
 
     card.innerHTML = `
       <div>
@@ -219,10 +278,99 @@ class PeopleApp {
         ${teamChipHTML}
         ${descHTML}
         ${personalHTML}
+        ${eventsRowHTML}
       </div>
-      ${linksHTML ? `<div class="person-links-bar">${linksHTML}</div>` : ""}
+      <div class="person-links-bar">
+        <div class="person-social-links">${linksHTML}</div>
+        ${favHTML}
+      </div>
     `;
     return card;
+  }
+
+  _bindTeamPicker() {
+    const input = document.getElementById("cms-person-team-input");
+    const dropdown = document.getElementById("cms-person-team-dropdown");
+    const wrap = document.getElementById("cms-person-team-picker");
+    if (!input || !dropdown) return;
+
+    const addTeam = (val) => {
+      const clean = val.trim();
+      if (!clean) return;
+      if (!this.cmsSelectedTeams.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+        this.cmsSelectedTeams.push(clean);
+        this._renderTeamChips();
+      }
+    };
+
+    const renderDropdown = (query = "") => {
+      const catalog = Object.values(this.teamsData || {})
+        .filter((t) => t && t.name)
+        .map((t) => t.name.trim());
+      const q = query.trim().toLowerCase();
+      const matches = catalog.filter((name) => {
+        if (this.cmsSelectedTeams.some((t) => t.toLowerCase() === name.toLowerCase())) return false;
+        return !q || name.toLowerCase().includes(q);
+      });
+
+      const rows = matches.map(
+        (name) => `<button type="button" class="topic-option" data-pick-team="${FPSafe.esc(name)}">${FPSafe.esc(name)}</button>`
+      );
+      if (query.trim() && !catalog.some((n) => n.toLowerCase() === q)) {
+        rows.push(`<button type="button" class="topic-option" data-pick-team="${FPSafe.esc(query.trim())}">+ Add "${FPSafe.esc(query.trim())}"</button>`);
+      }
+
+      dropdown.innerHTML = rows.length
+        ? rows.join("")
+        : `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching teams. Type a name and press Enter.</div>`;
+
+      dropdown.querySelectorAll("[data-pick-team]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          addTeam(btn.dataset.pickTeam);
+          input.value = "";
+          dropdown.classList.remove("open");
+        });
+      });
+    };
+
+    input.addEventListener("focus", () => {
+      renderDropdown(input.value);
+      dropdown.classList.add("open");
+    });
+    input.addEventListener("input", () => {
+      renderDropdown(input.value);
+      dropdown.classList.add("open");
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (input.value.trim()) {
+          addTeam(input.value);
+          input.value = "";
+          dropdown.classList.remove("open");
+        }
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (wrap && !wrap.contains(e.target)) dropdown.classList.remove("open");
+    });
+  }
+
+  _renderTeamChips() {
+    const box = document.getElementById("cms-person-team-chips");
+    if (!box) return;
+    box.innerHTML = this.cmsSelectedTeams
+      .map(
+        (name, idx) =>
+          `<span class="cms-chip">${FPSafe.esc(name)}<button type="button" data-rm-team="${idx}" aria-label="Remove ${FPSafe.esc(name)}">&times;</button></span>`
+      )
+      .join("");
+    box.querySelectorAll("[data-rm-team]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.cmsSelectedTeams.splice(parseInt(btn.dataset.rmTeam, 10), 1);
+        this._renderTeamChips();
+      });
+    });
   }
 
   openModal(editKey = null) {
@@ -240,7 +388,10 @@ class PeopleApp {
     const item = editKey && dataset[editKey] ? dataset[editKey] : {};
 
     document.getElementById("cms-person-name").value = item.name || "";
-    document.getElementById("cms-person-team").value = item.team || "";
+    this.cmsSelectedTeams = (item.team || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
+    this._renderTeamChips();
+    const teamInput = document.getElementById("cms-person-team-input");
+    if (teamInput) teamInput.value = "";
     document.getElementById("cms-person-desc").value = item.description || "";
     document.getElementById("cms-person-website").value = item.website || "";
 
@@ -292,7 +443,11 @@ class PeopleApp {
     if (website) payload.website = website;
 
     if (!isTeam) {
-      const team = document.getElementById("cms-person-team").value.trim();
+      const pendingTeam = document.getElementById("cms-person-team-input")?.value.trim();
+      if (pendingTeam && !this.cmsSelectedTeams.some((t) => t.toLowerCase() === pendingTeam.toLowerCase())) {
+        this.cmsSelectedTeams.push(pendingTeam);
+      }
+      const team = this.cmsSelectedTeams.join(", ");
       if (team) payload.team = team;
     }
 
