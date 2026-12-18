@@ -93,6 +93,24 @@ class ClassroomApp {
       if (item.time || item.timeline) metaParts.push(`Schedule: ${item.time || item.timeline}`);
       if (item.university || item.platform) metaParts.push([item.university, item.platform].filter(Boolean).join(" · "));
       document.getElementById("room-meta").innerText = metaParts.join("  |  ");
+
+      const linksEl = document.getElementById("room-links");
+      if (linksEl) {
+        const linksHTML = (item.resources || [])
+          .map((r) => {
+            const safeUrl = FPSafe.url(r.link);
+            const label = FPSafe.esc(r.desc || r.title || r.link);
+            if (!safeUrl) return "";
+            return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              ${label}
+            </a>`;
+          })
+          .filter(Boolean)
+          .join("");
+        linksEl.innerHTML = linksHTML;
+        linksEl.style.display = linksHTML ? "flex" : "none";
+      }
     } catch (e) {
       document.getElementById("room-title").innerText = "Classroom";
       document.getElementById("room-subtitle").innerText = "Unable to load session details.";
