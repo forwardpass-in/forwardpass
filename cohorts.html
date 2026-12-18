@@ -18,8 +18,15 @@
                 <input type="hidden" id="event-edit-key" />
                 <div class="form-group"><label>Course / Cohort Title</label><input type="text" id="cms-event-title" placeholder="e.g. Post Graduate Program in GenAI & ML" /></div>
                 <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Generative AI, LLMs" /></div>
-                <div class="form-group"><label>Instructor Name</label><input type="text" id="cms-event-instructor" placeholder="e.g. Prof. Bryce / Faculty Lead" /></div>
-                <div class="form-group"><label>Instructor Team (Optional)</label><input type="text" id="cms-event-team" placeholder="e.g. Faculty Team" /></div>
+                <div class="form-group">
+                    <label>Instructors (search &amp; add multiple)</label>
+                    <div class="cms-picker-wrap" id="cms-instructor-picker">
+                        <div class="cms-chips-box" id="cms-instructor-chips"></div>
+                        <input type="text" id="cms-instructor-input" autocomplete="off" placeholder="Type to search or add instructor..." />
+                        <div class="cms-picker-dropdown" id="cms-instructor-dropdown"></div>
+                    </div>
+                </div>
+                <div class="form-group"><label>Instructor Team (Auto-populated / Editable)</label><input type="text" id="cms-event-team" placeholder="e.g. Faculty Team" /></div>
                 <div class="form-group"><label>Timeline / Batch Dates</label><input type="text" id="cms-event-time" placeholder="e.g. Jan 2027 – May 2027 (16 Weeks)" /></div>
                 <div class="form-group"><label>Associated University / Institution</label><input type="text" id="cms-event-university" placeholder="e.g. IIIT-H / MIT / UT Austin" /></div>
                 <div class="form-group"><label>LMS Platform</label><input type="text" id="cms-event-platform" placeholder="e.g. Great Learning Olympus / Coursera / edX" /></div>

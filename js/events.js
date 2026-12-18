@@ -6,6 +6,8 @@ class EventsApp {
     this.dbPath = `configs/${this.eventType}`;
     this.container = document.getElementById("events-container");
     this.rawData = {};
+    this.instructorsCatalog = []; // [{ name, team }]
+    this.cmsSelectedInstructors = [];
     this.searchQuery = "";
     this.workshopTab = "upcoming"; // 'upcoming' | 'past'
     this.dateFilter = "all";       // 'all' | 'today' | 'tomorrow' | 'custom'
@@ -25,6 +27,7 @@ class EventsApp {
     if (!this.isCohort) {
       this._bindWorkshopControls();
     }
+    this._bindCmsInstructorPicker();
   }
 
   _bindWorkshopControls() {
@@ -119,9 +122,21 @@ class EventsApp {
     if (!allowed) return;
 
     try {
-      const snapshot = await this.database.ref(this.dbPath).once("value");
+      const [snapshot, instSnap] = await Promise.all([
+        this.database.ref(this.dbPath).once("value"),
+        this.database.ref("configs/instructors").once("value")
+      ]);
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
+
+      if (instSnap.exists()) {
+        const rawInst = instSnap.val() || {};
+        this.instructorsCatalog = Object.values(rawInst)
+          .filter((x) => x && x.name)
+          .map((x) => ({ name: x.name.trim(), team: (x.team || "").trim() }));
+      } else {
+        this.instructorsCatalog = [];
+      }
 
       Favourites.attach(this.eventType);
       this.renderEvents(snapshot.exists() ? snapshot.val() : {});
@@ -336,10 +351,26 @@ class EventsApp {
 
     const metaRows = [];
     if (item.instructor) {
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${FPSafe.esc(item.instructor)}</span></div>`);
+      const instLinks = item.instructor
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((name) => `<a href="instructors.html?tab=instructors&q=${encodeURIComponent(name)}" class="meta-entity-link">${FPSafe.esc(name)}</a>`)
+        .join(", ");
+      if (instLinks) {
+        metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="event-meta-label">Instructor:</span> <span>${instLinks}</span></div>`);
+      }
     }
     if (item.team && item.team.trim()) {
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${FPSafe.esc(item.team.trim())}</span></div>`);
+      const teamLinks = item.team
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((team) => `<a href="instructors.html?tab=teams&q=${encodeURIComponent(team)}" class="meta-entity-link">${FPSafe.esc(team)}</a>`)
+        .join(", ");
+      if (teamLinks) {
+        metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="event-meta-label">Team:</span> <span>${teamLinks}</span></div>`);
+      }
     }
     const rawSchedule = item.timeline || item.time;
     const schedule = !this.isCohort && parsedDate ? this._formatWorkshopDate(parsedDate, rawSchedule) : rawSchedule;
@@ -388,6 +419,118 @@ class EventsApp {
     return card;
   }
 
+  _bindCmsInstructorPicker() {
+    const input = document.getElementById("cms-instructor-input");
+    const dropdown = document.getElementById("cms-instructor-dropdown");
+    const wrap = document.getElementById("cms-instructor-picker");
+    if (!input || !dropdown) return;
+
+    input.addEventListener("focus", () => {
+      this._renderCmsInstructorDropdown(input.value);
+      dropdown.classList.add("open");
+    });
+
+    input.addEventListener("input", () => {
+      this._renderCmsInstructorDropdown(input.value);
+      dropdown.classList.add("open");
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (val) {
+          this._addCmsInstructor(val);
+          input.value = "";
+          dropdown.classList.remove("open");
+        }
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (wrap && !wrap.contains(e.target)) {
+        dropdown.classList.remove("open");
+      }
+    });
+  }
+
+  _addCmsInstructor(name) {
+    const clean = name.trim();
+    if (!clean) return;
+    if (!this.cmsSelectedInstructors.some((n) => n.toLowerCase() === clean.toLowerCase())) {
+      this.cmsSelectedInstructors.push(clean);
+      this._renderCmsInstructorChips();
+    }
+
+    // Auto-populate team from instructors catalog if found
+    const match = this.instructorsCatalog.find((i) => i.name.toLowerCase() === clean.toLowerCase());
+    if (match && match.team) {
+      const teamEl = document.getElementById("cms-event-team");
+      if (teamEl) {
+        const existingTeams = teamEl.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!existingTeams.some((t) => t.toLowerCase() === match.team.toLowerCase())) {
+          existingTeams.push(match.team);
+          teamEl.value = existingTeams.join(", ");
+        }
+      }
+    }
+  }
+
+  _renderCmsInstructorChips() {
+    const box = document.getElementById("cms-instructor-chips");
+    if (!box) return;
+    box.innerHTML = this.cmsSelectedInstructors
+      .map(
+        (name, idx) =>
+          `<span class="cms-chip">${FPSafe.esc(name)}<button type="button" data-rm-inst="${idx}" aria-label="Remove ${FPSafe.esc(name)}">&times;</button></span>`
+      )
+      .join("");
+
+    box.querySelectorAll("[data-rm-inst]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.rmInst, 10);
+        this.cmsSelectedInstructors.splice(idx, 1);
+        this._renderCmsInstructorChips();
+      });
+    });
+  }
+
+  _renderCmsInstructorDropdown(query = "") {
+    const dropdown = document.getElementById("cms-instructor-dropdown");
+    const input = document.getElementById("cms-instructor-input");
+    if (!dropdown) return;
+
+    const q = query.trim().toLowerCase();
+    const matches = this.instructorsCatalog.filter((inst) => {
+      if (this.cmsSelectedInstructors.some((n) => n.toLowerCase() === inst.name.toLowerCase())) return false;
+      return !q || inst.name.toLowerCase().includes(q) || inst.team.toLowerCase().includes(q);
+    });
+
+    const rows = matches.map(
+      (inst) =>
+        `<button type="button" class="topic-option" data-pick-inst="${FPSafe.esc(inst.name)}"><span>${FPSafe.esc(inst.name)}</span>${inst.team ? `<span style="font-size:11px; color:var(--text-muted);">${FPSafe.esc(inst.team)}</span>` : ""}</button>`
+    );
+
+    if (query.trim() && !this.instructorsCatalog.some((i) => i.name.toLowerCase() === q)) {
+      rows.push(`<button type="button" class="topic-option" data-pick-inst="${FPSafe.esc(query.trim())}">+ Add "${FPSafe.esc(query.trim())}"</button>`);
+    }
+
+    dropdown.innerHTML = rows.length
+      ? rows.join("")
+      : `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching instructors. Type a name and press Enter.</div>`;
+
+    dropdown.querySelectorAll("[data-pick-inst]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._addCmsInstructor(btn.dataset.pickInst);
+        if (input) input.value = "";
+        dropdown.classList.remove("open");
+      });
+    });
+  }
+
   openEventModal(editKey = null) {
     const modal = document.getElementById("event-modal");
     document.getElementById("event-modal-title").innerText = editKey
@@ -401,7 +544,15 @@ class EventsApp {
     const item = editKey && this.rawData[editKey] ? this.rawData[editKey] : {};
     document.getElementById("cms-event-title").value = item.title || "";
     document.getElementById("cms-event-topic").value = item.topic || "";
-    document.getElementById("cms-event-instructor").value = item.instructor || "";
+
+    this.cmsSelectedInstructors = (item.instructor || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    this._renderCmsInstructorChips();
+    const instInput = document.getElementById("cms-instructor-input");
+    if (instInput) instInput.value = "";
+
     const teamInput = document.getElementById("cms-event-team");
     if (teamInput) teamInput.value = item.team || "";
     document.getElementById("cms-event-time").value = item.timeline || item.time || "";
@@ -438,10 +589,13 @@ class EventsApp {
     const title = document.getElementById("cms-event-title").value.trim();
     if (!title) return alert("Title is required.");
 
+    const pendingInst = document.getElementById("cms-instructor-input")?.value.trim();
+    if (pendingInst) this._addCmsInstructor(pendingInst);
+
     const payload = {
       title,
       topic: document.getElementById("cms-event-topic").value.trim(),
-      instructor: document.getElementById("cms-event-instructor").value.trim(),
+      instructor: this.cmsSelectedInstructors.join(", "),
       [this.isCohort ? "timeline" : "time"]: document.getElementById("cms-event-time").value.trim(),
       info: document.getElementById("cms-event-info").value.trim(),
       resources: Array.from(document.getElementById("event-links-container").children)

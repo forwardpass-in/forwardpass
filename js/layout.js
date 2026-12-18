@@ -8,7 +8,8 @@ class LayoutShell {
     { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
     { id: "standard", label: "Resources", href: "resources.html" },
     { id: "quizzes", label: "Quizzes", href: "quizzes.html" },
-    { id: "workspace", label: "Code Workspace", href: "resources.html?type=workspace" }
+    { id: "workspace", label: "Code Workspace", href: "resources.html?type=workspace" },
+    { id: "instructors", label: "Instructors & Teams", href: "instructors.html" }
   ];
 
   static DEFAULT_DISCORD_URL = "https://discord.gg/fMsJHSfTtN";
@@ -57,6 +58,7 @@ class LayoutShell {
     if (path === "quizzes.html" || path === "quiz.html") return "quizzes";
     if (path === "workshops.html") return "workshops";
     if (path === "cohorts.html") return "cohorts";
+    if (path === "instructors.html") return "instructors";
     if (path === "resources.html") {
       return new URLSearchParams(window.location.search).get("type") || "standard";
     }

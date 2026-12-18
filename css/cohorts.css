@@ -100,6 +100,81 @@
     font-weight: 500;
 }
 
+.meta-entity-link {
+    color: var(--secondary-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.meta-entity-link:hover {
+    color: var(--hover-green);
+    text-decoration: underline;
+}
+
+/* Admin Multi-Select Instructor Picker */
+.cms-picker-wrap {
+    position: relative;
+}
+
+.cms-chips-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.cms-chips-box:empty {
+    display: none;
+}
+
+.cms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-heading);
+    background: rgba(14, 30, 33, 0.8);
+    border: 1px solid var(--surface-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.cms-chip button {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+}
+
+.cms-chip button:hover {
+    color: var(--red-text);
+}
+
+.cms-picker-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 180px;
+    overflow-y: auto;
+    background: rgba(8, 18, 21, 0.98);
+    border: 1px solid var(--surface-border-bright);
+    border-radius: 10px;
+    padding: 4px;
+    z-index: 60;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+}
+
+.cms-picker-dropdown.open {
+    display: block;
+}
+
 .event-info {
     font-size: 13.5px;
     line-height: 1.6;

@@ -18,8 +18,15 @@
                 <input type="hidden" id="event-edit-key" />
                 <div class="form-group"><label>Workshop Title</label><input type="text" id="cms-event-title" placeholder="e.g. Building Agentic RAG from Scratch" /></div>
                 <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Agentic AI, RL, Harness" /></div>
-                <div class="form-group"><label>Instructor Name</label><input type="text" id="cms-event-instructor" placeholder="e.g. Harshad Inarkar" /></div>
-                <div class="form-group"><label>Instructor Team (Optional)</label><input type="text" id="cms-event-team" placeholder="e.g. ForwardPass AI Lab" /></div>
+                <div class="form-group">
+                    <label>Instructors (search &amp; add multiple)</label>
+                    <div class="cms-picker-wrap" id="cms-instructor-picker">
+                        <div class="cms-chips-box" id="cms-instructor-chips"></div>
+                        <input type="text" id="cms-instructor-input" autocomplete="off" placeholder="Type to search or add instructor..." />
+                        <div class="cms-picker-dropdown" id="cms-instructor-dropdown"></div>
+                    </div>
+                </div>
+                <div class="form-group"><label>Instructor Team (Auto-populated / Editable)</label><input type="text" id="cms-event-team" placeholder="e.g. ForwardPass AI Lab" /></div>
                 <div class="form-group"><label>Date &amp; Time (e.g. Dec 17, 2026 10:30 PM)</label><input type="text" id="cms-event-time" placeholder="Dec 17, 2026 10:30 PM" /></div>
                 <div class="form-group"><label>Info / Description</label><textarea id="cms-event-info" rows="2" placeholder="What attendees will build and learn..."></textarea></div>
 
