@@ -61,4 +61,5 @@ firebase-debug.log
 data/*bkp*.json
 data/*backup*.json
 data/*export*.json
+data/.firebase.rules
 *.patch
