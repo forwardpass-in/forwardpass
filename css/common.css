@@ -181,6 +181,87 @@ body {
     border-color: rgba(0, 230, 184, 0.32);
 }
 
+/* Learn Dropdown & Community Nav */
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+}
+
+.nav-caret {
+    transition: transform 0.2s ease;
+}
+
+.nav-dropdown.open .nav-caret {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 195px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(8, 19, 22, 0.96);
+    border: 1px solid var(--surface-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), inset 0 1px 0 var(--glass-edge);
+    z-index: 950;
+}
+
+.nav-dropdown.open .nav-dropdown-menu,
+.nav-dropdown:hover .nav-dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-dropdown-item {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 9px;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.nav-dropdown-item:hover {
+    background: rgba(109, 164, 163, 0.14);
+    color: var(--text-heading);
+}
+
+.nav-dropdown-item.active {
+    background: var(--hover-green-dim);
+    color: var(--hover-green);
+}
+
+.nav-community {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-discord-icon {
+    color: #7289da;
+    transition: color 0.2s ease;
+}
+
+.nav-community:hover .nav-discord-icon {
+    color: #a5b4fc;
+}
+
 .live-dot {
     display: inline-block;
     width: 7px;
@@ -286,6 +367,9 @@ body {
 
 .quiz-card:hover,
 .resource-card:hover,
+.module-card:hover,
+.workshop-card:hover,
+.cohort-card:hover,
 .glass-card-hover:hover {
     transform: translateY(-3px);
     border-color: var(--surface-border-bright);
@@ -871,6 +955,22 @@ body.admin-mode .admin-only-block { display: block !important; }
     .nav-item {
         border-radius: 10px;
         padding: 10px 14px;
+    }
+
+    .nav-dropdown-menu {
+        position: static;
+        background: rgba(0, 0, 0, 0.28);
+        border: none;
+        box-shadow: none;
+        padding: 4px 0 4px 14px;
+    }
+
+    .nav-dropdown:hover .nav-dropdown-menu {
+        display: none;
+    }
+
+    .nav-dropdown.open .nav-dropdown-menu {
+        display: flex;
     }
 }
 

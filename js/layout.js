@@ -3,15 +3,17 @@
  * Renders into #app-navbar and #app-footer placeholders on every page.
  */
 class LayoutShell {
-  static NAV_ITEMS = [
-    { id: "roadmap", label: "Roadmap", href: "index.html" },
-    { id: "workshops", label: "Live Workshops", href: "workshops.html", live: true },
-    { id: "cohorts", label: "Cohorts", href: "cohorts.html" },
+  static LEARN_ITEMS = [
+    { id: "roadmap", label: "Learning Path", href: "index.html" },
     { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
-    { id: "quizzes", label: "Practice Quizzes", href: "quizzes.html" },
-    { id: "standard", label: "Study Resources", href: "resources.html" },
+    { id: "standard", label: "Resources", href: "resources.html" },
+    { id: "quizzes", label: "Quizzes", href: "quizzes.html" },
     { id: "workspace", label: "Code Workspace", href: "resources.html?type=workspace" }
   ];
+
+  static DEFAULT_DISCORD_URL = "https://discord.gg/fMsJHSfTtN";
+
+  static DISCORD_SVG = `<svg class="nav-discord-icon" width="15" height="15" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a67.55,67.55,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.1,46,96,53,91.08,65.69,84.69,65.69Z"/></svg>`;
 
   static FOOTER_TEXT = "© ForwardPass : Reinforced Learning. Distilled Intelligence. Forward Deployed.";
 
@@ -42,6 +44,8 @@ class LayoutShell {
   init() {
     this.renderNavbar();
     this.renderFooter();
+    this._bindDropdown();
+    this._syncCommunityUrl();
   }
 
   detectActiveKey() {
@@ -54,8 +58,7 @@ class LayoutShell {
     if (path === "workshops.html") return "workshops";
     if (path === "cohorts.html") return "cohorts";
     if (path === "resources.html") {
-      const type = new URLSearchParams(window.location.search).get("type") || "standard";
-      return type;
+      return new URLSearchParams(window.location.search).get("type") || "standard";
     }
     return "standard";
   }
@@ -65,10 +68,11 @@ class LayoutShell {
     if (!mount) return;
 
     const activeKey = this.detectActiveKey();
-    const linksHTML = LayoutShell.NAV_ITEMS.map((item) => {
-      const isActive = item.id === activeKey ? " active" : "";
-      const liveDot = item.live ? `<span class="live-dot"></span>` : "";
-      return `<a href="${item.href}" class="nav-item${isActive}" data-nav-id="${item.id}">${liveDot}${item.label}</a>`;
+    const isLearnActive = LayoutShell.LEARN_ITEMS.some((i) => i.id === activeKey);
+
+    const learnItemsHTML = LayoutShell.LEARN_ITEMS.map((item) => {
+      const active = item.id === activeKey ? " active" : "";
+      return `<a href="${item.href}" class="nav-dropdown-item${active}" data-nav-id="${item.id}">${item.label}</a>`;
     }).join("");
 
     mount.innerHTML = `
@@ -78,7 +82,27 @@ class LayoutShell {
             <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
             <span class="brand-name">Forward<span>Pass</span></span>
           </a>
-          <nav class="nav-links" id="primary-nav">${linksHTML}</nav>
+
+          <nav class="nav-links" id="primary-nav">
+            <a href="workshops.html" class="nav-item${activeKey === "workshops" ? " active" : ""}" data-nav-id="workshops"><span class="live-dot"></span>Live Workshops</a>
+            <a href="cohorts.html" class="nav-item${activeKey === "cohorts" ? " active" : ""}" data-nav-id="cohorts">Cohorts</a>
+
+            <div class="nav-dropdown" id="nav-learn-dropdown">
+              <button type="button" class="nav-item nav-dropdown-trigger${isLearnActive ? " active" : ""}" id="nav-learn-btn" aria-expanded="false" aria-haspopup="true">
+                Learn
+                <svg class="nav-caret" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="nav-dropdown-menu" role="menu">
+                ${learnItemsHTML}
+              </div>
+            </div>
+
+            <a href="${LayoutShell.DEFAULT_DISCORD_URL}" target="_blank" rel="noopener" class="nav-item nav-community" id="nav-community-link">
+              ${LayoutShell.DISCORD_SVG}
+              <span>Community</span>
+            </a>
+          </nav>
+
           <div class="nav-right">
             <div class="auth-area">
               <div class="auth-info" id="auth-status"></div>
@@ -95,6 +119,37 @@ class LayoutShell {
         </div>
       </header>
     `;
+  }
+
+  _bindDropdown() {
+    const dropdown = document.getElementById("nav-learn-dropdown");
+    const btn = document.getElementById("nav-learn-btn");
+    if (!dropdown || !btn) return;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = dropdown.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  async _syncCommunityUrl() {
+    try {
+      if (!firebase?.database) return;
+      const snap = await firebase.database().ref("settings/discord_link1_join").once("value");
+      const url = snap.val();
+      const link = document.getElementById("nav-community-link");
+      if (link && url) link.href = url;
+    } catch (e) {
+      /* fallback to DEFAULT_DISCORD_URL */
+    }
   }
 
   renderFooter() {

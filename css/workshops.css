@@ -33,28 +33,22 @@
     justify-content: space-between;
     background: linear-gradient(155deg, var(--surface), rgba(5, 12, 14, 0.72));
     border: 1px solid var(--surface-border);
-    border-left: 3px solid var(--hover-green);
+    border-left: 3px solid var(--secondary-accent);
     border-radius: 18px;
     padding: 24px;
     backdrop-filter: blur(28px) saturate(140%);
     -webkit-backdrop-filter: blur(28px) saturate(140%);
     box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--glass-edge);
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
-.workshop-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--surface-border-bright);
-    box-shadow: 0 26px 56px -14px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 230, 184, 0.08);
-}
-
-/* Ongoing Workshop Highlight (first 30 mins after start) */
-.workshop-card.is-ongoing {
+/* Ongoing Workshop Highlight: subtle at rest, highlighted only when hovered */
+.workshop-card.is-ongoing:hover {
     border-color: rgba(0, 230, 184, 0.72);
     border-left: 4px solid #00e6b8;
     background: linear-gradient(155deg, rgba(0, 230, 184, 0.14), rgba(6, 20, 22, 0.88));
     box-shadow:
-        0 20px 50px -14px rgba(0, 0, 0, 0.85),
+        0 26px 56px -14px rgba(0, 0, 0, 0.9),
         0 0 32px rgba(0, 230, 184, 0.22),
         inset 0 1px 0 rgba(0, 230, 184, 0.35);
 }
