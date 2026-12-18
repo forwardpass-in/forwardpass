@@ -265,7 +265,7 @@ class AuthManager {
       const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); margin-left: 10px; text-decoration: underline;">[Verify Email]</a>` : '';
       const cleanupLink = this.userProfile?.role === 'admin' ? ` <a href="javascript:void(0)" onclick="if(window.runClientCleanup) window.runClientCleanup()" style="font-size:12px; color:var(--red-text); margin-left: 10px; text-decoration: underline;" title="Clean orphaned DB records">[Cleanup]</a>` : '';
       
-      if (authStatus) authStatus.innerHTML = `Hi, <strong style="color: var(--text-heading);">${FPSafe.esc(this.userProfile.username || 'User')}</strong> ${badge}${cleanupLink}${verifyLink}`;
+      if (authStatus) authStatus.innerHTML = `Hi, <a href="profile.html" style="color: var(--text-heading); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;" title="My Profile">${FPSafe.esc(this.userProfile.username || 'User')}</a> ${badge}${cleanupLink}${verifyLink}`;
       if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
       

@@ -1,0 +1,195 @@
+.profile-page-content {
+    max-width: 920px;
+}
+
+.profile-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.profile-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: rgba(8, 18, 20, 0.55);
+    border: 1px solid rgba(109, 164, 163, 0.24);
+    padding: 4px 11px;
+    border-radius: 999px;
+}
+
+.profile-bio {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    margin: 0 0 18px 0;
+}
+
+.profile-links-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(109, 164, 163, 0.14);
+}
+
+.profile-website-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--secondary-accent);
+    text-decoration: none;
+    margin-right: 6px;
+    transition: color 0.2s ease;
+}
+
+.profile-website-link:hover {
+    color: var(--hover-green);
+}
+
+.profile-section-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin: 0 0 14px 0;
+}
+
+.projects-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.project-card {
+    background: linear-gradient(155deg, var(--surface), rgba(5, 12, 14, 0.72));
+    border: 1px solid var(--surface-border);
+    border-left: 3px solid var(--secondary-accent);
+    border-radius: 16px;
+    padding: 20px 22px;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--glass-edge);
+}
+
+.project-desc {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+.project-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(14, 30, 33, 0.65);
+    border: 1px solid var(--surface-border);
+    color: var(--secondary-accent);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.project-link-chip:hover {
+    color: var(--hover-green);
+    border-color: var(--hover-green);
+    background: rgba(0, 230, 184, 0.08);
+}
+
+.project-link-chip svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Edit Form Grid */
+.profile-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.loc-combobox {
+    position: relative;
+}
+
+.loc-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 190px;
+    overflow-y: auto;
+    background: rgba(8, 18, 21, 0.98);
+    border: 1px solid var(--surface-border-bright);
+    border-radius: 10px;
+    padding: 4px;
+    z-index: 60;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+}
+
+.loc-dropdown.open {
+    display: block;
+}
+
+.loc-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+}
+
+.loc-option:hover {
+    background: rgba(0, 230, 184, 0.12);
+    color: var(--hover-green);
+}
+
+.cms-sub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 10px;
+}
+
+.cms-sub-header h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-heading);
+}
+
+@media (max-width: 640px) {
+    .profile-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

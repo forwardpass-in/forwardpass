@@ -1,0 +1,360 @@
+class ProfileApp {
+  static LINK_ICONS = {
+    linkedin: {
+      label: "LinkedIn",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>`
+    },
+    x: {
+      label: "X",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+    },
+    medium: {
+      label: "Medium",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>`
+    },
+    substack: {
+      label: "Substack",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>`
+    },
+    github: {
+      label: "GitHub",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`
+    },
+    youtube: {
+      label: "YouTube",
+      svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+    },
+    custom: {
+      label: "Custom Link",
+      svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+    }
+  };
+
+  static DEFAULT_CITIES = ["Bengaluru", "Mumbai", "Hyderabad", "Pune", "Delhi NCR", "Chennai", "San Francisco", "New York", "London", "Singapore", "Toronto"];
+  static DEFAULT_COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Singapore", "Germany", "Australia"];
+
+  constructor(database) {
+    this.database = database;
+    this.profileData = {};
+    this.cities = [...ProfileApp.DEFAULT_CITIES];
+    this.countries = [...ProfileApp.DEFAULT_COUNTRIES];
+    this.viewEl = document.getElementById("profile-view");
+    this.editEl = document.getElementById("profile-edit-card");
+    this.statusEl = document.getElementById("profile-status");
+
+    document.getElementById("save-profile-btn")?.addEventListener("click", () => this.saveProfile());
+    this._bindLocationDropdown("prof-city", "city-dropdown", "city-combobox", () => this.cities);
+    this._bindLocationDropdown("prof-country", "country-dropdown", "country-combobox", () => this.countries);
+  }
+
+  init() {
+    document.addEventListener("auth-resolved", () => {
+      this.loadProfile();
+    });
+  }
+
+  async loadProfile() {
+    const user = window.authManager?.auth?.currentUser;
+    const authProfile = window.authManager?.userProfile;
+    if (this.statusEl) this.statusEl.style.display = "none";
+
+    if (!user || !authProfile) {
+      this.editEl.style.display = "none";
+      this.viewEl.innerHTML = window.authManager.generateRestrictedHTML("Your Profile", "login");
+      return;
+    }
+
+    try {
+      const [profSnap, locSnap] = await Promise.all([
+        this.database.ref(`profiles/${user.uid}`).once("value"),
+        this.database.ref("profile_locations").once("value")
+      ]);
+
+      this.profileData = profSnap.exists() ? profSnap.val() : {};
+      if (locSnap.exists()) {
+        const locs = locSnap.val() || {};
+        this._mergeList(this.cities, Object.values(locs.cities || {}));
+        this._mergeList(this.countries, Object.values(locs.countries || {}));
+      }
+
+      this.renderView();
+    } catch (e) {
+      this.viewEl.innerHTML = `<p class="error-text">Unable to load profile: ${FPSafe.esc(e.message)}</p>`;
+    }
+  }
+
+  _mergeList(target, incoming) {
+    incoming.forEach((v) => {
+      const clean = String(v || "").trim();
+      if (clean && !target.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+        target.push(clean);
+      }
+    });
+    target.sort((a, b) => a.localeCompare(b));
+  }
+
+  _bindLocationDropdown(inputId, dropdownId, wrapId, getList) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    const wrap = document.getElementById(wrapId);
+    if (!input || !dropdown) return;
+
+    const renderOpts = (query = "") => {
+      const q = query.trim().toLowerCase();
+      const list = getList();
+      const matches = list.filter((item) => !q || item.toLowerCase().includes(q));
+      const rows = matches.map(
+        (item) => `<button type="button" class="loc-option" data-loc-val="${FPSafe.esc(item)}">${FPSafe.esc(item)}</button>`
+      );
+      if (query.trim() && !list.some((i) => i.toLowerCase() === q)) {
+        rows.push(`<button type="button" class="loc-option" data-loc-val="${FPSafe.esc(query.trim())}">+ Add "${FPSafe.esc(query.trim())}"</button>`);
+      }
+      dropdown.innerHTML = rows.join("");
+      dropdown.querySelectorAll(".loc-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          input.value = btn.dataset.locVal;
+          dropdown.classList.remove("open");
+        });
+      });
+    };
+
+    input.addEventListener("focus", () => {
+      renderOpts(input.value);
+      dropdown.classList.add("open");
+    });
+    input.addEventListener("input", () => {
+      renderOpts(input.value);
+      dropdown.classList.add("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (wrap && !wrap.contains(e.target)) dropdown.classList.remove("open");
+    });
+  }
+
+  renderView() {
+    const authProfile = window.authManager.userProfile || {};
+    const p = this.profileData || {};
+    const username = authProfile.username || "Member";
+    const roleBadge = authProfile.role === "admin" ? `<span class="admin-badge">Admin</span>` : "";
+
+    const pills = [];
+    if (p.background) pills.push(`<span class="profile-pill">${FPSafe.esc(p.background)}</span>`);
+    if (p.experience) pills.push(`<span class="profile-pill">${FPSafe.esc(p.experience)}</span>`);
+    if (p.city || p.country) {
+      const loc = [p.city, p.country].filter(Boolean).join(", ");
+      pills.push(`<span class="profile-pill">${FPSafe.esc(loc)}</span>`);
+    }
+
+    const bioHTML = p.description
+      ? `<p class="profile-bio">${FPSafe.multiline(p.description)}</p>`
+      : `<p class="profile-bio" style="color:var(--text-muted);">No bio added yet. Click Edit Profile to introduce yourself.</p>`;
+
+    const safeWebsite = FPSafe.url(p.website);
+    const websiteHTML = safeWebsite
+      ? `<a href="${FPSafe.esc(safeWebsite)}" target="_blank" rel="noopener noreferrer" class="profile-website-link">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          Website
+        </a>`
+      : "";
+
+    const socialHTML = (p.links || [])
+      .map((l) => {
+        const safeUrl = FPSafe.url(l.url);
+        if (!safeUrl) return "";
+        const meta = ProfileApp.LINK_ICONS[l.type] || ProfileApp.LINK_ICONS.custom;
+        const label = l.label || meta.label;
+        return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(label)}" aria-label="${FPSafe.esc(label)}">${meta.svg}</a>`;
+      })
+      .filter(Boolean)
+      .join("");
+
+    const projectsHTML = (p.projects || [])
+      .map((proj) => {
+        const pLinks = (proj.links || [])
+          .map((pl) => {
+            const safeUrl = FPSafe.url(pl.url);
+            if (!safeUrl) return "";
+            const meta = ProfileApp.LINK_ICONS[pl.type] || ProfileApp.LINK_ICONS.custom;
+            const label = pl.label || meta.label;
+            return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-chip">${meta.svg}<span>${FPSafe.esc(label)}</span></a>`;
+          })
+          .filter(Boolean)
+          .join("");
+
+        return `
+          <div class="project-card">
+            <p class="project-desc">${FPSafe.multiline(proj.description || "")}</p>
+            ${pLinks ? `<div class="project-links-row">${pLinks}</div>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    this.viewEl.innerHTML = `
+      <section class="header-card">
+        <div class="profile-header-top">
+          <div>
+            <h1 style="padding-right:0;">${FPSafe.esc(username)} ${roleBadge}</h1>
+            <p style="font-size:13px; color:var(--text-muted);">${FPSafe.esc(authProfile.email || "")}</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="index.html" class="btn btn-secondary btn-small">← Learning Path</a>
+            <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.toggleEdit(true)">Edit Profile</button>
+          </div>
+        </div>
+        ${pills.length ? `<div class="profile-badges">${pills.join("")}</div>` : ""}
+        ${bioHTML}
+        ${websiteHTML || socialHTML ? `<div class="profile-links-row">${websiteHTML}${socialHTML}</div>` : ""}
+      </section>
+
+      ${projectsHTML ? `<section><h2 class="profile-section-title">Projects</h2><div class="projects-stack">${projectsHTML}</div></section>` : ""}
+    `;
+  }
+
+  toggleEdit(showEdit) {
+    this.viewEl.style.display = showEdit ? "none" : "block";
+    this.editEl.style.display = showEdit ? "block" : "none";
+    if (!showEdit) return;
+
+    const p = this.profileData || {};
+    document.getElementById("prof-desc").value = p.description || "";
+    document.getElementById("prof-website").value = p.website || "";
+    document.getElementById("prof-experience").value = p.experience || "";
+    document.getElementById("prof-background").value = p.background || "";
+    document.getElementById("prof-city").value = p.city || "";
+    document.getElementById("prof-country").value = p.country || "";
+
+    const linksBox = document.getElementById("prof-links-container");
+    linksBox.innerHTML = "";
+    if (p.links && p.links.length > 0) {
+      p.links.forEach((l) => this.addSocialLinkRow(l));
+    } else {
+      this.addSocialLinkRow();
+    }
+
+    const projBox = document.getElementById("prof-projects-container");
+    projBox.innerHTML = "";
+    if (p.projects && p.projects.length > 0) {
+      p.projects.forEach((pr) => this.addProjectRow(pr));
+    }
+  }
+
+  addSocialLinkRow(data = { type: "linkedin", label: "", url: "" }) {
+    const container = document.getElementById("prof-links-container");
+    const row = document.createElement("div");
+    row.className = "cms-row";
+    const options = ["linkedin", "x", "medium", "substack", "github", "youtube", "custom"]
+      .map((k) => `<option value="${k}"${data.type === k ? " selected" : ""}>${ProfileApp.LINK_ICONS[k].label}</option>`)
+      .join("");
+
+    row.innerHTML = `
+      <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete">X</button>
+      <div class="profile-form-grid">
+        <div class="form-group form-group-sm"><label>Icon / Type</label><select class="sub-link-type">${options}</select></div>
+        <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="sub-link-label" value="${FPSafe.esc(data.label || "")}" placeholder="e.g. Portfolio"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="sub-link-url" value="${FPSafe.esc(data.url || "")}" placeholder="https://..."></div>
+    `;
+    container.appendChild(row);
+  }
+
+  addProjectRow(data = { description: "", links: [] }) {
+    const container = document.getElementById("prof-projects-container");
+    const row = document.createElement("div");
+    row.className = "cms-row project-cms-row";
+    row.innerHTML = `
+      <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Project">X</button>
+      <div class="form-group"><label>Project Description</label><textarea class="proj-desc-input" rows="2" placeholder="What you built, stack, results...">${FPSafe.esc(data.description || "")}</textarea></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12.5px; color:var(--text-secondary);">Project Links (Optional)</span>
+        <button type="button" class="btn btn-secondary btn-small add-proj-link-btn">+ Add Link</button>
+      </div>
+      <div class="proj-links-list"></div>
+    `;
+
+    const linksList = row.querySelector(".proj-links-list");
+    const addLink = (lData = { type: "github", label: "", url: "" }) => {
+      const lRow = document.createElement("div");
+      lRow.className = "cms-row";
+      lRow.style.background = "rgba(0,0,0,0.35)";
+      const opts = ["github", "youtube", "custom"]
+        .map((k) => `<option value="${k}"${lData.type === k ? " selected" : ""}>${ProfileApp.LINK_ICONS[k].label}</option>`)
+        .join("");
+      lRow.innerHTML = `
+        <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Link">X</button>
+        <div class="profile-form-grid">
+          <div class="form-group form-group-sm"><label>Type</label><select class="proj-link-type">${opts}</select></div>
+          <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="proj-link-label" value="${FPSafe.esc(lData.label || "")}" placeholder="e.g. Demo"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="proj-link-url" value="${FPSafe.esc(lData.url || "")}" placeholder="https://..."></div>
+      `;
+      linksList.appendChild(lRow);
+    };
+
+    row.querySelector(".add-proj-link-btn").addEventListener("click", () => addLink());
+    (data.links || []).forEach((l) => addLink(l));
+    container.appendChild(row);
+  }
+
+  async saveProfile() {
+    const user = window.authManager?.auth?.currentUser;
+    if (!user) return;
+
+    const city = document.getElementById("prof-city").value.trim();
+    const country = document.getElementById("prof-country").value.trim();
+
+    const payload = {
+      description: document.getElementById("prof-desc").value.trim(),
+      website: document.getElementById("prof-website").value.trim(),
+      experience: document.getElementById("prof-experience").value,
+      background: document.getElementById("prof-background").value,
+      city,
+      country,
+      links: Array.from(document.getElementById("prof-links-container").children)
+        .map((row) => ({
+          type: row.querySelector(".sub-link-type").value,
+          label: row.querySelector(".sub-link-label").value.trim(),
+          url: row.querySelector(".sub-link-url").value.trim()
+        }))
+        .filter((l) => l.url),
+      projects: Array.from(document.getElementById("prof-projects-container").children)
+        .map((row) => ({
+          description: row.querySelector(".proj-desc-input").value.trim(),
+          links: Array.from(row.querySelector(".proj-links-list").children)
+            .map((lr) => ({
+              type: lr.querySelector(".proj-link-type").value,
+              label: lr.querySelector(".proj-link-label").value.trim(),
+              url: lr.querySelector(".proj-link-url").value.trim()
+            }))
+            .filter((l) => l.url)
+        }))
+        .filter((pr) => pr.description || pr.links.length > 0)
+    };
+
+    try {
+      const updates = { [`profiles/${user.uid}`]: payload };
+      if (city && !this.cities.some((c) => c.toLowerCase() === city.toLowerCase())) {
+        const ck = city.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        updates[`profile_locations/cities/${ck}`] = city;
+        this._mergeList(this.cities, [city]);
+      }
+      if (country && !this.countries.some((c) => c.toLowerCase() === country.toLowerCase())) {
+        const cok = country.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        updates[`profile_locations/countries/${cok}`] = country;
+        this._mergeList(this.countries, [country]);
+      }
+
+      await this.database.ref().update(updates);
+      this.profileData = payload;
+      this.toggleEdit(false);
+      this.renderView();
+      alert("Profile saved!");
+    } catch (e) {
+      alert("Error saving profile: " + e.message);
+    }
+  }
+}
+
+bootstrapApp(ProfileApp, (app) => {
+  window.profileApp = app;
+});

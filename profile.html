@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>My Profile — ForwardPass</title>
+        <meta name="description" content="Manage your ForwardPass member profile, links, and projects." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <link rel="stylesheet" href="css/profile.css" />
+    </head>
+    <body class="page-shell" data-nav-active="profile">
+        <div id="app-navbar"></div>
+
+        <main class="page-content profile-page-content">
+            <div id="profile-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading profile...</div>
+            <div id="profile-view"></div>
+
+            <!-- EDIT PROFILE FORM (Hidden until Edit clicked) -->
+            <section id="profile-edit-card" class="glass-card" style="display: none;">
+                <h2 style="margin-top:0; font-family:'Poppins',sans-serif; color:var(--text-heading);">Edit Profile</h2>
+
+                <div class="form-group">
+                    <label>Description / Bio</label>
+                    <textarea id="prof-desc" rows="3" placeholder="Tell the community about your AI interests, role, or what you're building..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Website (Optional)</label>
+                    <input type="url" id="prof-website" placeholder="https://..." />
+                </div>
+
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label>Experience</label>
+                        <select id="prof-experience">
+                            <option value="">Select experience...</option>
+                            <option value="Student / Fresher">Student / Fresher</option>
+                            <option value="0-2 years">0-2 years</option>
+                            <option value="2-5 years">2-5 years</option>
+                            <option value="5-10 years">5-10 years</option>
+                            <option value="10+ years">10+ years</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Background</label>
+                        <select id="prof-background">
+                            <option value="">Select background...</option>
+                            <option value="Tech">Tech</option>
+                            <option value="Non-Tech">Non-Tech</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>City</label>
+                        <div class="loc-combobox" id="city-combobox">
+                            <input type="text" id="prof-city" autocomplete="off" placeholder="Search or add city..." />
+                            <div class="loc-dropdown" id="city-dropdown"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Country</label>
+                        <div class="loc-combobox" id="country-combobox">
+                            <input type="text" id="prof-country" autocomplete="off" placeholder="Search or add country..." />
+                            <div class="loc-dropdown" id="country-dropdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cms-sub-header">
+                    <h3>Social &amp; Writing Links</h3>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addSocialLinkRow()">+ Add Link</button>
+                </div>
+                <div id="prof-links-container"></div>
+
+                <div class="cms-sub-header">
+                    <h3>Projects</h3>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addProjectRow()">+ Add Project</button>
+                </div>
+                <div id="prof-projects-container"></div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.profileApp.toggleEdit(false)">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+                </div>
+            </section>
+        </main>
+
+        <div id="app-footer"></div>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/safe.js"></script>
+        <script src="js/layout.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/profile.js"></script>
+    </body>
+</html>

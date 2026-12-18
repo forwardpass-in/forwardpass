@@ -143,12 +143,14 @@ class RoadmapApp {
     this.renderRoadmap();
 
     document.addEventListener("auth-resolved", async () => {
+      if (!window.authManager || !window.authManager.userProfile) {
+        window.location.replace("workshops.html");
+        return;
+      }
       this.renderRoadmap();
       this.updateHeroUserStats();
-      if (window.authManager) {
-        const settings = await window.authManager.fetchSettings();
-        window.authManager.injectDiscordPromo(settings);
-      }
+      const settings = await window.authManager.fetchSettings();
+      window.authManager.injectDiscordPromo(settings);
     });
 
     document.addEventListener("scores-updated", () => {
