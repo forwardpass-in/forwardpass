@@ -459,7 +459,10 @@ class EventsApp {
         ${badgesHTML}
         <div class="card-header-flex">
           <h2 class="card-title-text">${FPSafe.esc(item.title)}</h2>
-          <button class="btn btn-secondary btn-small admin-only" onclick="window.eventsApp.openEventModal('${key}')">Edit</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-small admin-only" onclick="window.eventsApp.openEventModal('${FPSafe.esc(key)}')">Edit</button>
+            <button class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.eventsApp.deleteEvent('${FPSafe.esc(key)}')">Remove</button>
+          </div>
         </div>
         ${metaHTML}
         ${infoHTML}
@@ -697,6 +700,18 @@ class EventsApp {
       this.loadEvents();
     } catch (e) {
       alert("Error saving: " + e.message);
+    }
+  }
+
+  async deleteEvent(key) {
+    const title = this.rawData[key]?.title || "this entry";
+    if (!confirm(`Remove ${this.isCohort ? "cohort" : "workshop"} "${title}"?`)) return;
+
+    try {
+      await this.database.ref(`${this.dbPath}/${key}`).remove();
+      this.loadEvents();
+    } catch (e) {
+      alert("Error removing entry: " + e.message);
     }
   }
 }
