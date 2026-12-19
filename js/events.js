@@ -382,14 +382,8 @@ class EventsApp {
     card.className = this.isCohort ? "cohort-card" : `workshop-card${ongoing ? " is-ongoing" : ""}`;
 
     const tags = this._extractTags(item);
-    const topicHTML = tags.map((t) => `<span class="topic-pill">${FPSafe.esc(t)}</span>`).join("");
     const ongoingBadge = ongoing ? `<span class="ongoing-badge"><span class="live-dot"></span>Live Now</span>` : "";
-    const univHTML = item.university ? `<span class="platform-pill">${FPSafe.esc(item.university)}</span>` : "";
-    const platHTML = item.platform ? `<span class="platform-pill">${FPSafe.esc(item.platform)}</span>` : "";
-    const badgesHTML =
-      ongoingBadge || topicHTML || univHTML || platHTML
-        ? `<div class="${this.isCohort ? "cohort-badges" : "workshop-badges"}">${ongoingBadge}${topicHTML}${univHTML}${platHTML}</div>`
-        : "";
+    const badgesHTML = ongoingBadge ? `<div class="workshop-badges">${ongoingBadge}</div>` : "";
 
     const metaRows = [];
     if (item.instructor) {
@@ -431,26 +425,16 @@ class EventsApp {
     if (schedule) {
       metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="event-meta-label">${this.isCohort ? "Timeline:" : "Time:"}</span> <span>${FPSafe.esc(schedule)}</span></div>`);
     }
-    if (this.isCohort && (item.university || item.platform)) {
-      const org = [item.university, item.platform].filter(Boolean).join(" · ");
-      metaRows.push(`<div class="event-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span class="event-meta-label">University / LMS:</span> <span>${FPSafe.esc(org)}</span></div>`);
-    }
 
     const metaHTML = metaRows.length ? `<div class="event-meta-grid">${metaRows.join("")}</div>` : "";
-    const infoHTML = item.info ? `<p class="event-info">${FPSafe.multiline(item.info)}</p>` : "";
 
-    const linksHTML = (item.resources || [])
-      .map((r) => {
-        if (!r.link && !r.desc && !r.title) return "";
-        const label = FPSafe.esc(r.desc || r.title || r.link);
-        const safeLink = FPSafe.url(r.link);
-        const anchor = safeLink
-          ? `<a href="${FPSafe.esc(safeLink)}" target="_blank" rel="noopener noreferrer">${label}</a>`
-          : `<span>${label}</span>`;
-        return `<li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>${r.title && r.desc ? `<strong>${FPSafe.esc(r.title)}:</strong> ` : ""}${anchor}</li>`;
-      })
-      .filter(Boolean)
-      .join("");
+    // Primary workshop/cohort link button (defaults to "Website" if label is empty)
+    const firstLinkObj = (item.resources || []).find((r) => FPSafe.url(r.link));
+    const directUrl = firstLinkObj ? FPSafe.url(firstLinkObj.link) : FPSafe.url(item.link);
+    const directLabel = firstLinkObj ? (firstLinkObj.desc || firstLinkObj.title || "Website") : "Website";
+    const linkBtnHTML = directUrl
+      ? `<a href="${FPSafe.esc(directUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">${FPSafe.esc(directLabel)}</a>`
+      : "";
 
     const upvoteHTML = Favourites.button(this.eventType, key);
 
@@ -465,15 +449,13 @@ class EventsApp {
           </div>
         </div>
         ${metaHTML}
-        ${infoHTML}
-        ${linksHTML ? `<ul class="event-links-list">${linksHTML}</ul>` : ""}
       </div>
       <div class="event-card-footer">
-        <div style="display:flex; align-items:center; gap:8px;">
-          ${upvoteHTML}
-          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&id=${encodeURIComponent(key)}" class="btn btn-secondary btn-small">Classroom</a>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${linkBtnHTML}
+          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&id=${encodeURIComponent(key)}" class="btn btn-primary btn-small">Classroom</a>
         </div>
-        <span style="font-size:11.5px; color:var(--text-muted);">${this.isCohort ? "Cohort Course" : "Live Workshop"}</span>
+        ${upvoteHTML}
       </div>
     `;
     return card;

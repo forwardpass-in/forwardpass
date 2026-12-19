@@ -36,7 +36,11 @@ class ClassroomApp {
     this.eventType = params.get("type") === "cohorts" ? "cohorts" : "workshops";
     this.eventId = params.get("id") || "1";
     this.roomPath = `classrooms/${this.eventType}/${this.eventId}`;
+    this.roomItem = null;
+    this.instructorsCatalog = [];
+    this.teamsCatalog = [];
     this.attendees = {};
+    this.formOpen = false;
 
     const backLink = document.getElementById("back-to-events");
     if (backLink) {
@@ -45,8 +49,18 @@ class ClassroomApp {
     }
 
     document.body.dataset.navActive = this.eventType;
+    document.getElementById("show-enter-form-btn")?.addEventListener("click", () => {
+      this.formOpen = true;
+      this.prefillForUser();
+      this._syncVisibility();
+    });
+    document.getElementById("cancel-enter-btn")?.addEventListener("click", () => {
+      this.formOpen = false;
+      this._syncVisibility();
+    });
     document.getElementById("enter-room-btn")?.addEventListener("click", () => this.enterRoom());
     document.getElementById("leave-room-btn")?.addEventListener("click", () => this.leaveRoom());
+    document.getElementById("save-notes-btn")?.addEventListener("click", () => this.saveNotes());
   }
 
   init() {
@@ -77,43 +91,203 @@ class ClassroomApp {
 
   async loadRoomHeader() {
     try {
-      const snap = await this.database.ref(`configs/${this.eventType}/${this.eventId}`).once("value");
-      if (!snap.exists()) {
+      const [itemSnap, instSnap, teamSnap] = await Promise.all([
+        this.database.ref(`configs/${this.eventType}/${this.eventId}`).once("value"),
+        this.database.ref("configs/instructors").once("value"),
+        this.database.ref("configs/teams").once("value")
+      ]);
+
+      if (!itemSnap.exists()) {
         document.getElementById("room-title").innerText = "Classroom Not Found";
         document.getElementById("room-subtitle").innerText = "This workshop or cohort could not be found.";
         return;
       }
-      const item = snap.val();
-      document.title = `${item.title} Classroom — ForwardPass`;
-      document.getElementById("room-title").innerText = `${item.title} — Classroom`;
-      document.getElementById("room-subtitle").innerText = item.info || "Connect with peers and instructors in this session.";
 
-      const metaParts = [];
-      if (item.instructor) metaParts.push(`Instructor: ${item.instructor}`);
-      if (item.time || item.timeline) metaParts.push(`Schedule: ${item.time || item.timeline}`);
-      if (item.university || item.platform) metaParts.push([item.university, item.platform].filter(Boolean).join(" · "));
-      document.getElementById("room-meta").innerText = metaParts.join("  |  ");
-
-      const linksEl = document.getElementById("room-links");
-      if (linksEl) {
-        const linksHTML = (item.resources || [])
-          .map((r) => {
-            const safeUrl = FPSafe.url(r.link);
-            const label = FPSafe.esc(r.desc || r.title || r.link);
-            if (!safeUrl) return "";
-            return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">
-              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-              ${label}
-            </a>`;
-          })
-          .filter(Boolean)
-          .join("");
-        linksEl.innerHTML = linksHTML;
-        linksEl.style.display = linksHTML ? "flex" : "none";
+      if (instSnap.exists()) {
+        this.instructorsCatalog = Object.entries(instSnap.val() || {})
+          .filter(([k, x]) => k !== "null" && x && x.name)
+          .map(([k, x]) => ({ id: k, name: x.name.trim() }));
       }
+      if (teamSnap.exists()) {
+        this.teamsCatalog = Object.entries(teamSnap.val() || {})
+          .filter(([k, x]) => k !== "null" && x && x.name)
+          .map(([k, x]) => ({ id: k, name: x.name.trim() }));
+      }
+
+      this.roomItem = itemSnap.val();
+      this.renderRoomHeader();
+      this.renderNotesSection();
+      this._syncVisibility();
     } catch (e) {
       document.getElementById("room-title").innerText = "Classroom";
       document.getElementById("room-subtitle").innerText = "Unable to load session details.";
+    }
+  }
+
+  renderRoomHeader() {
+    const item = this.roomItem;
+    if (!item) return;
+
+    document.title = `${item.title} Classroom — ForwardPass`;
+    document.getElementById("room-title").innerText = item.title;
+
+    const subEl = document.getElementById("room-subtitle");
+    if (item.info) {
+      subEl.innerHTML = FPSafe.multiline(item.info);
+      subEl.style.display = "block";
+    } else {
+      subEl.style.display = "none";
+    }
+
+    const badgesEl = document.getElementById("room-badges");
+    const topicPills = (item.topic || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((t) => `<span class="room-pill">${FPSafe.esc(t)}</span>`);
+    if (item.university) topicPills.push(`<span class="room-pill">${FPSafe.esc(item.university)}</span>`);
+    if (item.platform) topicPills.push(`<span class="room-pill">${FPSafe.esc(item.platform)}</span>`);
+    badgesEl.innerHTML = topicPills.join("");
+    badgesEl.style.display = topicPills.length ? "flex" : "none";
+
+    const metaRows = [];
+    if (item.instructor) {
+      const instLinks = item.instructor
+        .split(/[,&]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((name) => {
+          const found = this.instructorsCatalog.find((i) => i.name.toLowerCase() === name.toLowerCase());
+          const href = found
+            ? `instructors.html?tab=instructors&id=${encodeURIComponent(found.id)}`
+            : `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
+          return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(name)}</a>`;
+        })
+        .join(", ");
+      if (instLinks) {
+        metaRows.push(`<div class="room-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="room-meta-label">Instructor:</span> <span>${instLinks}</span></div>`);
+      }
+    }
+    if (item.team && item.team.trim()) {
+      const teamLinks = item.team
+        .split(/[,&]+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((team) => {
+          const found = this.teamsCatalog.find((t) => t.name.toLowerCase() === team.toLowerCase());
+          const href = found
+            ? `instructors.html?tab=teams&id=${encodeURIComponent(found.id)}`
+            : `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
+          return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(team)}</a>`;
+        })
+        .join(", ");
+      if (teamLinks) {
+        metaRows.push(`<div class="room-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="room-meta-label">Team:</span> <span>${teamLinks}</span></div>`);
+      }
+    }
+    if (item.time || item.timeline) {
+      metaRows.push(`<div class="room-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="room-meta-label">${this.eventType === "cohorts" ? "Timeline:" : "Time:"}</span> <span>${FPSafe.esc(item.time || item.timeline)}</span></div>`);
+    }
+    if (this.eventType === "cohorts" && (item.university || item.platform)) {
+      const org = [item.university, item.platform].filter(Boolean).join(" · ");
+      metaRows.push(`<div class="room-meta-row"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg><span class="room-meta-label">University / LMS:</span> <span>${FPSafe.esc(org)}</span></div>`);
+    }
+
+    const metaEl = document.getElementById("room-meta");
+    metaEl.innerHTML = metaRows.length ? `<div class="room-meta-grid">${metaRows.join("")}</div>` : "";
+
+    const linksEl = document.getElementById("room-links");
+    const linksHTML = (item.resources || [])
+      .map((r) => {
+        const safeUrl = FPSafe.url(r.link);
+        const label = FPSafe.esc(r.desc || r.title || "Website");
+        if (!safeUrl) return "";
+        return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          ${label}
+        </a>`;
+      })
+      .filter(Boolean)
+      .join("");
+    linksEl.innerHTML = linksHTML;
+    linksEl.style.display = linksHTML ? "flex" : "none";
+  }
+
+  renderNotesSection() {
+    const card = document.getElementById("room-notes-card");
+    const bodyEl = document.getElementById("room-notes-body");
+    const linksEl = document.getElementById("room-notes-links");
+    if (!card || !this.roomItem) return;
+
+    const notesText = (this.roomItem.notes || "").trim();
+    const notesLinks = (this.roomItem.notesLinks || []).filter((l) => FPSafe.url(l.url));
+
+    if (!notesText && notesLinks.length === 0) {
+      card.style.display = "none";
+      return;
+    }
+
+    card.style.display = "block";
+    bodyEl.innerHTML = notesText ? FPSafe.multiline(notesText) : "";
+    bodyEl.style.display = notesText ? "block" : "none";
+
+    linksEl.innerHTML = notesLinks
+      .map((l) => {
+        const safeUrl = FPSafe.url(l.url);
+        const label = FPSafe.esc(l.label || l.url);
+        return `<li><a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer">↗ ${label}</a></li>`;
+      })
+      .join("");
+    linksEl.style.display = notesLinks.length ? "flex" : "none";
+  }
+
+  openNotesModal() {
+    const modal = document.getElementById("notes-modal");
+    if (!modal || !this.roomItem) return;
+    document.getElementById("cms-room-notes").value = this.roomItem.notes || "";
+    const container = document.getElementById("cms-notes-links-container");
+    container.innerHTML = "";
+    const links = this.roomItem.notesLinks || [];
+    if (links.length > 0) {
+      links.forEach((l) => this.addNoteLinkRow(l));
+    } else {
+      this.addNoteLinkRow();
+    }
+    modal.style.display = "flex";
+  }
+
+  addNoteLinkRow(data = { label: "", url: "" }) {
+    const container = document.getElementById("cms-notes-links-container");
+    const row = document.createElement("div");
+    row.className = "cms-row";
+    row.innerHTML = `
+      <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete">X</button>
+      <div class="form-group form-group-sm"><label>Label (e.g. Slides / Colab / Recording)</label><input type="text" class="note-link-label" value="${FPSafe.esc(data.label || "")}"></div>
+      <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="note-link-url" value="${FPSafe.esc(data.url || "")}" placeholder="https://..."></div>
+    `;
+    container.appendChild(row);
+  }
+
+  async saveNotes() {
+    const notes = document.getElementById("cms-room-notes").value.trim();
+    const notesLinks = Array.from(document.getElementById("cms-notes-links-container").children)
+      .map((row) => ({
+        label: row.querySelector(".note-link-label").value.trim(),
+        url: row.querySelector(".note-link-url").value.trim()
+      }))
+      .filter((l) => l.url);
+
+    try {
+      await this.database.ref(`configs/${this.eventType}/${this.eventId}`).update({
+        notes: notes || null,
+        notesLinks: notesLinks.length ? notesLinks : null
+      });
+      this.roomItem.notes = notes;
+      this.roomItem.notesLinks = notesLinks;
+      document.getElementById("notes-modal").style.display = "none";
+      this.renderNotesSection();
+    } catch (e) {
+      alert("Error saving notes: " + e.message);
     }
   }
 
@@ -167,20 +341,32 @@ class ClassroomApp {
     });
   }
 
-  renderRoster() {
-    const listEl = document.getElementById("roster-list");
-    const countEl = document.getElementById("roster-count");
-    const enterBtn = document.getElementById("enter-room-btn");
-    const leaveBtn = document.getElementById("leave-room-btn");
-    if (!listEl) return;
-
+  _syncVisibility() {
     const myKey = this._getCurrentAttendeeKey();
     const inRoom = Boolean(this.attendees[myKey]);
-    if (enterBtn) enterBtn.innerText = inRoom ? "Update My Info" : "Enter Classroom";
+
+    const showBtn = document.getElementById("show-enter-form-btn");
+    const leaveBtn = document.getElementById("leave-room-btn");
+    const formCard = document.getElementById("enter-form-card");
+    const rosterCard = document.getElementById("roster-card");
+
+    if (showBtn) {
+      showBtn.style.display = this.roomItem ? "inline-flex" : "none";
+      showBtn.innerText = inRoom ? "Edit My Info" : "Enter Classroom";
+    }
     if (leaveBtn) leaveBtn.style.display = inRoom ? "inline-flex" : "none";
+    if (formCard) formCard.style.display = this.formOpen ? "block" : "none";
+    if (rosterCard) rosterCard.style.display = inRoom ? "block" : "none";
+  }
+
+  renderRoster() {
+    this._syncVisibility();
+
+    const listEl = document.getElementById("roster-list");
+    const countEl = document.getElementById("roster-count");
+    if (!listEl) return;
 
     const entries = Object.entries(this.attendees).filter(([k, v]) => k !== "null" && v && v.name);
-    // Members first, then by joinedAt/name
     entries.sort(([, a], [, b]) => {
       if (Boolean(a.isMember) !== Boolean(b.isMember)) return a.isMember ? -1 : 1;
       return (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" });
@@ -191,7 +377,7 @@ class ClassroomApp {
     }
 
     if (entries.length === 0) {
-      listEl.innerHTML = `<p class="empty-roster">No one is in this classroom yet. Be the first to enter!</p>`;
+      listEl.innerHTML = `<p class="empty-roster">No one is in this classroom yet.</p>`;
       return;
     }
 
@@ -253,6 +439,8 @@ class ClassroomApp {
 
     try {
       await this.database.ref(`${this.roomPath}/${attendeeKey}`).set(payload);
+      this.formOpen = false;
+      this._syncVisibility();
     } catch (e) {
       alert("Unable to enter classroom: " + e.message);
     }
@@ -262,6 +450,8 @@ class ClassroomApp {
     const attendeeKey = this._getCurrentAttendeeKey();
     try {
       await this.database.ref(`${this.roomPath}/${attendeeKey}`).remove();
+      this.formOpen = false;
+      this._syncVisibility();
     } catch (e) {
       alert("Unable to leave classroom: " + e.message);
     }

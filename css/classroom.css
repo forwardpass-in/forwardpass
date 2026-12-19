@@ -1,18 +1,101 @@
 .classroom-page-content {
-    max-width: 1120px;
+    max-width: 1040px;
 }
 
-.classroom-grid {
-    display: grid;
-    grid-template-columns: 380px minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
+.room-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.room-pill {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: rgba(8, 18, 20, 0.55);
+    border: 1px solid rgba(109, 164, 163, 0.22);
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.room-meta-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 14px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(109, 164, 163, 0.16);
+}
+
+.room-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    flex-wrap: wrap;
+}
+
+.room-meta-row svg {
+    width: 14px;
+    height: 14px;
+    color: var(--secondary-accent);
+    flex-shrink: 0;
+}
+
+.room-meta-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.meta-entity-link {
+    color: var(--secondary-accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.meta-entity-link:hover {
+    color: var(--hover-green);
+    text-decoration: underline;
+}
+
+.room-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
 }
 
 .classroom-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
+}
+
+.notes-list {
+    list-style: none;
+    margin: 12px 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.notes-list a {
+    color: var(--secondary-accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.notes-list a:hover {
+    color: var(--hover-green);
+    text-decoration: underline;
 }
 
 .roster-header {
@@ -126,13 +209,7 @@
     font-size: 14px;
 }
 
-@media (max-width: 860px) {
-    .classroom-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
+@media (max-width: 540px) {
     .classroom-form-grid {
         grid-template-columns: 1fr;
     }
