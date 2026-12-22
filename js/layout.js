@@ -206,8 +206,8 @@ class LayoutShell {
       if (btn) btn.setAttribute("aria-expanded", String(open));
     };
 
-    const activeGroup = groups.find((g) => g.querySelector(".sidebar-link.active")) || groups[0];
-    groups.forEach((g) => setGroupOpen(g, g === activeGroup));
+    const defaultGroup = groups.find((g) => g.dataset.group === "workspace") || groups[0];
+    groups.forEach((g) => setGroupOpen(g, g === defaultGroup));
 
     groups.forEach((group) => {
       const btn = group.querySelector(".sidebar-group-toggle");
