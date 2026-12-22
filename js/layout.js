@@ -206,15 +206,30 @@ class LayoutShell {
       if (btn) btn.setAttribute("aria-expanded", String(open));
     };
 
-    const defaultGroup = groups.find((g) => g.dataset.group === "workspace") || groups[0];
-    groups.forEach((g) => setGroupOpen(g, g === defaultGroup));
+    const activeGroup = groups.find((g) => g.querySelector(".sidebar-link.active"));
+    const workspaceGroup = groups.find((g) => g.dataset.group === "workspace") || groups[0];
+    const hasInteracted = sessionStorage.getItem("fp_sidebar_interacted") === "1";
+
+    let initialGroup = workspaceGroup;
+    if (activeGroup && (hasInteracted || activeGroup.dataset.group !== "account")) {
+      initialGroup = activeGroup;
+    }
+
+    groups.forEach((g) => setGroupOpen(g, g === initialGroup));
 
     groups.forEach((group) => {
       const btn = group.querySelector(".sidebar-group-toggle");
-      if (!btn) return;
-      btn.addEventListener("click", () => {
-        const willOpen = !group.classList.contains("open");
-        groups.forEach((g) => setGroupOpen(g, g === group ? willOpen : false));
+      if (btn) {
+        btn.addEventListener("click", () => {
+          sessionStorage.setItem("fp_sidebar_interacted", "1");
+          const willOpen = !group.classList.contains("open");
+          groups.forEach((g) => setGroupOpen(g, g === group ? willOpen : false));
+        });
+      }
+      group.querySelectorAll(".sidebar-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          sessionStorage.setItem("fp_sidebar_interacted", "1");
+        });
       });
     });
   }
