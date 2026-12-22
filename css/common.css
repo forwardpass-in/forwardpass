@@ -703,6 +703,19 @@ body {
 body.admin-mode .admin-only { display: inline-flex !important; }
 body.admin-mode .admin-only-block { display: block !important; }
 
+.auth-only-nav { display: none !important; }
+body.logged-in-mode .auth-only-nav { display: inline-flex !important; }
+
+.nav-fav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-fav-icon {
+    color: #fb7185;
+}
+
 /* --- MODALS --- */
 .modal-overlay {
     display: none;

@@ -16,6 +16,8 @@ class LayoutShell {
 
   static DISCORD_SVG = `<svg class="nav-discord-icon" width="15" height="15" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a67.55,67.55,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.1,46,96,53,91.08,65.69,84.69,65.69Z"/></svg>`;
 
+  static FAV_SVG = `<svg class="nav-fav-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+
   static FOOTER_TEXT = "© ForwardPass : Reinforced Learning. Distilled Intelligence. Forward Deployed.";
 
   static SOCIAL_LINKS = [
@@ -59,6 +61,8 @@ class LayoutShell {
     if (path === "workshops.html") return "workshops";
     if (path === "cohorts.html") return "cohorts";
     if (path === "instructors.html") return "instructors";
+    if (path === "favourites.html") return "favourites";
+    if (path === "profile.html") return "profile";
     if (path === "resources.html") {
       return new URLSearchParams(window.location.search).get("type") || "standard";
     }
@@ -103,6 +107,13 @@ class LayoutShell {
               ${LayoutShell.DISCORD_SVG}
               <span>Community</span>
             </a>
+
+            <a href="favourites.html" class="nav-item nav-fav auth-only-nav${activeKey === "favourites" ? " active" : ""}" data-nav-id="favourites">
+              ${LayoutShell.FAV_SVG}
+              <span>Favourites</span>
+            </a>
+
+            <a href="profile.html" class="nav-item auth-only-nav${activeKey === "profile" ? " active" : ""}" data-nav-id="profile">Profile</a>
           </nav>
 
           <div class="nav-right">

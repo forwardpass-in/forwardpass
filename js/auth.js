@@ -267,12 +267,14 @@ class AuthManager {
       
       if (authStatus) authStatus.innerHTML = `Hi, <a href="profile.html" style="color: var(--text-heading); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;" title="My Profile">${FPSafe.esc(this.userProfile.username || 'User')}</a> ${badge}${cleanupLink}${verifyLink}`;
       if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
+      document.body.classList.add('logged-in-mode');
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
       
     } else {
       this.userProfile = null;
       this.userScores = {};
       this.userQuizStates = {}; 
+      document.body.classList.remove('logged-in-mode');
       document.body.classList.remove('admin-mode');
       
       if (authStatus) authStatus.innerHTML = ``;

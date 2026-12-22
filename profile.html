@@ -13,6 +13,18 @@
         <div id="app-navbar"></div>
 
         <main class="page-content profile-page-content">
+            <!-- MEMBER SEARCH BAR (Logged-in users only) -->
+            <div id="member-search-bar" class="toolbar-row" style="display: none; margin-bottom: 18px;">
+                <div class="search-box loc-combobox" id="member-combobox" style="max-width: 100%;">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="member-search-input" name="fp_member_search" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search members by username..." />
+                    <div class="loc-dropdown" id="member-search-dropdown"></div>
+                </div>
+            </div>
+
             <div id="profile-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading profile...</div>
             <div id="profile-view"></div>
 

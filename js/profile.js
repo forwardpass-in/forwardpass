@@ -35,16 +35,24 @@ class ProfileApp {
 
   constructor(database) {
     this.database = database;
+    const params = new URLSearchParams(window.location.search);
+    this.requestedUser = params.get("user") || "";
+    this.targetUid = null;
+    this.targetUsername = "";
+    this.isOwnProfile = false;
+    this.usernamesMap = {}; // username -> uid
     this.profileData = {};
     this.cities = [...ProfileApp.DEFAULT_CITIES];
     this.countries = [...ProfileApp.DEFAULT_COUNTRIES];
     this.viewEl = document.getElementById("profile-view");
     this.editEl = document.getElementById("profile-edit-card");
     this.statusEl = document.getElementById("profile-status");
+    this.searchBarEl = document.getElementById("member-search-bar");
 
     document.getElementById("save-profile-btn")?.addEventListener("click", () => this.saveProfile());
     this._bindLocationDropdown("prof-city", "city-dropdown", "city-combobox", () => this.cities);
     this._bindLocationDropdown("prof-country", "country-dropdown", "country-combobox", () => this.countries);
+    this._bindMemberSearch();
   }
 
   init() {
@@ -59,28 +67,93 @@ class ProfileApp {
     if (this.statusEl) this.statusEl.style.display = "none";
 
     if (!user || !authProfile) {
+      if (this.searchBarEl) this.searchBarEl.style.display = "none";
       this.editEl.style.display = "none";
-      this.viewEl.innerHTML = window.authManager.generateRestrictedHTML("Your Profile", "login");
+      this.viewEl.innerHTML = window.authManager.generateRestrictedHTML("Member Profiles", "login");
       return;
     }
 
+    if (this.searchBarEl) this.searchBarEl.style.display = "flex";
+
     try {
-      const [profSnap, locSnap] = await Promise.all([
-        this.database.ref(`profiles/${user.uid}`).once("value"),
+      const [namesSnap, locSnap] = await Promise.all([
+        this.database.ref("usernames").once("value"),
         this.database.ref("profile_locations").once("value")
       ]);
 
-      this.profileData = profSnap.exists() ? profSnap.val() : {};
+      this.usernamesMap = namesSnap.exists() ? namesSnap.val() : {};
       if (locSnap.exists()) {
         const locs = locSnap.val() || {};
         this._mergeList(this.cities, Object.values(locs.cities || {}));
         this._mergeList(this.countries, Object.values(locs.countries || {}));
       }
 
+      if (this.requestedUser) {
+        const exactMatch = Object.entries(this.usernamesMap).find(
+          ([uname]) => uname.toLowerCase() === this.requestedUser.trim().toLowerCase()
+        );
+        if (!exactMatch) {
+          this.viewEl.innerHTML = `<div class="glass-card" style="text-align:center;"><h2 style="color:var(--text-heading);">User Not Found</h2><p style="color:var(--text-secondary);">No member found with username <strong>@${FPSafe.esc(this.requestedUser)}</strong>.</p><a href="profile.html" class="btn btn-primary btn-small">← My Profile</a></div>`;
+          return;
+        }
+        this.targetUsername = exactMatch[0];
+        this.targetUid = exactMatch[1];
+      } else {
+        this.targetUid = user.uid;
+        this.targetUsername = authProfile.username || "Member";
+      }
+
+      this.isOwnProfile = this.targetUid === user.uid;
+      const profSnap = await this.database.ref(`profiles/${this.targetUid}`).once("value");
+      this.profileData = profSnap.exists() ? profSnap.val() : {};
+
       this.renderView();
     } catch (e) {
       this.viewEl.innerHTML = `<p class="error-text">Unable to load profile: ${FPSafe.esc(e.message)}</p>`;
     }
+  }
+
+  _bindMemberSearch() {
+    const input = document.getElementById("member-search-input");
+    const dropdown = document.getElementById("member-search-dropdown");
+    const wrap = document.getElementById("member-combobox");
+    if (!input || !dropdown) return;
+
+    const renderMatches = (query = "") => {
+      const q = query.trim().toLowerCase();
+      const names = Object.keys(this.usernamesMap || {})
+        .filter((u) => u !== "null" && (!q || u.toLowerCase().includes(q)))
+        .sort((a, b) => a.localeCompare(b));
+
+      if (names.length === 0) {
+        dropdown.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching members</div>`;
+        return;
+      }
+
+      dropdown.innerHTML = names
+        .slice(0, 20)
+        .map((u) => `<button type="button" class="loc-option" data-member-name="${FPSafe.esc(u)}">@${FPSafe.esc(u)}</button>`)
+        .join("");
+
+      dropdown.querySelectorAll("[data-member-name]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uname = btn.dataset.memberName;
+          window.location.href = `profile.html?user=${encodeURIComponent(uname)}`;
+        });
+      });
+    };
+
+    input.addEventListener("focus", () => {
+      renderMatches(input.value);
+      dropdown.classList.add("open");
+    });
+    input.addEventListener("input", () => {
+      renderMatches(input.value);
+      dropdown.classList.add("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (wrap && !wrap.contains(e.target)) dropdown.classList.remove("open");
+    });
   }
 
   _mergeList(target, incoming) {
@@ -132,10 +205,8 @@ class ProfileApp {
   }
 
   renderView() {
-    const authProfile = window.authManager.userProfile || {};
     const p = this.profileData || {};
-    const username = authProfile.username || "Member";
-    const roleBadge = authProfile.role === "admin" ? `<span class="admin-badge">Admin</span>` : "";
+    const username = this.targetUsername || "Member";
 
     const pills = [];
     if (p.background) pills.push(`<span class="profile-pill">${FPSafe.esc(p.background)}</span>`);
@@ -147,7 +218,12 @@ class ProfileApp {
 
     const bioHTML = p.description
       ? `<p class="profile-bio">${FPSafe.multiline(p.description)}</p>`
-      : `<p class="profile-bio" style="color:var(--text-muted);">No bio added yet. Click Edit Profile to introduce yourself.</p>`;
+      : `<p class="profile-bio" style="color:var(--text-muted);">${this.isOwnProfile ? "No bio added yet. Click Edit Profile to introduce yourself." : "No bio added yet."}</p>`;
+
+    const actionButtonsHTML = this.isOwnProfile
+      ? `<a href="learning-path.html" class="btn btn-secondary btn-small">← Learning Path</a>
+         <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.toggleEdit(true)">Edit Profile</button>`
+      : `<a href="profile.html" class="btn btn-secondary btn-small">← My Profile</a>`;
 
     const safeWebsite = FPSafe.url(p.website);
     const websiteHTML = safeWebsite
@@ -194,12 +270,11 @@ class ProfileApp {
       <section class="header-card">
         <div class="profile-header-top">
           <div>
-            <h1 style="padding-right:0;">${FPSafe.esc(username)} ${roleBadge}</h1>
-            <p style="font-size:13px; color:var(--text-muted);">${FPSafe.esc(authProfile.email || "")}</p>
+            <h1 style="padding-right:0;">${FPSafe.esc(username)}</h1>
+            <p style="font-size:13px; color:var(--secondary-accent);">@${FPSafe.esc(username)}</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="learning-path.html" class="btn btn-secondary btn-small">← Learning Path</a>
-            <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.toggleEdit(true)">Edit Profile</button>
+            ${actionButtonsHTML}
           </div>
         </div>
         ${pills.length ? `<div class="profile-badges">${pills.join("")}</div>` : ""}
