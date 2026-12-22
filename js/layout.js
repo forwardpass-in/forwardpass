@@ -108,12 +108,12 @@ class LayoutShell {
               <span>Community</span>
             </a>
 
-            <a href="favourites.html" class="nav-item nav-fav auth-only-nav${activeKey === "favourites" ? " active" : ""}" data-nav-id="favourites">
+            <a href="favourites.html" class="nav-item nav-fav${activeKey === "favourites" ? " active" : ""}" data-nav-id="favourites">
               ${LayoutShell.FAV_SVG}
               <span>Favourites</span>
             </a>
 
-            <a href="profile.html" class="nav-item auth-only-nav${activeKey === "profile" ? " active" : ""}" data-nav-id="profile">Profile</a>
+            <a href="profile.html" class="nav-item${activeKey === "profile" ? " active" : ""}" data-nav-id="profile">Profile</a>
           </nav>
 
           <div class="nav-right">

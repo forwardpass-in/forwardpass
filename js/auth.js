@@ -324,8 +324,8 @@ class AuthManager {
     if (type === 'login') {
         return `
         <div class="restricted-box">
-            <h2 style="margin-bottom: 10px;">Unlock ${title}</h2>
-            <p style="margin-bottom: 20px; color: var(--text-secondary);">Save your quiz progress, track your top scores, and collaborate with peers in our private Discord community.</p>
+            <h2 style="margin-bottom: 10px;">Unlock ${FPSafe.esc(title)}</h2>
+            <p style="margin-bottom: 20px; color: var(--text-secondary);">Add favourites, view and collaborate with peers, and save your own favourite resources, workshops, and cohorts.</p>
             <button class="btn btn-primary" onclick="window.authManager.switchTab('register'); document.getElementById('auth-modal').style.display='flex'">Create Account</button>
             <p style="margin-top: 15px; font-size: 13px;">Already have an account? <a href="javascript:void(0)" onclick="window.authManager.switchTab('login'); document.getElementById('auth-modal').style.display='flex'">Log in here</a>.</p>
         </div>`;
@@ -393,7 +393,7 @@ class AuthManager {
 
               <!-- LOGIN TAB -->
               <div id="tab-login" class="auth-form-section active">
-                  <p class="auth-subtitle">Log in to save your top scores and track your progress.</p>
+                  <p class="auth-subtitle">Log in to add favourites, view and collaborate with peers, and save your favourite resources &amp; workshops.</p>
                   <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="user@email.com"></div>
                   <div class="form-group">
                       <div class="form-group-header">
@@ -410,7 +410,7 @@ class AuthManager {
 
               <!-- REGISTER TAB -->
               <div id="tab-register" class="auth-form-section">
-                  <p class="auth-subtitle">Create an account to track your top quiz scores!</p>
+                  <p class="auth-subtitle">Create an account to add favourites, collaborate with peers, and save your favourite resources &amp; workshops.</p>
                   <div class="form-group"><label>Full Name</label><input type="text" id="reg-fullname" placeholder="e.g. John Doe"></div>
                   <div class="form-group"><label>Desired Username</label><input type="text" id="reg-username" placeholder="e.g. john_doe"></div>
                   <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="user@email.com"></div>
