@@ -1,22 +1,26 @@
 /**
- * Single source of truth for the ForwardPass navigation bar and footer.
+ * Single source of truth for the ForwardPass persistent left sidebar and footer.
  * Renders into #app-navbar and #app-footer placeholders on every page.
  */
 class LayoutShell {
-  static LEARN_ITEMS = [
-    { id: "roadmap", label: "Learning Path", href: "learning-path.html" },
-    { id: "courses", label: "Course Series", href: "resources.html?type=courses" },
-    { id: "standard", label: "Resources", href: "resources.html" },
-    { id: "quizzes", label: "Quizzes", href: "quizzes.html" },
-    { id: "workspace", label: "Code Workspace", href: "resources.html?type=workspace" },
-    { id: "instructors", label: "Instructors & Teams", href: "instructors.html" }
-  ];
-
   static DEFAULT_DISCORD_URL = "https://discord.gg/fMsJHSfTtN";
 
-  static DISCORD_SVG = `<svg class="nav-discord-icon" width="15" height="15" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a67.55,67.55,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.1,46,96,53,91.08,65.69,84.69,65.69Z"/></svg>`;
-
-  static FAV_SVG = `<svg class="nav-fav-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  static ICONS = {
+    favourites: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+    workshops: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
+    cohorts: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+    instructors: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    roadmap: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+    resources: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    courses: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`,
+    quizzes: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+    workspace: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    discord: `<svg class="sidebar-icon" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a67.55,67.55,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.1,46,96,53,91.08,65.69,84.69,65.69Z"/></svg>`,
+    requests: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    review: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+    profile: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    settings: `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+  };
 
   static FOOTER_TEXT = "© ForwardPass : Reinforced Learning. Distilled Intelligence. Forward Deployed.";
 
@@ -47,7 +51,7 @@ class LayoutShell {
   init() {
     this.renderNavbar();
     this.renderFooter();
-    this._bindDropdown();
+    this._bindSidebarDrawer();
     this._syncCommunityUrl();
   }
 
@@ -65,96 +69,112 @@ class LayoutShell {
     if (path === "requests.html") return "requests";
     if (path === "review.html") return "review";
     if (path === "profile.html") return "profile";
+    if (path === "settings.html") return "settings";
     if (path === "resources.html") {
       return new URLSearchParams(window.location.search).get("type") || "standard";
     }
     return "standard";
   }
 
+  _navLink({ id, href, label, icon, extraClass = "", liveDot = false, external = false }) {
+    const activeKey = this.detectActiveKey();
+    const activeClass = id && activeKey === id ? " active" : "";
+    const attrs = external ? ` target="_blank" rel="noopener"` : "";
+    const dot = liveDot ? `<span class="live-dot"></span>` : "";
+    return `<a href="${href}" class="sidebar-link${activeClass} ${extraClass}"${id ? ` data-nav-id="${id}"` : ""}${attrs}>${icon}<span>${dot}${label}</span></a>`;
+  }
+
   renderNavbar() {
     const mount = document.getElementById("app-navbar");
     if (!mount) return;
 
-    const activeKey = this.detectActiveKey();
-    const isLearnActive = LayoutShell.LEARN_ITEMS.some((i) => i.id === activeKey);
-
-    const learnItemsHTML = LayoutShell.LEARN_ITEMS.map((item) => {
-      const active = item.id === activeKey ? " active" : "";
-      return `<a href="${item.href}" class="nav-dropdown-item${active}" data-nav-id="${item.id}">${item.label}</a>`;
-    }).join("");
-
     mount.innerHTML = `
-      <header class="navbar">
-        <div class="navbar-inner">
+      <div class="mobile-topbar">
+        <a href="index.html" class="brand-link">
+          <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
+          <span class="brand-name">Forward<span>Pass</span></span>
+        </a>
+        <button type="button" class="nav-toggle" id="sidebar-toggle-btn" aria-label="Toggle sidebar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
           <a href="index.html" class="brand-link">
             <img src="docs/images/fp_logo.png" alt="ForwardPass Logo" class="brand-logo" />
             <span class="brand-name">Forward<span>Pass</span></span>
           </a>
+        </div>
 
-          <nav class="nav-links" id="primary-nav">
-            <a href="workshops.html" class="nav-item${activeKey === "workshops" ? " active" : ""}" data-nav-id="workshops"><span class="live-dot"></span>Live Workshops</a>
-            <a href="cohorts.html" class="nav-item${activeKey === "cohorts" ? " active" : ""}" data-nav-id="cohorts">Cohorts</a>
+        <nav class="sidebar-nav">
+          <div class="sidebar-group">
+            <div class="sidebar-group-title">Workspace</div>
+            ${this._navLink({ id: "favourites", href: "favourites.html", label: "My Favourites", icon: LayoutShell.ICONS.favourites })}
+            ${this._navLink({ id: "workshops", href: "workshops.html", label: "Live Workshop", icon: LayoutShell.ICONS.workshops, liveDot: true })}
+            ${this._navLink({ id: "cohorts", href: "cohorts.html", label: "Cohorts", icon: LayoutShell.ICONS.cohorts })}
+            ${this._navLink({ id: "instructors", href: "instructors.html", label: "Instructors / Teams", icon: LayoutShell.ICONS.instructors })}
+          </div>
 
-            <div class="nav-dropdown" id="nav-learn-dropdown">
-              <button type="button" class="nav-item nav-dropdown-trigger${isLearnActive ? " active" : ""}" id="nav-learn-btn" aria-expanded="false" aria-haspopup="true">
-                Learn
-                <svg class="nav-caret" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <div class="nav-dropdown-menu" role="menu">
-                ${learnItemsHTML}
-              </div>
-            </div>
+          <div class="sidebar-group">
+            <div class="sidebar-group-title">Learn and Build</div>
+            ${this._navLink({ id: "roadmap", href: "learning-path.html", label: "Learning Path", icon: LayoutShell.ICONS.roadmap })}
+            ${this._navLink({ id: "standard", href: "resources.html", label: "Resources", icon: LayoutShell.ICONS.resources })}
+            ${this._navLink({ id: "courses", href: "resources.html?type=courses", label: "Course Series", icon: LayoutShell.ICONS.courses })}
+            ${this._navLink({ id: "quizzes", href: "quizzes.html", label: "Quizzes", icon: LayoutShell.ICONS.quizzes })}
+            ${this._navLink({ id: "workspace", href: "resources.html?type=workspace", label: "Code Workspace", icon: LayoutShell.ICONS.workspace })}
+          </div>
 
-            <a href="${LayoutShell.DEFAULT_DISCORD_URL}" target="_blank" rel="noopener" class="nav-item nav-community" id="nav-community-link">
-              ${LayoutShell.DISCORD_SVG}
+          <div class="sidebar-group">
+            <a href="${LayoutShell.DEFAULT_DISCORD_URL}" target="_blank" rel="noopener" class="sidebar-link nav-community" id="nav-community-link">
+              ${LayoutShell.ICONS.discord}
               <span>Community</span>
             </a>
-
-            <a href="favourites.html" class="nav-item nav-fav${activeKey === "favourites" ? " active" : ""}" data-nav-id="favourites">
-              ${LayoutShell.FAV_SVG}
-              <span>Favourites</span>
-            </a>
-
-            <a href="requests.html" class="nav-item auth-only-nav${activeKey === "requests" ? " active" : ""}" data-nav-id="requests">Pending Requests</a>
-            <a href="review.html" class="nav-item admin-only${activeKey === "review" ? " active" : ""}" data-nav-id="review">Review</a>
-
-            <a href="profile.html" class="nav-item${activeKey === "profile" ? " active" : ""}" data-nav-id="profile">Profile</a>
-          </nav>
-
-          <div class="nav-right">
-            <div class="auth-area">
-              <div class="auth-info" id="auth-status"></div>
-              <div id="auth-actions"></div>
-            </div>
-            <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.getElementById('primary-nav').classList.toggle('open')">
-              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-            </button>
           </div>
+
+          <div class="sidebar-group auth-only-nav">
+            <div class="sidebar-group-title">Requests</div>
+            ${this._navLink({ id: "requests", href: "requests.html", label: "Pending", icon: LayoutShell.ICONS.requests, extraClass: "auth-only-nav" })}
+            ${this._navLink({ id: "review", href: "review.html", label: "Review", icon: LayoutShell.ICONS.review, extraClass: "admin-only" })}
+          </div>
+        </nav>
+
+        <div class="sidebar-account">
+          <div class="sidebar-group-title">Account</div>
+          ${this._navLink({ id: "profile", href: "profile.html", label: "My Profile", icon: LayoutShell.ICONS.profile })}
+          ${this._navLink({ id: "settings", href: "settings.html", label: "Settings", icon: LayoutShell.ICONS.settings, extraClass: "admin-only" })}
+          <div class="sidebar-user-row auth-info" id="auth-status"></div>
+          <div class="sidebar-actions-row" id="auth-actions"></div>
         </div>
-      </header>
+      </aside>
     `;
   }
 
-  _bindDropdown() {
-    const dropdown = document.getElementById("nav-learn-dropdown");
-    const btn = document.getElementById("nav-learn-btn");
-    if (!dropdown || !btn) return;
+  _bindSidebarDrawer() {
+    const sidebar = document.getElementById("app-sidebar");
+    const toggleBtn = document.getElementById("sidebar-toggle-btn");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    if (!sidebar) return;
 
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = dropdown.classList.toggle("open");
-      btn.setAttribute("aria-expanded", String(open));
+    const close = () => {
+      sidebar.classList.remove("open");
+      if (backdrop) backdrop.classList.remove("open");
+    };
+
+    toggleBtn?.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("open");
+      if (backdrop) backdrop.classList.toggle("open", open);
     });
 
-    document.addEventListener("click", (e) => {
-      if (!dropdown.contains(e.target)) {
-        dropdown.classList.remove("open");
-        btn.setAttribute("aria-expanded", "false");
-      }
+    backdrop?.addEventListener("click", close);
+    sidebar.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", close);
     });
   }
 

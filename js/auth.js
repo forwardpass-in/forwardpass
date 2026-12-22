@@ -267,12 +267,11 @@ class AuthManager {
       this.userProfile.fullName = fullNameVal;
       const greetingName = fullNameVal || this.userProfile.username || 'User';
       
-      const badge = this.userProfile?.role === 'admin' ? '<span class="admin-badge">Admin</span>' : '';
-      const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); margin-left: 10px; text-decoration: underline;">[Verify Email]</a>` : '';
-      const cleanupLink = this.userProfile?.role === 'admin' ? ` <a href="javascript:void(0)" onclick="if(window.runClientCleanup) window.runClientCleanup()" style="font-size:12px; color:var(--red-text); margin-left: 10px; text-decoration: underline;" title="Clean orphaned DB records">[Cleanup]</a>` : '';
+      const badge = this.userProfile?.role === 'admin' ? '<span class="admin-badge">admin</span>' : '';
+      const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); text-decoration: underline;">[Verify Email]</a>` : '';
       
-      if (authStatus) authStatus.innerHTML = `Hi, <a href="profile.html" style="color: var(--text-heading); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;" title="My Profile">${FPSafe.esc(greetingName)}</a> ${badge}${cleanupLink}${verifyLink}`;
-      if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
+      if (authStatus) authStatus.innerHTML = `<a href="profile.html" class="sidebar-user-name" title="My Profile">${FPSafe.esc(greetingName)}</a> ${badge}${verifyLink}`;
+      if (authActions) authActions.innerHTML = `<button class="sidebar-logout-btn" onclick="window.authManager.logout()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Logout</span></button>`;
       document.body.classList.add('logged-in-mode');
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
       
