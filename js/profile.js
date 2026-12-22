@@ -339,7 +339,8 @@ class ProfileApp {
 
         return `
           <div class="project-card">
-            <p class="project-desc">${FPSafe.multiline(proj.description || "")}</p>
+            ${proj.title ? `<h3 class="project-title" style="margin:0 0 8px 0; font-weight:700; color:var(--text-heading); font-size:1.05rem;">${FPSafe.esc(proj.title)}</h3>` : ""}
+            ${proj.description ? `<p class="project-desc">${FPSafe.multiline(proj.description)}</p>` : ""}
             ${pLinks ? `<div class="project-links-row">${pLinks}</div>` : ""}
           </div>
         `;
@@ -422,12 +423,13 @@ class ProfileApp {
     container.appendChild(row);
   }
 
-  addProjectRow(data = { description: "", links: [] }) {
+  addProjectRow(data = { title: "", description: "", links: [] }) {
     const container = document.getElementById("prof-projects-container");
     const row = document.createElement("div");
     row.className = "cms-row project-cms-row";
     row.innerHTML = `
       <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Project">X</button>
+      <div class="form-group"><label>Project Title</label><input type="text" class="proj-title-input" value="${FPSafe.esc(data.title || "")}" placeholder="e.g. RAG Evaluation Pipeline"></div>
       <div class="form-group"><label>Project Description</label><textarea class="proj-desc-input" rows="2" placeholder="What you built, stack, results...">${FPSafe.esc(data.description || "")}</textarea></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:12.5px; color:var(--text-secondary);">Project Links (Optional)</span>
@@ -498,6 +500,7 @@ class ProfileApp {
         .filter((l) => l.url),
       projects: Array.from(document.getElementById("prof-projects-container").children)
         .map((row) => ({
+          title: row.querySelector(".proj-title-input").value.trim(),
           description: row.querySelector(".proj-desc-input").value.trim(),
           links: Array.from(row.querySelector(".proj-links-list").children)
             .map((lr) => ({
@@ -507,7 +510,7 @@ class ProfileApp {
             }))
             .filter((l) => l.url)
         }))
-        .filter((pr) => pr.description || pr.links.length > 0)
+        .filter((pr) => pr.title || pr.description || pr.links.length > 0)
     };
 
     try {
