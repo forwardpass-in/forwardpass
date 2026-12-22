@@ -24,7 +24,7 @@ class AuthManager {
   }
 
   clearForms() {
-    ['login-email', 'login-password', 'reg-email', 'reg-password', 'reg-username', 'reset-email']
+    ['login-email', 'login-password', 'reg-email', 'reg-password', 'reg-username', 'reg-fullname', 'reset-email']
       .forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -88,7 +88,7 @@ class AuthManager {
     }
   }
 
-  async register(email, password, rawName) {
+  async register(email, password, rawName, rawFullName = "") {
     if (!email || !password) return alert("Please enter an email and password.");
     if (!rawName || rawName.trim() === "") return alert("Please provide a desired username.");
 
@@ -119,11 +119,13 @@ class AuthManager {
       }
 
       const assignedRole = "user"; // admins are promoted only from the Firebase console (rules reject any other role)
+      const finalFullName = (rawFullName || "").replace(/\s+/g, " ").trim() || finalName;
 
       try {
         const updates = {
             [`users/${user.uid}`]: { username: finalName, email: user.email, role: assignedRole },
-            [`usernames/${finalName}`]: user.uid
+            [`usernames/${finalName}`]: user.uid,
+            [`profiles/${user.uid}`]: { fullName: finalFullName }
         };
         await this.database.ref().update(updates);
         await user.updateProfile({ displayName: finalName });
@@ -409,12 +411,13 @@ class AuthManager {
               <!-- REGISTER TAB -->
               <div id="tab-register" class="auth-form-section">
                   <p class="auth-subtitle">Create an account to track your top quiz scores!</p>
-                  <div class="form-group"><label>Desired Username</label><input type="text" id="reg-username" placeholder="e.g. John Doe"></div>
+                  <div class="form-group"><label>Full Name</label><input type="text" id="reg-fullname" placeholder="e.g. John Doe"></div>
+                  <div class="form-group"><label>Desired Username</label><input type="text" id="reg-username" placeholder="e.g. john_doe"></div>
                   <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="user@email.com"></div>
                   <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="********"></div>
                   <div class="form-actions">
                       <button class="btn btn-secondary" onclick="window.authManager.closeModal()">Cancel</button>
-                      <button class="btn btn-primary" onclick="window.authManager.register(document.getElementById('reg-email').value, document.getElementById('reg-password').value, document.getElementById('reg-username').value)">Register</button>
+                      <button class="btn btn-primary" onclick="window.authManager.register(document.getElementById('reg-email').value, document.getElementById('reg-password').value, document.getElementById('reg-username').value, document.getElementById('reg-fullname').value)">Register</button>
                   </div>
               </div>
 

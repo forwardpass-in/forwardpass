@@ -20,7 +20,7 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="member-search-input" name="fp_member_search" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search members by username..." />
+                    <input type="search" id="member-search-input" name="fp_member_search" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search members by name..." />
                     <div class="loc-dropdown" id="member-search-dropdown"></div>
                 </div>
             </div>
@@ -31,6 +31,18 @@
             <!-- EDIT PROFILE FORM (Hidden until Edit clicked) -->
             <section id="profile-edit-card" class="glass-card" style="display: none;">
                 <h2 style="margin-top:0; font-family:'Poppins',sans-serif; color:var(--text-heading);">Edit Profile</h2>
+
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="prof-fullname" maxlength="80" placeholder="e.g. John Doe" />
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="prof-username" maxlength="30" placeholder="e.g. john_doe" />
+                        <div id="username-status" style="font-size:12px; margin-top:5px; min-height:16px; color:var(--text-secondary);"></div>
+                    </div>
+                </div>
 
                 <div class="form-group">
                     <label>Description / Bio</label>

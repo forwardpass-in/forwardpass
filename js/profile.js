@@ -41,7 +41,10 @@ class ProfileApp {
     this.targetUsername = "";
     this.isOwnProfile = false;
     this.usernamesMap = {}; // username -> uid
+    this.allProfiles = {};  // uid -> profile
     this.profileData = {};
+    this._unameTimer = null;
+    this._unameValid = true;
     this.cities = [...ProfileApp.DEFAULT_CITIES];
     this.countries = [...ProfileApp.DEFAULT_COUNTRIES];
     this.viewEl = document.getElementById("profile-view");
@@ -53,6 +56,7 @@ class ProfileApp {
     this._bindLocationDropdown("prof-city", "city-dropdown", "city-combobox", () => this.cities);
     this._bindLocationDropdown("prof-country", "country-dropdown", "country-combobox", () => this.countries);
     this._bindMemberSearch();
+    this._bindUsernameCheck();
   }
 
   init() {
@@ -76,12 +80,14 @@ class ProfileApp {
     if (this.searchBarEl) this.searchBarEl.style.display = "flex";
 
     try {
-      const [namesSnap, locSnap] = await Promise.all([
+      const [namesSnap, locSnap, allProfSnap] = await Promise.all([
         this.database.ref("usernames").once("value"),
-        this.database.ref("profile_locations").once("value")
+        this.database.ref("profile_locations").once("value"),
+        this.database.ref("profiles").once("value")
       ]);
 
       this.usernamesMap = namesSnap.exists() ? namesSnap.val() : {};
+      this.allProfiles = allProfSnap.exists() ? allProfSnap.val() : {};
       if (locSnap.exists()) {
         const locs = locSnap.val() || {};
         this._mergeList(this.cities, Object.values(locs.cities || {}));
@@ -104,13 +110,76 @@ class ProfileApp {
       }
 
       this.isOwnProfile = this.targetUid === user.uid;
-      const profSnap = await this.database.ref(`profiles/${this.targetUid}`).once("value");
-      this.profileData = profSnap.exists() ? profSnap.val() : {};
+      this.profileData = this.allProfiles[this.targetUid] || {};
 
       this.renderView();
     } catch (e) {
       this.viewEl.innerHTML = `<p class="error-text">Unable to load profile: ${FPSafe.esc(e.message)}</p>`;
     }
+  }
+
+  _validateUsernameFormat(val) {
+    if (!val || val.length < 2 || val.length > 30) {
+      return "Username must be 2–30 characters.";
+    }
+    if (/[.$#\[\]\/<>"'&`\s]/.test(val)) {
+      return "No spaces or special characters (. $ # [ ] / < > \" ' & `) allowed.";
+    }
+    if (/^(admin(istrator)?|support|moderator|root|staff|forwardpass)$/i.test(val)) {
+      return "That username is reserved.";
+    }
+    return null;
+  }
+
+  _bindUsernameCheck() {
+    const input = document.getElementById("prof-username");
+    const statusEl = document.getElementById("username-status");
+    if (!input || !statusEl) return;
+
+    input.addEventListener("input", () => {
+      clearTimeout(this._unameTimer);
+      const val = input.value.trim();
+      const currentUname = window.authManager?.userProfile?.username || "";
+
+      if (val === currentUname) {
+        this._unameValid = true;
+        statusEl.style.color = "var(--secondary-accent)";
+        statusEl.innerText = "✓ Current username";
+        return;
+      }
+
+      const formatErr = this._validateUsernameFormat(val);
+      if (formatErr) {
+        this._unameValid = false;
+        statusEl.style.color = "var(--red-text)";
+        statusEl.innerText = `✗ ${formatErr}`;
+        return;
+      }
+
+      this._unameValid = false;
+      statusEl.style.color = "var(--text-secondary)";
+      statusEl.innerText = "Checking availability...";
+
+      this._unameTimer = setTimeout(async () => {
+        try {
+          const snap = await this.database.ref(`usernames/${val}`).once("value");
+          const uid = window.authManager?.auth?.currentUser?.uid;
+          if (snap.exists() && snap.val() !== uid) {
+            this._unameValid = false;
+            statusEl.style.color = "var(--red-text)";
+            statusEl.innerText = "✗ Username already taken.";
+          } else {
+            this._unameValid = true;
+            statusEl.style.color = "var(--hover-green)";
+            statusEl.innerText = "✓ Available";
+          }
+        } catch (e) {
+          this._unameValid = false;
+          statusEl.style.color = "var(--red-text)";
+          statusEl.innerText = "✗ Unable to check availability.";
+        }
+      }, 280);
+    });
   }
 
   _bindMemberSearch() {
@@ -121,35 +190,45 @@ class ProfileApp {
 
     const renderMatches = (query = "") => {
       const q = query.trim().toLowerCase();
-      const names = Object.keys(this.usernamesMap || {})
-        .filter((u) => u !== "null" && (!q || u.toLowerCase().includes(q)))
-        .sort((a, b) => a.localeCompare(b));
-
-      if (names.length === 0) {
-        dropdown.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching members</div>`;
+      if (!q) {
+        dropdown.innerHTML = "";
+        dropdown.classList.remove("open");
         return;
       }
 
-      dropdown.innerHTML = names
-        .slice(0, 20)
-        .map((u) => `<button type="button" class="loc-option" data-member-name="${FPSafe.esc(u)}">@${FPSafe.esc(u)}</button>`)
-        .join("");
+      const members = Object.entries(this.usernamesMap || {})
+        .filter(([uname, uid]) => uname !== "null" && uid)
+        .map(([uname, uid]) => {
+          const prof = this.allProfiles[uid] || {};
+          const fullName = (prof.fullName || "").trim() || uname;
+          return { username: uname, fullName };
+        })
+        .filter((m) => m.fullName.toLowerCase().includes(q))
+        .sort((a, b) => a.fullName.localeCompare(b.fullName));
 
-      dropdown.querySelectorAll("[data-member-name]").forEach((btn) => {
+      if (members.length === 0) {
+        dropdown.innerHTML = `<div style="padding:8px 10px; font-size:12px; color:var(--text-muted);">No matching members</div>`;
+        dropdown.classList.add("open");
+        return;
+      }
+
+      dropdown.innerHTML = members
+        .slice(0, 20)
+        .map((m) => `<button type="button" class="loc-option" data-member-username="${FPSafe.esc(m.username)}">${FPSafe.esc(m.fullName)}</button>`)
+        .join("");
+      dropdown.classList.add("open");
+
+      dropdown.querySelectorAll("[data-member-username]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const uname = btn.dataset.memberName;
+          const uname = btn.dataset.memberUsername;
           window.location.href = `profile.html?user=${encodeURIComponent(uname)}`;
         });
       });
     };
 
+    input.addEventListener("input", () => renderMatches(input.value));
     input.addEventListener("focus", () => {
-      renderMatches(input.value);
-      dropdown.classList.add("open");
-    });
-    input.addEventListener("input", () => {
-      renderMatches(input.value);
-      dropdown.classList.add("open");
+      if (input.value.trim()) renderMatches(input.value);
     });
     document.addEventListener("click", (e) => {
       if (wrap && !wrap.contains(e.target)) dropdown.classList.remove("open");
@@ -207,6 +286,7 @@ class ProfileApp {
   renderView() {
     const p = this.profileData || {};
     const username = this.targetUsername || "Member";
+    const fullName = (p.fullName || "").trim() || username;
 
     const pills = [];
     if (p.background) pills.push(`<span class="profile-pill">${FPSafe.esc(p.background)}</span>`);
@@ -270,7 +350,7 @@ class ProfileApp {
       <section class="header-card">
         <div class="profile-header-top">
           <div>
-            <h1 style="padding-right:0;">${FPSafe.esc(username)}</h1>
+            <h1 style="padding-right:0;">${FPSafe.esc(fullName)}</h1>
             <p style="font-size:13px; color:var(--secondary-accent);">@${FPSafe.esc(username)}</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -292,6 +372,15 @@ class ProfileApp {
     if (!showEdit) return;
 
     const p = this.profileData || {};
+    const currentUname = window.authManager?.userProfile?.username || this.targetUsername || "";
+    document.getElementById("prof-fullname").value = (p.fullName || "").trim() || currentUname;
+    document.getElementById("prof-username").value = currentUname;
+    this._unameValid = true;
+    const unameStatus = document.getElementById("username-status");
+    if (unameStatus) {
+      unameStatus.style.color = "var(--secondary-accent)";
+      unameStatus.innerText = "✓ Current username";
+    }
     document.getElementById("prof-desc").value = p.description || "";
     document.getElementById("prof-website").value = p.website || "";
     document.getElementById("prof-experience").value = p.experience || "";
@@ -375,10 +464,25 @@ class ProfileApp {
     const user = window.authManager?.auth?.currentUser;
     if (!user) return;
 
+    const oldUsername = window.authManager?.userProfile?.username || this.targetUsername;
+    const newUsername = document.getElementById("prof-username").value.trim();
+    const rawFullName = document.getElementById("prof-fullname").value.replace(/\s+/g, " ").trim();
+    const fullName = rawFullName || newUsername || oldUsername;
+
+    if (newUsername !== oldUsername) {
+      const formatErr = this._validateUsernameFormat(newUsername);
+      if (formatErr) return alert(formatErr);
+      const snap = await this.database.ref(`usernames/${newUsername}`).once("value");
+      if (snap.exists() && snap.val() !== user.uid) {
+        return alert("That username is already taken. Please choose another.");
+      }
+    }
+
     const city = document.getElementById("prof-city").value.trim();
     const country = document.getElementById("prof-country").value.trim();
 
     const payload = {
+      fullName,
       description: document.getElementById("prof-desc").value.trim(),
       website: document.getElementById("prof-website").value.trim(),
       experience: document.getElementById("prof-experience").value,
@@ -408,6 +512,11 @@ class ProfileApp {
 
     try {
       const updates = { [`profiles/${user.uid}`]: payload };
+      if (newUsername && newUsername !== oldUsername) {
+        if (oldUsername) updates[`usernames/${oldUsername}`] = null;
+        updates[`usernames/${newUsername}`] = user.uid;
+        updates[`users/${user.uid}/username`] = newUsername;
+      }
       if (city && !this.cities.some((c) => c.toLowerCase() === city.toLowerCase())) {
         const ck = city.toLowerCase().replace(/[^a-z0-9]+/g, "_");
         updates[`profile_locations/cities/${ck}`] = city;
@@ -420,6 +529,16 @@ class ProfileApp {
       }
 
       await this.database.ref().update(updates);
+      if (newUsername && newUsername !== oldUsername) {
+        await user.updateProfile({ displayName: newUsername });
+        if (window.authManager?.userProfile) window.authManager.userProfile.username = newUsername;
+        if (oldUsername) delete this.usernamesMap[oldUsername];
+        this.usernamesMap[newUsername] = user.uid;
+        this.targetUsername = newUsername;
+        const authLink = document.querySelector("#auth-status a");
+        if (authLink) authLink.textContent = newUsername;
+      }
+      this.allProfiles[user.uid] = payload;
       this.profileData = payload;
       this.toggleEdit(false);
       this.renderView();
