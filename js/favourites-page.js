@@ -163,7 +163,6 @@ class FavouritesPageApp {
     this.listEl.innerHTML = itemsToShow
       .map((item) => {
         const extAttrs = item.external ? ` target="_blank" rel="noopener noreferrer"` : "";
-        const compact = item.node === "resources" || item.node === "courses" || item.node === "code_workspace";
         return `
           <div class="fav-item-card">
             <div class="fav-item-info">
@@ -171,7 +170,7 @@ class FavouritesPageApp {
               <a href="${FPSafe.esc(item.href)}"${extAttrs} class="fav-item-title">${FPSafe.esc(item.title)}</a>
               ${item.subtitle ? `<span class="fav-item-sub">${FPSafe.esc(item.subtitle)}</span>` : ""}
             </div>
-            ${Favourites.button(item.node, item.id, { compact })}
+            ${Favourites.button(item.node, item.id, { compact: true })}
           </div>
         `;
       })
