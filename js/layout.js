@@ -114,21 +114,31 @@ class LayoutShell {
         </div>
 
         <nav class="sidebar-nav">
-          <div class="sidebar-group">
-            <div class="sidebar-group-title">Workspace</div>
-            ${this._navLink({ id: "favourites", href: "favourites.html", label: "My Favourites", icon: LayoutShell.ICONS.favourites })}
-            ${this._navLink({ id: "workshops", href: "workshops.html", label: "Live Workshop", icon: LayoutShell.ICONS.workshops, liveDot: true })}
-            ${this._navLink({ id: "cohorts", href: "cohorts.html", label: "Cohorts", icon: LayoutShell.ICONS.cohorts })}
-            ${this._navLink({ id: "instructors", href: "instructors.html", label: "Instructors / Teams", icon: LayoutShell.ICONS.instructors })}
+          <div class="sidebar-group" data-group="workspace">
+            <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+              <span>Workspace</span>
+              <svg class="sidebar-caret" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="sidebar-group-items">
+              ${this._navLink({ id: "favourites", href: "favourites.html", label: "My Favourites", icon: LayoutShell.ICONS.favourites })}
+              ${this._navLink({ id: "workshops", href: "workshops.html", label: "Live Workshop", icon: LayoutShell.ICONS.workshops, liveDot: true })}
+              ${this._navLink({ id: "cohorts", href: "cohorts.html", label: "Cohorts", icon: LayoutShell.ICONS.cohorts })}
+              ${this._navLink({ id: "instructors", href: "instructors.html", label: "Instructors / Teams", icon: LayoutShell.ICONS.instructors })}
+            </div>
           </div>
 
-          <div class="sidebar-group">
-            <div class="sidebar-group-title">Learn and Build</div>
-            ${this._navLink({ id: "roadmap", href: "learning-path.html", label: "Learning Path", icon: LayoutShell.ICONS.roadmap })}
-            ${this._navLink({ id: "standard", href: "resources.html", label: "Resources", icon: LayoutShell.ICONS.resources })}
-            ${this._navLink({ id: "courses", href: "resources.html?type=courses", label: "Course Series", icon: LayoutShell.ICONS.courses })}
-            ${this._navLink({ id: "quizzes", href: "quizzes.html", label: "Quizzes", icon: LayoutShell.ICONS.quizzes })}
-            ${this._navLink({ id: "workspace", href: "resources.html?type=workspace", label: "Code Workspace", icon: LayoutShell.ICONS.workspace })}
+          <div class="sidebar-group" data-group="learn">
+            <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+              <span>Learn and Build</span>
+              <svg class="sidebar-caret" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="sidebar-group-items">
+              ${this._navLink({ id: "roadmap", href: "learning-path.html", label: "Learning Path", icon: LayoutShell.ICONS.roadmap })}
+              ${this._navLink({ id: "standard", href: "resources.html", label: "Resources", icon: LayoutShell.ICONS.resources })}
+              ${this._navLink({ id: "courses", href: "resources.html?type=courses", label: "Course Series", icon: LayoutShell.ICONS.courses })}
+              ${this._navLink({ id: "quizzes", href: "quizzes.html", label: "Quizzes", icon: LayoutShell.ICONS.quizzes })}
+              ${this._navLink({ id: "workspace", href: "resources.html?type=workspace", label: "Code Workspace", icon: LayoutShell.ICONS.workspace })}
+            </div>
           </div>
 
           <div class="sidebar-group">
@@ -138,17 +148,29 @@ class LayoutShell {
             </a>
           </div>
 
-          <div class="sidebar-group auth-only-nav">
-            <div class="sidebar-group-title">Requests</div>
-            ${this._navLink({ id: "requests", href: "requests.html", label: "Pending", icon: LayoutShell.ICONS.requests, extraClass: "auth-only-nav" })}
-            ${this._navLink({ id: "review", href: "review.html", label: "Review", icon: LayoutShell.ICONS.review, extraClass: "admin-only" })}
+          <div class="sidebar-group auth-only-nav" data-group="requests">
+            <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+              <span>Requests</span>
+              <svg class="sidebar-caret" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="sidebar-group-items">
+              ${this._navLink({ id: "requests", href: "requests.html", label: "Pending", icon: LayoutShell.ICONS.requests, extraClass: "auth-only-nav" })}
+              ${this._navLink({ id: "review", href: "review.html", label: "Review", icon: LayoutShell.ICONS.review, extraClass: "admin-only" })}
+            </div>
           </div>
         </nav>
 
         <div class="sidebar-account">
-          <div class="sidebar-group-title">Account</div>
-          ${this._navLink({ id: "profile", href: "profile.html", label: "My Profile", icon: LayoutShell.ICONS.profile })}
-          ${this._navLink({ id: "settings", href: "settings.html", label: "Settings", icon: LayoutShell.ICONS.settings, extraClass: "admin-only" })}
+          <div class="sidebar-group" data-group="account">
+            <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+              <span>Account</span>
+              <svg class="sidebar-caret" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="sidebar-group-items">
+              ${this._navLink({ id: "profile", href: "profile.html", label: "My Profile", icon: LayoutShell.ICONS.profile })}
+              ${this._navLink({ id: "settings", href: "settings.html", label: "Settings", icon: LayoutShell.ICONS.settings, extraClass: "admin-only" })}
+            </div>
+          </div>
           <div class="sidebar-user-row auth-info" id="auth-status"></div>
           <div class="sidebar-actions-row" id="auth-actions"></div>
         </div>
@@ -175,6 +197,25 @@ class LayoutShell {
     backdrop?.addEventListener("click", close);
     sidebar.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", close);
+    });
+
+    const groups = Array.from(sidebar.querySelectorAll(".sidebar-group[data-group]"));
+    const setGroupOpen = (targetGroup, open) => {
+      targetGroup.classList.toggle("open", open);
+      const btn = targetGroup.querySelector(".sidebar-group-toggle");
+      if (btn) btn.setAttribute("aria-expanded", String(open));
+    };
+
+    const activeGroup = groups.find((g) => g.querySelector(".sidebar-link.active")) || groups[0];
+    groups.forEach((g) => setGroupOpen(g, g === activeGroup));
+
+    groups.forEach((group) => {
+      const btn = group.querySelector(".sidebar-group-toggle");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const willOpen = !group.classList.contains("open");
+        groups.forEach((g) => setGroupOpen(g, g === group ? willOpen : false));
+      });
     });
   }
 
