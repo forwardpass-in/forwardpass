@@ -45,6 +45,7 @@
 
                 <div class="resources-header-actions">
                     <a href="learning-path.html" class="btn btn-secondary">← Learning Path</a>
+                    <button class="btn btn-secondary auth-only-nav" onclick="window.resourcesApp.openRequestModal()">+ Request Item</button>
                     <button class="btn btn-primary admin-only" onclick="window.resourcesApp.openResourceModal()">+ Add Resource Group</button>
                     <button id="download-btn" class="btn btn-secondary btn-icon">
                         Save Offline
@@ -67,6 +68,34 @@
             <div id="error-container" class="error-box"></div>
             <div id="resources-container"></div>
         </main>
+
+        <!-- User Request Resource Item Modal -->
+        <div id="request-resource-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h2 style="margin-top:0; color:var(--text-primary);">Request New Resource Item</h2>
+                <p style="margin-top:0; color:var(--text-secondary); font-size:0.9rem;">Submit an item to be added to an existing section. An admin will review your request.</p>
+                <div class="form-group">
+                    <label for="req-res-group">Target Section *</label>
+                    <select id="req-res-group"></select>
+                </div>
+                <div class="form-group">
+                    <label for="req-res-title">Item Title *</label>
+                    <input type="text" id="req-res-title" placeholder="e.g. Illustrated Transformer Guide" />
+                </div>
+                <div class="form-group">
+                    <label for="req-res-desc">Description</label>
+                    <textarea id="req-res-desc" rows="3" placeholder="Brief description of why this resource is helpful..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="req-res-link">Resource Link (URL)</label>
+                    <input type="url" id="req-res-link" placeholder="https://..." />
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('request-resource-modal').style.display='none'">Cancel</button>
+                    <button type="button" id="submit-req-res-btn" class="btn btn-primary" onclick="window.resourcesApp.submitRequest()">Submit Request</button>
+                </div>
+            </div>
+        </div>
 
         <div id="app-footer"></div>
 

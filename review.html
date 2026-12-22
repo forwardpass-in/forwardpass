@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Admin Review — ForwardPass</title>
+        <meta name="description" content="Review and approve or reject community submission requests." />
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+    </head>
+    <body class="page-shell" data-nav-active="review">
+        <div id="app-navbar"></div>
+
+        <main class="page-content">
+            <section class="header-card">
+                <h1 style="padding-right:0;">Submission Review</h1>
+                <p>Approve or reject pending community additions for Study Resources, Course Series, Code Workspace, Live Workshops, and Cohorts.</p>
+            </section>
+
+            <div id="review-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading pending submissions...</div>
+            <div id="review-gate"></div>
+            <section id="review-list" style="display:none; flex-direction:column; gap:16px;"></section>
+        </main>
+
+        <div id="app-footer"></div>
+
+        <!-- Scripts -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/safe.js"></script>
+        <script src="js/layout.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/app-bootstrap.js"></script>
+        <script src="js/review.js"></script>
+    </body>
+</html>

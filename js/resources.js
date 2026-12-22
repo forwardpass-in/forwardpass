@@ -454,6 +454,81 @@ class ResourcesApp {
     }).join("");
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${this.pageTitleName} - Offline</title><style>body { font-family: 'Arial', sans-serif; background-color: #000; color: #cbd5e1; margin: 0; padding: 40px 20px; display: flex; justify-content: center; line-height: 1.6; }.container { max-width: 640px; width: 100%; }.header { background: #0b1517; padding: 30px; border-radius: 16px; border: 1px solid #1a2f33; margin-bottom: 24px; text-align: center; border-top: 5px solid #4a7c7b; }h1 { margin: 0 0 10px 0; font-size: 24px; color: #e2e8f0; }.card { background: #0b1517; padding: 24px; border-radius: 16px; border: 1px solid #1a2f33; border-left: 4px solid #4a7c7b; margin-bottom: 20px; }h2 { margin: 0 0 16px 0; font-size: 18px; color: #e2e8f0; }ul { margin: 0; padding-left: 22px; }li { margin-bottom: 12px; }a { color: #6da4a3; text-decoration: underline; text-underline-offset: 3px; }a:hover { color: #e2e8f0; text-decoration-color: #6da4a3; }</style></head><body><div class="container"><div class="header"><h1>${this.pageTitleName}</h1><p style="margin: 0; color: #94a3b8;">Offline Reference Copy</p></div>${contentHtml}</div></body></html>`;
   }
+
+  openRequestModal() {
+    const user = window.authManager && window.authManager.currentUser;
+    if (!user) {
+      alert("Please sign in to submit a resource request.");
+      return;
+    }
+
+    const selectEl = document.getElementById("req-res-group");
+    const keys = Object.keys(this.resourceDataRaw || {})
+      .filter((k) => k !== "null" && this.resourceDataRaw[k])
+      .sort((a, b) => Number(a) - Number(b));
+
+    if (keys.length === 0) {
+      alert("No existing sections available to add to.");
+      return;
+    }
+
+    selectEl.innerHTML = keys
+      .map((k) => `<option value="${FPSafe.esc(k)}">${FPSafe.esc(k)}. ${FPSafe.esc(this.resourceDataRaw[k].title || "")}</option>`)
+      .join("");
+
+    document.getElementById("req-res-title").value = "";
+    document.getElementById("req-res-desc").value = "";
+    document.getElementById("req-res-link").value = "";
+    document.getElementById("request-resource-modal").style.display = "flex";
+  }
+
+  async submitRequest() {
+    const user = window.authManager && window.authManager.currentUser;
+    if (!user) {
+      alert("Please sign in to submit a request.");
+      return;
+    }
+
+    const targetGroupKey = document.getElementById("req-res-group").value.trim();
+    const title = document.getElementById("req-res-title").value.trim();
+    const desc = document.getElementById("req-res-desc").value.trim();
+    const link = document.getElementById("req-res-link").value.trim();
+
+    if (!targetGroupKey || !this.resourceDataRaw[targetGroupKey]) {
+      alert("Please select a valid target section.");
+      return;
+    }
+    if (!title) {
+      alert("Item Title is required.");
+      return;
+    }
+    if (link && !FPSafe.url(link)) {
+      alert("Please enter a valid http/https URL.");
+      return;
+    }
+
+    const btn = document.getElementById("submit-req-res-btn");
+    if (btn) btn.disabled = true;
+
+    try {
+      const username = (window.authManager.userProfile && window.authManager.userProfile.username) || user.email || "";
+      await this.database.ref("requests").push({
+        uid: user.uid,
+        username,
+        type: this.activeConfig.db_node,
+        targetGroupKey,
+        targetGroupTitle: this.resourceDataRaw[targetGroupKey].title || "",
+        payload: { title, desc, link },
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      document.getElementById("request-resource-modal").style.display = "none";
+      alert("Request submitted for admin review! You can view it on Pending Requests.");
+    } catch (e) {
+      alert("Error submitting request: " + e.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 }
 
 bootstrapApp(ResourcesApp, (app) => { window.resourcesApp = app; });

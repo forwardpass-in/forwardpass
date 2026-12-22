@@ -62,6 +62,8 @@ class LayoutShell {
     if (path === "cohorts.html") return "cohorts";
     if (path === "instructors.html") return "instructors";
     if (path === "favourites.html") return "favourites";
+    if (path === "requests.html") return "requests";
+    if (path === "review.html") return "review";
     if (path === "profile.html") return "profile";
     if (path === "resources.html") {
       return new URLSearchParams(window.location.search).get("type") || "standard";
@@ -112,6 +114,9 @@ class LayoutShell {
               ${LayoutShell.FAV_SVG}
               <span>Favourites</span>
             </a>
+
+            <a href="requests.html" class="nav-item auth-only-nav${activeKey === "requests" ? " active" : ""}" data-nav-id="requests">Pending Requests</a>
+            <a href="review.html" class="nav-item admin-only${activeKey === "review" ? " active" : ""}" data-nav-id="review">Review</a>
 
             <a href="profile.html" class="nav-item${activeKey === "profile" ? " active" : ""}" data-nav-id="profile">Profile</a>
           </nav>

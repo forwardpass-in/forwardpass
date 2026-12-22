@@ -588,12 +588,24 @@ class EventsApp {
     });
   }
 
-  openEventModal(editKey = null) {
+  openEventModal(editKey = null, mode = "admin") {
+    this.modalMode = mode === "request" ? "request" : "admin";
+    if (this.modalMode === "request" && (!window.authManager || !window.authManager.currentUser)) {
+      alert("Please sign in to submit a request.");
+      return;
+    }
+
     const modal = document.getElementById("event-modal");
-    document.getElementById("event-modal-title").innerText = editKey
-      ? `Edit ${this.isCohort ? "Cohort" : "Workshop"}`
-      : `Add ${this.isCohort ? "Cohort" : "Workshop"}`;
-    document.getElementById("event-edit-key").value = editKey || "";
+    const entityName = this.isCohort ? "Cohort" : "Workshop";
+    document.getElementById("event-modal-title").innerText =
+      this.modalMode === "request"
+        ? `Request ${entityName}`
+        : editKey
+          ? `Edit ${entityName}`
+          : `Add ${entityName}`;
+    const saveBtn = document.getElementById("save-event-btn");
+    if (saveBtn) saveBtn.innerText = this.modalMode === "request" ? "Submit Request" : "Save";
+    document.getElementById("event-edit-key").value = this.modalMode === "request" ? "" : (editKey || "");
 
     const linksContainer = document.getElementById("event-links-container");
     linksContainer.innerHTML = "";
@@ -672,6 +684,26 @@ class EventsApp {
     if (this.isCohort) {
       payload.university = document.getElementById("cms-event-university").value.trim();
       payload.platform = document.getElementById("cms-event-platform").value.trim();
+    }
+
+    if (this.modalMode === "request") {
+      const user = window.authManager && window.authManager.currentUser;
+      if (!user) return alert("Please sign in to submit a request.");
+      const username = (window.authManager.userProfile && window.authManager.userProfile.username) || user.email || "";
+      try {
+        await this.database.ref("requests").push({
+          uid: user.uid,
+          username,
+          type: this.isCohort ? "cohorts" : "workshops",
+          payload,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+        alert("Request submitted for admin review! You can view it on Pending Requests.");
+        document.getElementById("event-modal").style.display = "none";
+      } catch (e) {
+        alert("Error submitting request: " + e.message);
+      }
+      return;
     }
 
     const targetKey = editKey || window.generateNewDatabaseKey(this.rawData);
