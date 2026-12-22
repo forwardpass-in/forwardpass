@@ -10,62 +10,72 @@ class ReviewApp {
   }
 
   init() {
+    document.addEventListener("auth-resolved", () => {
+      this.loadQueue();
+    });
+    if (window.authManager && (window.authManager.userProfile !== null || document.body.classList.contains("logged-in-mode"))) {
+      this.loadQueue();
+    }
+  }
+
+  loadQueue() {
     const statusEl = document.getElementById("review-status");
     const gateEl = document.getElementById("review-gate");
     const listEl = document.getElementById("review-list");
 
-    window.authManager.checkAccess((user, profile) => {
-      if (this.activeRef) {
-        this.activeRef.off();
-        this.activeRef = null;
-      }
+    const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
+    const profile = window.authManager && window.authManager.userProfile;
 
-      if (!user) {
-        if (statusEl) statusEl.style.display = "none";
-        if (listEl) listEl.style.display = "none";
-        if (gateEl) {
-          gateEl.innerHTML = window.authManager.generateRestrictedHTML("Submission Review", "login");
-          gateEl.style.display = "block";
-        }
-        return;
-      }
+    if (this.activeRef) {
+      this.activeRef.off();
+      this.activeRef = null;
+    }
 
-      if (!profile || profile.role !== "admin") {
-        if (statusEl) statusEl.style.display = "none";
-        if (listEl) listEl.style.display = "none";
-        if (gateEl) {
-          gateEl.innerHTML = `
-            <div class="glass-card" style="text-align:center; padding:36px 24px;">
-              <h3 style="margin:0 0 8px 0; color:var(--text-primary);">Admin Access Required</h3>
-              <p style="margin:0; color:var(--text-secondary);">Only administrators can review and approve community submissions.</p>
-            </div>
-          `;
-          gateEl.style.display = "block";
-        }
-        return;
-      }
-
+    if (!user) {
+      if (statusEl) statusEl.style.display = "none";
+      if (listEl) listEl.style.display = "none";
       if (gateEl) {
-        gateEl.innerHTML = "";
-        gateEl.style.display = "none";
+        gateEl.innerHTML = window.authManager.generateRestrictedHTML("Submission Review", "login");
+        gateEl.style.display = "block";
       }
+      return;
+    }
 
-      this.activeRef = this.database.ref("requests");
-      this.activeRef.on(
-        "value",
-        (snap) => {
-          if (statusEl) statusEl.style.display = "none";
-          this.requestsMap = snap.val() || {};
-          this.renderRequests(this.requestsMap);
-        },
-        (err) => {
-          if (statusEl) {
-            statusEl.style.display = "block";
-            statusEl.textContent = "Failed to load review queue: " + err.message;
-          }
+    if (!profile || profile.role !== "admin") {
+      if (statusEl) statusEl.style.display = "none";
+      if (listEl) listEl.style.display = "none";
+      if (gateEl) {
+        gateEl.innerHTML = `
+          <div class="glass-card" style="text-align:center; padding:36px 24px;">
+            <h3 style="margin:0 0 8px 0; color:var(--text-primary);">Admin Access Required</h3>
+            <p style="margin:0; color:var(--text-secondary);">Only administrators can review and approve community submissions.</p>
+          </div>
+        `;
+        gateEl.style.display = "block";
+      }
+      return;
+    }
+
+    if (gateEl) {
+      gateEl.innerHTML = "";
+      gateEl.style.display = "none";
+    }
+
+    this.activeRef = this.database.ref("requests");
+    this.activeRef.on(
+      "value",
+      (snap) => {
+        if (statusEl) statusEl.style.display = "none";
+        this.requestsMap = snap.val() || {};
+        this.renderRequests(this.requestsMap);
+      },
+      (err) => {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.textContent = "Failed to load review queue: " + err.message;
         }
-      );
-    });
+      }
+    );
   }
 
   getTypeLabel(type) {

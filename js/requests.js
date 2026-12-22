@@ -9,47 +9,57 @@ class RequestsApp {
   }
 
   init() {
+    document.addEventListener("auth-resolved", () => {
+      this.loadRequests();
+    });
+    if (window.authManager && (window.authManager.userProfile !== null || document.body.classList.contains("logged-in-mode"))) {
+      this.loadRequests();
+    }
+  }
+
+  loadRequests() {
     const statusEl = document.getElementById("requests-status");
     const gateEl = document.getElementById("requests-gate");
     const listEl = document.getElementById("requests-list");
 
-    window.authManager.checkAccess((user, profile) => {
-      if (this.activeRef) {
-        this.activeRef.off();
-        this.activeRef = null;
-      }
+    const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
+    const profile = window.authManager && window.authManager.userProfile;
 
-      if (!user || !profile) {
-        if (statusEl) statusEl.style.display = "none";
-        if (listEl) listEl.style.display = "none";
-        if (gateEl) {
-          gateEl.innerHTML = window.authManager.generateRestrictedHTML("Pending Requests", "login");
-          gateEl.style.display = "block";
-        }
-        return;
-      }
+    if (this.activeRef) {
+      this.activeRef.off();
+      this.activeRef = null;
+    }
 
+    if (!user || !profile) {
+      if (statusEl) statusEl.style.display = "none";
+      if (listEl) listEl.style.display = "none";
       if (gateEl) {
-        gateEl.innerHTML = "";
-        gateEl.style.display = "none";
+        gateEl.innerHTML = window.authManager.generateRestrictedHTML("Pending Requests", "login");
+        gateEl.style.display = "block";
       }
+      return;
+    }
 
-      this.activeRef = this.database.ref("requests").orderByChild("uid").equalTo(user.uid);
-      this.activeRef.on(
-        "value",
-        (snap) => {
-          if (statusEl) statusEl.style.display = "none";
-          const data = snap.val() || {};
-          this.renderRequests(data);
-        },
-        (err) => {
-          if (statusEl) {
-            statusEl.style.display = "block";
-            statusEl.textContent = "Failed to load pending requests: " + err.message;
-          }
+    if (gateEl) {
+      gateEl.innerHTML = "";
+      gateEl.style.display = "none";
+    }
+
+    this.activeRef = this.database.ref("requests").orderByChild("uid").equalTo(user.uid);
+    this.activeRef.on(
+      "value",
+      (snap) => {
+        if (statusEl) statusEl.style.display = "none";
+        const data = snap.val() || {};
+        this.renderRequests(data);
+      },
+      (err) => {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.textContent = "Failed to load pending requests: " + err.message;
         }
-      );
-    });
+      }
+    );
   }
 
   getTypeLabel(type) {

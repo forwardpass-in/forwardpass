@@ -529,15 +529,18 @@ class ProfileApp {
       }
 
       await this.database.ref().update(updates);
+      if (window.authManager?.userProfile) {
+        window.authManager.userProfile.fullName = payload.fullName || "";
+      }
       if (newUsername && newUsername !== oldUsername) {
         await user.updateProfile({ displayName: newUsername });
         if (window.authManager?.userProfile) window.authManager.userProfile.username = newUsername;
         if (oldUsername) delete this.usernamesMap[oldUsername];
         this.usernamesMap[newUsername] = user.uid;
         this.targetUsername = newUsername;
-        const authLink = document.querySelector("#auth-status a");
-        if (authLink) authLink.textContent = newUsername;
       }
+      const authLink = document.querySelector("#auth-status a");
+      if (authLink) authLink.textContent = payload.fullName || this.targetUsername || "User";
       this.allProfiles[user.uid] = payload;
       this.profileData = payload;
       this.toggleEdit(false);

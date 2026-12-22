@@ -255,19 +255,23 @@ class AuthManager {
           await user.updateProfile({ displayName: this.userProfile.username });
       }
       
-      const [scoresSnap, statesSnap] = await Promise.all([
+      const [scoresSnap, statesSnap, fullNameSnap] = await Promise.all([
           this.database.ref(`scores/${user.uid}`).once('value'),
-          this.database.ref(`quiz_states/${user.uid}`).once('value')
+          this.database.ref(`quiz_states/${user.uid}`).once('value'),
+          this.database.ref(`profiles/${user.uid}/fullName`).once('value').catch(() => null)
       ]);
       
       this.userScores = scoresSnap.val() || {};
       this.userQuizStates = statesSnap.val() || {}; 
+      const fullNameVal = fullNameSnap && fullNameSnap.exists() ? String(fullNameSnap.val() || '').trim() : '';
+      this.userProfile.fullName = fullNameVal;
+      const greetingName = fullNameVal || this.userProfile.username || 'User';
       
       const badge = this.userProfile?.role === 'admin' ? '<span class="admin-badge">Admin</span>' : '';
       const verifyLink = !user.emailVerified ? ` <a href="javascript:void(0)" onclick="window.authManager.resendVerification()" style="font-size:12px; color:var(--secondary-accent); margin-left: 10px; text-decoration: underline;">[Verify Email]</a>` : '';
       const cleanupLink = this.userProfile?.role === 'admin' ? ` <a href="javascript:void(0)" onclick="if(window.runClientCleanup) window.runClientCleanup()" style="font-size:12px; color:var(--red-text); margin-left: 10px; text-decoration: underline;" title="Clean orphaned DB records">[Cleanup]</a>` : '';
       
-      if (authStatus) authStatus.innerHTML = `Hi, <a href="profile.html" style="color: var(--text-heading); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;" title="My Profile">${FPSafe.esc(this.userProfile.username || 'User')}</a> ${badge}${cleanupLink}${verifyLink}`;
+      if (authStatus) authStatus.innerHTML = `Hi, <a href="profile.html" style="color: var(--text-heading); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;" title="My Profile">${FPSafe.esc(greetingName)}</a> ${badge}${cleanupLink}${verifyLink}`;
       if (authActions) authActions.innerHTML = `<button class="btn btn-ghost btn-small" onclick="window.authManager.logout()">Logout</button>`;
       document.body.classList.add('logged-in-mode');
       if (this.userProfile.role === 'admin') document.body.classList.add('admin-mode');
