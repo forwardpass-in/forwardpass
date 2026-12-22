@@ -590,7 +590,8 @@ class EventsApp {
 
   openEventModal(editKey = null, mode = "admin") {
     this.modalMode = mode === "request" ? "request" : "admin";
-    if (this.modalMode === "request" && (!window.authManager || !window.authManager.currentUser)) {
+    const currentUser = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
+    if (this.modalMode === "request" && !currentUser) {
       alert("Please sign in to submit a request.");
       return;
     }
@@ -687,7 +688,7 @@ class EventsApp {
     }
 
     if (this.modalMode === "request") {
-      const user = window.authManager && window.authManager.currentUser;
+      const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
       if (!user) return alert("Please sign in to submit a request.");
       const username = (window.authManager.userProfile && window.authManager.userProfile.username) || user.email || "";
       try {

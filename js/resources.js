@@ -456,7 +456,7 @@ class ResourcesApp {
   }
 
   openRequestModal() {
-    const user = window.authManager && window.authManager.currentUser;
+    const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
     if (!user) {
       alert("Please sign in to submit a resource request.");
       return;
@@ -483,7 +483,7 @@ class ResourcesApp {
   }
 
   async submitRequest() {
-    const user = window.authManager && window.authManager.currentUser;
+    const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
     if (!user) {
       alert("Please sign in to submit a request.");
       return;
