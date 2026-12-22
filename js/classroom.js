@@ -303,12 +303,16 @@ class ClassroomApp {
 
     if (hintEl) hintEl.innerText = "Logged in — your profile details have been pre-filled.";
     const nameEl = document.getElementById("room-name");
-    if (nameEl && !nameEl.value) nameEl.value = authProfile.username || "";
+    if (nameEl && !nameEl.value) nameEl.value = authProfile.fullName || authProfile.username || "";
 
     try {
       const profSnap = await this.database.ref(`profiles/${user.uid}`).once("value");
       if (!profSnap.exists()) return;
       const p = profSnap.val() || {};
+
+      if (nameEl && p.fullName && (!nameEl.value || nameEl.value === authProfile.username)) {
+        nameEl.value = String(p.fullName).trim();
+      }
 
       const cityEl = document.getElementById("room-city");
       const countryEl = document.getElementById("room-country");
