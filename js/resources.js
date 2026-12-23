@@ -219,7 +219,10 @@ class ResourcesApp {
     card.innerHTML = `
       <div class="card-header-flex">
         <h2 class="card-title-text">${FPSafe.esc(key)}. ${FPSafe.esc(group.title)}</h2>
-        <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${key}')">Edit</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-secondary btn-small auth-only-nav" onclick="window.resourcesApp.openRequestModal('${FPSafe.esc(key)}')">+ Add</button>
+          <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${FPSafe.esc(key)}')">Edit</button>
+        </div>
       </div>
       <ul class="resource-list">${listItems}</ul>
     `;
@@ -455,7 +458,7 @@ class ResourcesApp {
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${this.pageTitleName} - Offline</title><style>body { font-family: 'Arial', sans-serif; background-color: #000; color: #cbd5e1; margin: 0; padding: 40px 20px; display: flex; justify-content: center; line-height: 1.6; }.container { max-width: 640px; width: 100%; }.header { background: #0b1517; padding: 30px; border-radius: 16px; border: 1px solid #1a2f33; margin-bottom: 24px; text-align: center; border-top: 5px solid #4a7c7b; }h1 { margin: 0 0 10px 0; font-size: 24px; color: #e2e8f0; }.card { background: #0b1517; padding: 24px; border-radius: 16px; border: 1px solid #1a2f33; border-left: 4px solid #4a7c7b; margin-bottom: 20px; }h2 { margin: 0 0 16px 0; font-size: 18px; color: #e2e8f0; }ul { margin: 0; padding-left: 22px; }li { margin-bottom: 12px; }a { color: #6da4a3; text-decoration: underline; text-underline-offset: 3px; }a:hover { color: #e2e8f0; text-decoration-color: #6da4a3; }</style></head><body><div class="container"><div class="header"><h1>${this.pageTitleName}</h1><p style="margin: 0; color: #94a3b8;">Offline Reference Copy</p></div>${contentHtml}</div></body></html>`;
   }
 
-  openRequestModal() {
+  openRequestModal(preselectKey = null) {
     const user = (window.authManager && window.authManager.auth && window.authManager.auth.currentUser) || firebase.auth().currentUser;
     if (!user) {
       alert("Please sign in to submit a resource request.");
@@ -475,6 +478,10 @@ class ResourcesApp {
     selectEl.innerHTML = keys
       .map((k) => `<option value="${FPSafe.esc(k)}">${FPSafe.esc(k)}. ${FPSafe.esc(this.resourceDataRaw[k].title || "")}</option>`)
       .join("");
+
+    if (preselectKey && this.resourceDataRaw[preselectKey]) {
+      selectEl.value = String(preselectKey);
+    }
 
     document.getElementById("req-res-title").value = "";
     document.getElementById("req-res-desc").value = "";
