@@ -11,7 +11,7 @@
 // self.FIREBASE_APPCHECK_DEBUG_TOKEN = "PASTE_YOUR_DEBUG_TOKEN_HERE";
 
 // Google Cloud Fraud Defense / reCAPTCHA Enterprise score-based site key
-const RECAPTCHA_ENTERPRISE_SITE_KEY = "6Lc_YIotAAAAAGDI4fiQS5RxpYxiiJQa_HcohfMM";
+const RECAPTCHA_ENTERPRISE_SITE_KEY = "6Lfl8E4uAAAAAIpc12RLBOVoYAgkGPvveXWoprqq";
 
 firebase
   .appCheck()
