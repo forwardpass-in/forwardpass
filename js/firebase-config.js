@@ -3,15 +3,15 @@
  * Must be loaded (via <script>) after the Firebase compat SDKs and before
  * any page controller that calls `firebase.initializeApp`.
  */
+
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBugi9hxa8hsMZ_MZHUrEguA_k-tMtPtaQ",
-  authDomain: "quizportal-d0eff.firebaseapp.com",
-  databaseURL:
-    "https://quizportal-d0eff-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "quizportal-d0eff",
-  storageBucket: "quizportal-d0eff.firebasestorage.app",
-  messagingSenderId: "545650564737",
-  appId: "1:545650564737:web:feb792a331ce365976f780",
+  apiKey: "AIzaSyD0VwgCJIFkG0DwiFPfrLGwVGptd4i9_lc",
+  authDomain: "forwardpass-prod.firebaseapp.com",
+  databaseURL: "https://forwardpass-prod-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "forwardpass-prod",
+  storageBucket: "forwardpass-prod.firebasestorage.app",
+  messagingSenderId: "470929099597",
+  appId: "1:470929099597:web:b12e30c02cb70d80990504"
 };
 
 // Initialized here (not inside a page controller) so App Check can activate
