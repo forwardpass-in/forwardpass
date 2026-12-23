@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /review.html
+Disallow: /settings.html
+Disallow: /requests.html
+Disallow: /favourites.html
+Disallow: /profile.html
+
+Sitemap: https://forwardpass.in/sitemap.xml
