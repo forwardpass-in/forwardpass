@@ -37,12 +37,19 @@ if ! command -v djlint >/dev/null 2>&1; then
 fi
 
 if [[ "$DO_FORMAT" == "true" ]]; then
-  echo "==> Formatting HTML with djlint..."
-  djlint . --extension=html --reformat --quiet || true
+  echo "==> Formatting HTML with djlint (pyproject.toml)..."
+  djlint . --configuration pyproject.toml --reformat --quiet || true
 fi
 
-echo "==> Checking HTML with djlint..."
-djlint . --extension=html --lint --check
+echo "==> Checking HTML with djlint (pyproject.toml)..."
+djlint . --configuration pyproject.toml --lint --check
+
+# 1b. Optional Python checks (if any tracked .py files exist outside data/)
+py_files=$(find . -maxdepth 3 -name "*.py" -not -path "./data/*" -not -path "./.git/*" -not -path "./_site/*" || true)
+if [[ -n "$py_files" ]] && command -v ruff >/dev/null 2>&1; then
+  echo "==> Checking Python files with ruff (pyproject.toml)..."
+  ruff check --config pyproject.toml $py_files
+fi
 
 # 2. JS syntax check (node --check)
 if command -v node >/dev/null 2>&1; then

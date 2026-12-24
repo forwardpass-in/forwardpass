@@ -1,0 +1,56 @@
+[project]
+name = "forwardpass"
+version = "1.0.0"
+description = "ForwardPass — AI Education Platform"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.djlint]
+profile = "html"
+extension = "html"
+indent = 4
+max_line_length = 160
+format_css = false
+format_js = false
+ignore = "H006,H021,H023,H030"
+exclude = ".git,.github,.tox,venv,.venv,env,node_modules,_site,data"
+
+[tool.ruff]
+line-length = 100
+exclude = [".git", ".github", "_site", "data", "venv", ".venv", "node_modules"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",        # pydocstyle (missing docstrings)
+    "ANN204",   # Missing return type annotation for __init__
+    "INP001",   # Missing __init__.py in implicit namespace package
+    "PLR0913",  # Too many arguments
+    "ANN401",   # Any allowed
+    "PERF203",
+    "COM812",
+    "ERA001",
+    "S603",
+    "S607",
+    "C901",
+    "PLR0912",
+    "PLR0915",
+    "FBT001",
+    "FBT002",
+    "PLR2004",
+    "CPY001",   # Missing copyright notice
+    "T201",     # print() allowed in utility scripts
+]
+
+[tool.mypy]
+mypy_path = "."
+explicit_package_bases = true
+namespace_packages = true
+exclude = ["data/", "_site/", "node_modules/"]
+disable_error_code = ["var-annotated", "operator", "assignment", "arg-type"]
+
+[tool.pyright]
+exclude = ["**/*.toml", "data", "_site", "node_modules"]
+
+[tool.basedpyright]
+exclude = ["**/*.toml", "data", "_site", "node_modules"]
