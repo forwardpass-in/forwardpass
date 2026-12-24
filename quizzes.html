@@ -4,7 +4,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Practice Quizzes — ForwardPass</title>
-        <meta name="description" content="Attempt interactive AI and Deep Learning quizzes on ForwardPass with instant explanations and score tracking." />
+        <meta name="description"
+              content="Attempt interactive AI and Deep Learning quizzes on ForwardPass with instant explanations and score tracking." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/portal.css" />
@@ -15,23 +16,25 @@
             <div class="modal-content">
                 <h2 id="quiz-modal-title">Add New Quiz</h2>
                 <input type="hidden" id="quiz-edit-key" />
-                <div class="form-group"><label>Quiz Title</label><input type="text" id="cms-quiz-title" placeholder="e.g. Quiz 5: Advanced CNNs" /></div>
-
+                <div class="form-group">
+                    <label>Quiz Title</label><input type="text"
+                                                    id="cms-quiz-title"
+                                                    placeholder="e.g. Quiz 5: Advanced CNNs" />
+                </div>
                 <!-- JS will inject dynamic resource key inputs here -->
-
                 <div class="form-group" id="cms-json-group">
                     <label>Quiz JSON Data File <span id="cms-json-hint" style="color:var(--secondary-accent);"></span></label>
                     <input type="file" id="cms-quiz-file" accept=".json" />
                 </div>
                 <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="document.getElementById('quiz-modal').style.display='none'">Cancel</button>
-                    <button class="btn btn-primary" id="save-quiz-btn">Save Quiz</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('quiz-modal').style.display='none'">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-quiz-btn">Save Quiz</button>
                 </div>
             </div>
         </div>
-
         <div id="app-navbar"></div>
-
         <main class="page-content portal-container">
             <div class="header-card">
                 <div class="view-count">VW: <span id="portal-visitor-count">...</span> &nbsp;|&nbsp; DL: <span id="portal-download-count">0</span></div>
@@ -41,34 +44,48 @@
                         <p>
                             Select a module quiz below to test your knowledge, review detailed explanations, or download an offline interactive copy.
                             <span id="guest-promo-text" class="guest-promo-msg" style="display: block;">
-                                <a href="javascript:void(0)" onclick="document.getElementById('auth-modal').style.display='flex'">Register / Log in</a> to save your top scores, resume in-progress quizzes, and track module mastery.
+                                <button type="button"
+                                        class="btn btn-ghost btn-small"
+                                        style="padding:0;
+                                               text-decoration:underline"
+                                        onclick="document.getElementById('auth-modal').style.display='flex'">Register / Log in</button>
+                                to save your top scores, resume in-progress quizzes, and track module mastery.
                             </span>
                         </p>
                     </div>
                 </div>
-
                 <div class="portal-header-actions">
                     <a href="learning-path.html" class="btn btn-secondary">← Learning Path</a>
                     <a href="resources.html" class="btn btn-secondary">View All Study Resources</a>
-                    <button class="btn btn-primary admin-only" onclick="window.portalApp.openQuizModal()">+ Add New Quiz</button>
+                    <button type="button"
+                            class="btn btn-primary admin-only"
+                            onclick="window.portalApp.openQuizModal()">+ Add New Quiz</button>
                 </div>
             </div>
-
             <div class="toolbar-row">
                 <div class="search-box" style="max-width: 100%;">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="quiz-search" name="fp_quiz_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search quizzes..." />
+                    <input type="search"
+                           id="quiz-search"
+                           name="fp_quiz_filter"
+                           class="search-input"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')"
+                           placeholder="Search quizzes..." />
                 </div>
             </div>
-
-            <div id="quiz-list"><p id="loading">Loading quizzes...</p></div>
+            <div id="quiz-list">
+                <p id="loading">Loading quizzes...</p>
+            </div>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -83,7 +100,6 @@
         <script src="js/app-bootstrap.js"></script>
         <script src="js/cleanup.js"></script>
         <script src="js/portal.js"></script>
-
         <script>
             document.addEventListener('auth-resolved', () => {
                 const promoText = document.getElementById('guest-promo-text');

@@ -4,130 +4,168 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>My Profile — ForwardPass</title>
-        <meta name="description" content="Manage your ForwardPass member profile, links, and projects." />
+        <meta name="description"
+              content="Manage your ForwardPass member profile, links, and projects." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/profile.css" />
     </head>
     <body class="page-shell" data-nav-active="profile">
         <div id="app-navbar"></div>
-
         <main class="page-content profile-page-content">
             <!-- MEMBER SEARCH BAR (Logged-in users only) -->
-            <div id="member-search-bar" class="toolbar-row" style="display: none; margin-bottom: 18px;">
-                <div class="search-box loc-combobox" id="member-combobox" style="max-width: 100%;">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div id="member-search-bar"
+                 class="toolbar-row"
+                 style="display: none;
+                        margin-bottom: 18px">
+                <div class="search-box loc-combobox"
+                     id="member-combobox"
+                     style="max-width: 100%">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="member-search-input" name="fp_member_search" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search members by name..." />
+                    <input type="search"
+                           id="member-search-input"
+                           name="fp_member_search"
+                           class="search-input"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')"
+                           placeholder="Search members by name..." />
                     <div class="loc-dropdown" id="member-search-dropdown"></div>
                 </div>
             </div>
-
-            <div id="profile-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading profile...</div>
+            <div id="profile-status"
+                 style="text-align:center;
+                        padding:40px;
+                        color:var(--text-secondary)">Loading profile...</div>
             <div id="profile-view"></div>
-
             <!-- EDIT PROFILE FORM (Hidden until a section Edit button is clicked) -->
             <section id="profile-edit-card" class="glass-card" style="display: none;">
-                <h2 id="edit-card-title" style="margin-top:0; font-family:'Poppins',sans-serif; color:var(--text-heading);">Edit Profile</h2>
-
+                <h2 id="edit-card-title"
+                    style="margin-top:0;
+                           font-family:'Poppins',sans-serif;
+                           color:var(--text-heading)">Edit Profile</h2>
                 <div class="edit-section-block" data-edit-section="bio">
-                <div class="profile-form-grid">
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" id="prof-fullname" maxlength="80" placeholder="e.g. John Doe" />
-                    </div>
-                    <div class="form-group">
-                        <label>Username</label>
-                        <input type="text" id="prof-username" maxlength="30" placeholder="e.g. john_doe" />
-                        <div id="username-status" style="font-size:12px; margin-top:5px; min-height:16px; color:var(--text-secondary);"></div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Description / Bio</label>
-                    <textarea id="prof-desc" rows="3" maxlength="1000" placeholder="Tell the community about your AI interests, role, or what you're building..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Website (Optional)</label>
-                    <input type="url" id="prof-website" maxlength="300" placeholder="https://..." />
-                </div>
-
-                <div class="profile-form-grid">
-                    <div class="form-group">
-                        <label>Experience</label>
-                        <select id="prof-experience">
-                            <option value="">Select experience...</option>
-                            <option value="Student / Fresher">Student / Fresher</option>
-                            <option value="0-2 years">0-2 years</option>
-                            <option value="2-5 years">2-5 years</option>
-                            <option value="5-10 years">5-10 years</option>
-                            <option value="10+ years">10+ years</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Background</label>
-                        <select id="prof-background">
-                            <option value="">Select background...</option>
-                            <option value="Tech">Tech</option>
-                            <option value="Non-Tech">Non-Tech</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>City</label>
-                        <div class="loc-combobox" id="city-combobox">
-                            <input type="text" id="prof-city" maxlength="80" autocomplete="off" placeholder="Search or add city..." />
-                            <div class="loc-dropdown" id="city-dropdown"></div>
+                    <div class="profile-form-grid">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text"
+                                   id="prof-fullname"
+                                   maxlength="80"
+                                   placeholder="e.g. John Doe" />
+                        </div>
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text"
+                                   id="prof-username"
+                                   maxlength="30"
+                                   placeholder="e.g. john_doe" />
+                            <div id="username-status"
+                                 style="font-size:12px;
+                                        margin-top:5px;
+                                        min-height:16px;
+                                        color:var(--text-secondary)"></div>
                         </div>
                     </div>
-
                     <div class="form-group">
-                        <label>Country</label>
-                        <div class="loc-combobox" id="country-combobox">
-                            <input type="text" id="prof-country" maxlength="80" autocomplete="off" placeholder="Search or add country..." />
-                            <div class="loc-dropdown" id="country-dropdown"></div>
+                        <label>Description / Bio</label>
+                        <textarea id="prof-desc"
+                                  rows="3"
+                                  maxlength="1000"
+                                  placeholder="Tell the community about your AI interests, role, or what you're building..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Website (Optional)</label>
+                        <input type="url"
+                               id="prof-website"
+                               maxlength="300"
+                               placeholder="https://..." />
+                    </div>
+                    <div class="profile-form-grid">
+                        <div class="form-group">
+                            <label>Experience</label>
+                            <select id="prof-experience">
+                                <option value="">Select experience...</option>
+                                <option value="Student / Fresher">Student / Fresher</option>
+                                <option value="0-2 years">0-2 years</option>
+                                <option value="2-5 years">2-5 years</option>
+                                <option value="5-10 years">5-10 years</option>
+                                <option value="10+ years">10+ years</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Background</label>
+                            <select id="prof-background">
+                                <option value="">Select background...</option>
+                                <option value="Tech">Tech</option>
+                                <option value="Non-Tech">Non-Tech</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <div class="loc-combobox" id="city-combobox">
+                                <input type="text"
+                                       id="prof-city"
+                                       maxlength="80"
+                                       autocomplete="off"
+                                       placeholder="Search or add city..." />
+                                <div class="loc-dropdown" id="city-dropdown"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Country</label>
+                            <div class="loc-combobox" id="country-combobox">
+                                <input type="text"
+                                       id="prof-country"
+                                       maxlength="80"
+                                       autocomplete="off"
+                                       placeholder="Search or add country..." />
+                                <div class="loc-dropdown" id="country-dropdown"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                </div>
-
                 <div class="edit-section-block" data-edit-section="links">
-                <div class="cms-sub-header">
-                    <h3>Social &amp; Writing Links</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addSocialLinkRow()">+ Add Link</button>
+                    <div class="cms-sub-header">
+                        <h3>Social &amp; Writing Links</h3>
+                        <button type="button"
+                                class="btn btn-secondary btn-small"
+                                onclick="window.profileApp.addSocialLinkRow()">+ Add Link</button>
+                    </div>
+                    <div id="prof-links-container"></div>
                 </div>
-                <div id="prof-links-container"></div>
-                </div>
-
                 <div class="edit-section-block" data-edit-section="certificates">
-                <div class="cms-sub-header">
-                    <h3>Certificates</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addCertificateRow()">+ Add Certificate</button>
+                    <div class="cms-sub-header">
+                        <h3>Certificates</h3>
+                        <button type="button"
+                                class="btn btn-secondary btn-small"
+                                onclick="window.profileApp.addCertificateRow()">+ Add Certificate</button>
+                    </div>
+                    <div id="prof-certs-container"></div>
                 </div>
-                <div id="prof-certs-container"></div>
-                </div>
-
                 <div class="edit-section-block" data-edit-section="projects">
-                <div class="cms-sub-header">
-                    <h3>Projects</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addProjectRow()">+ Add Project</button>
+                    <div class="cms-sub-header">
+                        <h3>Projects</h3>
+                        <button type="button"
+                                class="btn btn-secondary btn-small"
+                                onclick="window.profileApp.addProjectRow()">+ Add Project</button>
+                    </div>
+                    <div id="prof-projects-container"></div>
                 </div>
-                <div id="prof-projects-container"></div>
-                </div>
-
                 <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" onclick="window.profileApp.toggleEdit(false)">Cancel</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="window.profileApp.toggleEdit(false)">Cancel</button>
                     <button type="button" class="btn btn-primary" id="save-profile-btn">Save Changes</button>
                 </div>
             </section>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

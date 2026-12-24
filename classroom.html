@@ -4,7 +4,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Classroom — ForwardPass</title>
-        <meta name="description" content="Join the live workshop or cohort classroom and connect with fellow attendees." />
+        <meta name="description"
+              content="Join the live workshop or cohort classroom and connect with fellow attendees." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/classroom.css" />
@@ -16,27 +17,33 @@
                 <h2>Class Notes &amp; Instructions</h2>
                 <div class="form-group">
                     <label>Instructions / Notes</label>
-                    <textarea id="cms-room-notes" rows="4" placeholder="Session instructions, prerequisites, homework, or key takeaways..."></textarea>
+                    <textarea id="cms-room-notes"
+                              rows="4"
+                              placeholder="Session instructions, prerequisites, homework, or key takeaways..."></textarea>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:flex;
+                            justify-content:space-between;
+                            align-items:center;
+                            margin-bottom:8px">
                     <h3 style="font-size:14px; margin:0; color:var(--text-heading);">Class Notes / Resource Links</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.classroomApp.addNoteLinkRow()">+ Add Link</button>
+                    <button type="button"
+                            class="btn btn-secondary btn-small"
+                            onclick="window.classroomApp.addNoteLinkRow()">+ Add Link</button>
                 </div>
                 <div id="cms-notes-links-container"></div>
                 <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('notes-modal').style.display='none'">Cancel</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('notes-modal').style.display='none'">Cancel</button>
                     <button type="button" class="btn btn-primary" id="save-notes-btn">Save Notes</button>
                 </div>
             </div>
         </div>
-
         <div id="app-navbar"></div>
-
         <main class="page-content classroom-page-content">
             <div style="margin-bottom: 16px;">
                 <a href="workshops.html" id="back-to-events" class="nav-link">← Back to Live Workshops</a>
             </div>
-
             <!-- WORKSHOP / COHORT FULL DETAILS -->
             <section class="header-card" id="room-header-card">
                 <div id="room-badges" class="room-badges"></div>
@@ -44,43 +51,66 @@
                 <p id="room-subtitle">Fetching session details...</p>
                 <div id="room-meta"></div>
                 <div id="room-links" class="room-actions-bar"></div>
-                <div class="room-actions-bar" style="border-top: 1px solid rgba(109, 164, 163, 0.14); padding-top: 14px;">
-                    <button type="button" class="btn btn-primary" id="show-enter-form-btn" style="display: none;">Enter Classroom</button>
-                    <button type="button" class="btn btn-secondary" id="leave-room-btn" style="display: none;">Leave Room</button>
-                    <button type="button" class="btn btn-secondary admin-only" onclick="window.classroomApp.openNotesModal()">Edit Class Notes</button>
+                <div class="room-actions-bar"
+                     style="border-top: 1px solid rgba(109, 164, 163, 0.14);
+                            padding-top: 14px">
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="show-enter-form-btn"
+                            style="display: none">Enter Classroom</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="leave-room-btn"
+                            style="display: none">Leave Room</button>
+                    <button type="button"
+                            class="btn btn-secondary admin-only"
+                            onclick="window.classroomApp.openNotesModal()">Edit Class Notes</button>
                 </div>
             </section>
-
             <!-- CLASS NOTES SECTION (Hidden when empty) -->
             <section id="room-notes-card" class="glass-card" style="display: none;">
-                <h2 style="margin-top:0; font-family:'Poppins',sans-serif; font-size:18px; color:var(--text-heading);">Class Notes &amp; Instructions</h2>
-                <div id="room-notes-body" style="font-size:14px; line-height:1.65; color:var(--text-secondary);"></div>
-                <ul id="room-notes-links" class="notes-list"></ul>
+                <h2 style="margin-top:0;
+                           font-family:'Poppins',sans-serif;
+                           font-size:18px;
+                           color:var(--text-heading)">Class Notes &amp; Instructions</h2>
+                <div id="room-notes-body"
+                     style="font-size:14px;
+                            line-height:1.65;
+                            color:var(--text-secondary)"></div>
+                <ul id="room-notes-links" class="notes-list">
+                </ul>
             </section>
-
             <!-- ENTER ROOM FORM (Shown only when user clicks Enter Classroom / Edit My Info) -->
             <section id="enter-form-card" class="glass-card" style="display: none;">
-                <h2 style="margin-top:0; font-family:'Poppins',sans-serif; font-size:18px; color:var(--text-heading);" id="join-form-title">Enter Classroom</h2>
-                <p style="font-size:13px; color:var(--text-secondary); margin:0 0 16px 0;" id="join-form-hint">
-                    Enter your details to join the classroom and view attendees.
-                </p>
-
+                <h2 style="margin-top:0;
+                           font-family:'Poppins',sans-serif;
+                           font-size:18px;
+                           color:var(--text-heading)"
+                    id="join-form-title">Enter Classroom</h2>
+                <p style="font-size:13px;
+                          color:var(--text-secondary);
+                          margin:0 0 16px 0"
+                   id="join-form-hint">Enter your details to join the classroom and view attendees.</p>
                 <div class="form-group">
                     <label>Your Name *</label>
-                    <input type="text" id="room-name" maxlength="80" placeholder="e.g. Harshad Inarkar" />
+                    <input type="text"
+                           id="room-name"
+                           maxlength="80"
+                           placeholder="e.g. Harshad Inarkar" />
                 </div>
-
                 <div class="classroom-form-grid">
                     <div class="form-group">
                         <label>City (Optional)</label>
-                        <input type="text" id="room-city" maxlength="60" placeholder="e.g. Bengaluru" />
+                        <input type="text"
+                               id="room-city"
+                               maxlength="60"
+                               placeholder="e.g. Bengaluru" />
                     </div>
                     <div class="form-group">
                         <label>Country (Optional)</label>
                         <input type="text" id="room-country" maxlength="60" placeholder="e.g. India" />
                     </div>
                 </div>
-
                 <div class="classroom-form-grid">
                     <div class="form-group">
                         <label>Experience (Optional)</label>
@@ -102,7 +132,6 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label>Current Status (Optional)</label>
                     <select id="room-status">
@@ -111,18 +140,22 @@
                         <option value="Working Professional">Working Professional</option>
                     </select>
                 </div>
-
                 <div class="classroom-form-grid">
                     <div class="form-group">
                         <label>LinkedIn URL (Optional)</label>
-                        <input type="url" id="room-linkedin" maxlength="300" placeholder="https://www.linkedin.com/in/..." />
+                        <input type="url"
+                               id="room-linkedin"
+                               maxlength="300"
+                               placeholder="https://www.linkedin.com/in/..." />
                     </div>
                     <div class="form-group">
                         <label>GitHub URL (Optional)</label>
-                        <input type="url" id="room-github" maxlength="300" placeholder="https://github.com/..." />
+                        <input type="url"
+                               id="room-github"
+                               maxlength="300"
+                               placeholder="https://github.com/..." />
                     </div>
                 </div>
-
                 <div class="classroom-form-grid">
                     <div class="form-group">
                         <label>Other Link Icon (Optional)</label>
@@ -138,16 +171,19 @@
                     </div>
                     <div class="form-group">
                         <label>Other Link URL</label>
-                        <input type="url" id="room-link-url" maxlength="300" placeholder="https://..." />
+                        <input type="url"
+                               id="room-link-url"
+                               maxlength="300"
+                               placeholder="https://..." />
                     </div>
                 </div>
-
-                <div class="form-actions" style="justify-content: flex-start; margin-top: 16px;">
+                <div class="form-actions"
+                     style="justify-content: flex-start;
+                            margin-top: 16px">
                     <button type="button" class="btn btn-primary" id="enter-room-btn">Join Classroom</button>
                     <button type="button" class="btn btn-secondary" id="cancel-enter-btn">Cancel</button>
                 </div>
             </section>
-
             <!-- ATTENDEES ROSTER (Hidden until user has entered the classroom) -->
             <section id="roster-card" class="glass-card" style="display: none;">
                 <div class="roster-header">
@@ -157,9 +193,7 @@
                 <div id="roster-list" class="roster-list"></div>
             </section>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

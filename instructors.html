@@ -4,7 +4,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Instructors &amp; Teams — ForwardPass</title>
-        <meta name="description" content="Meet the instructors and engineering teams behind ForwardPass." />
+        <meta name="description"
+              content="Meet the instructors and engineering teams behind ForwardPass." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/favourites.css" />
@@ -16,33 +17,47 @@
             <div class="modal-content" style="max-width: 620px;">
                 <h2 id="person-modal-title">Add Instructor</h2>
                 <input type="hidden" id="person-edit-key" />
-                <div class="form-group"><label>Name</label><input type="text" id="cms-person-name" placeholder="e.g. Harshad Inarkar" /></div>
+                <div class="form-group">
+                    <label>Name</label><input type="text" id="cms-person-name" placeholder="e.g. Harshad Inarkar" />
+                </div>
                 <div class="form-group" id="cms-person-team-group">
                     <label>Teams (search &amp; add multiple)</label>
                     <div class="cms-picker-wrap" id="cms-person-team-picker">
                         <div class="cms-chips-box" id="cms-person-team-chips"></div>
-                        <input type="text" id="cms-person-team-input" autocomplete="off" placeholder="Type to search or add team..." />
+                        <input type="text"
+                               id="cms-person-team-input"
+                               autocomplete="off"
+                               placeholder="Type to search or add team..." />
                         <div class="cms-picker-dropdown" id="cms-person-team-dropdown"></div>
                     </div>
                 </div>
-                <div class="form-group"><label>Description / Bio</label><textarea id="cms-person-desc" rows="3" placeholder="Expertise, background, focus areas..."></textarea></div>
-                <div class="form-group"><label>Website (Optional)</label><input type="text" id="cms-person-website" placeholder="https://..." /></div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div class="form-group">
+                    <label>Description / Bio</label><textarea id="cms-person-desc"
+                                                              rows="3"
+                                                              placeholder="Expertise, background, focus areas..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Website (Optional)</label><input type="text" id="cms-person-website" placeholder="https://..." />
+                </div>
+                <div style="display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 8px">
                     <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Social &amp; Writing Links</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.peopleApp.addLinkRow()">+ Add Link</button>
+                    <button type="button"
+                            class="btn btn-secondary btn-small"
+                            onclick="window.peopleApp.addLinkRow()">+ Add Link</button>
                 </div>
                 <div id="person-links-container"></div>
-
                 <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="document.getElementById('person-modal').style.display='none'">Cancel</button>
-                    <button class="btn btn-primary" id="save-person-btn">Save</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('person-modal').style.display='none'">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-person-btn">Save</button>
                 </div>
             </div>
         </div>
-
         <div id="app-navbar"></div>
-
         <main class="page-content people-page-content">
             <div class="header-card">
                 <div class="view-count">VW: <span id="visitor-count">...</span></div>
@@ -50,31 +65,43 @@
                 <p>Explore the instructors, research groups, and engineering teams leading ForwardPass workshops and cohorts.</p>
                 <div class="people-header-actions">
                     <a href="learning-path.html" class="btn btn-secondary">← Learning Path</a>
-                    <button class="btn btn-primary admin-only" id="add-person-btn" onclick="window.peopleApp.openModal()">+ Add Instructor</button>
+                    <button type="button"
+                            class="btn btn-primary admin-only"
+                            id="add-person-btn"
+                            onclick="window.peopleApp.openModal()">+ Add Instructor</button>
                 </div>
             </div>
-
             <div class="people-controls">
-                <div class="filter-pills" role="tablist" aria-label="View Instructors or Teams">
-                    <button type="button" class="filter-pill active" data-people-tab="instructors">Instructors</button>
+                <div class="filter-pills"
+                     role="tablist"
+                     aria-label="View Instructors or Teams">
+                    <button type="button"
+                            class="filter-pill active"
+                            data-people-tab="instructors">Instructors</button>
                     <button type="button" class="filter-pill" data-people-tab="teams">Teams</button>
                 </div>
-
                 <div class="search-box">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="people-search" name="fp_people_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search by name, team, or bio..." />
+                    <input type="search"
+                           id="people-search"
+                           name="fp_people_filter"
+                           class="search-input"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')"
+                           placeholder="Search by name, team, or bio..." />
                 </div>
             </div>
-
             <div id="status-msg">Loading profiles...</div>
             <div id="people-container" class="people-grid"></div>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

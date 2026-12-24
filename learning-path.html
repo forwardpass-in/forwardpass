@@ -4,14 +4,14 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Learning Path — ForwardPass</title>
-        <meta name="description" content="ForwardPass AI Learning Path: Reinforced Learning. Distilled Intelligence. Forward Deployed." />
+        <meta name="description"
+              content="ForwardPass AI Learning Path: Reinforced Learning. Distilled Intelligence. Forward Deployed." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/roadmap.css" />
     </head>
     <body class="page-shell">
         <div id="app-navbar"></div>
-
         <main class="page-content">
             <!-- LEARNING PATH HEADER CARD -->
             <section class="header-card">
@@ -25,25 +25,31 @@
                     <a href="settings.html" class="btn btn-secondary admin-only">Portal Settings</a>
                 </div>
             </section>
-
             <!-- ROADMAP SECTION -->
             <section id="roadmap">
                 <div class="toolbar-row">
                     <div class="search-box" style="max-width: 100%;">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input type="search" id="roadmap-search" name="fp_roadmap_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search learning path modules or topics..." />
+                        <input type="search"
+                               id="roadmap-search"
+                               name="fp_roadmap_filter"
+                               class="search-input"
+                               autocomplete="off"
+                               readonly
+                               onfocus="this.removeAttribute('readonly')"
+                               placeholder="Search learning path modules or topics..." />
                     </div>
                 </div>
-
                 <div id="roadmap-grid" class="roadmap-grid"></div>
             </section>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

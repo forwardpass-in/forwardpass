@@ -4,7 +4,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Study Resources — ForwardPass</title>
-        <meta name="description" content="Curated AI study resources, Colab code workspaces, and course series on ForwardPass." />
+        <meta name="description"
+              content="Curated AI study resources, Colab code workspaces, and course series on ForwardPass." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/resources.css" />
@@ -15,24 +16,35 @@
             <div class="modal-content" style="max-width: 700px;">
                 <h2 id="res-modal-title">Add Resource Group</h2>
                 <input type="hidden" id="res-edit-key" />
-                <div class="form-group"><label>Group Title</label><input type="text" id="cms-res-title" placeholder="e.g. 1. Classical Machine Learning" /></div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div class="form-group">
+                    <label>Group Title</label><input type="text"
+                                                     id="cms-res-title"
+                                                     placeholder="e.g. 1. Classical Machine Learning" />
+                </div>
+                <div style="display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 8px">
                     <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Links / Sub-resources</h3>
-                    <button class="btn btn-secondary btn-small" onclick="window.resourcesApp.addSubResourceRow(undefined, document.getElementById('sub-resources-container').firstElementChild)">+ Add at Top</button>
+                    <button type="button"
+                            class="btn btn-secondary btn-small"
+                            onclick="window.resourcesApp.addSubResourceRow(undefined, document.getElementById('sub-resources-container').firstElementChild)">+ Add at Top</button>
                 </div>
                 <div id="sub-resources-container"></div>
-                <button class="btn btn-secondary" style="margin-top:10px; width:100%;" onclick="window.resourcesApp.addSubResourceRow()">+ Add Link at Bottom</button>
-
+                <button type="button"
+                        class="btn btn-secondary"
+                        style="margin-top:10px;
+                               width:100%"
+                        onclick="window.resourcesApp.addSubResourceRow()">+ Add Link at Bottom</button>
                 <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="document.getElementById('resource-modal').style.display='none'">Cancel</button>
-                    <button class="btn btn-primary" id="save-res-btn">Save Resource Group</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('resource-modal').style.display='none'">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-res-btn">Save Resource Group</button>
                 </div>
             </div>
         </div>
-
         <div id="app-navbar"></div>
-
         <main class="page-content page-container">
             <div class="header-card">
                 <div class="view-count">VW: <span id="visitor-count">...</span> &nbsp;|&nbsp; DL: <span id="download-count">0</span></div>
@@ -42,33 +54,53 @@
                         <p data-dynamic-desc="true">Review the materials below to assist with your learning.</p>
                     </div>
                 </div>
-
                 <div class="resources-header-actions">
                     <a href="learning-path.html" class="btn btn-secondary">← Learning Path</a>
-                    <button class="btn btn-secondary auth-only-nav" onclick="window.resourcesApp.openRequestModal()">+ Request Item</button>
-                    <button class="btn btn-primary admin-only" onclick="window.resourcesApp.openResourceModal()">+ Add Resource Group</button>
-                    <button id="download-btn" class="btn btn-secondary btn-icon">
+                    <button type="button"
+                            class="btn btn-secondary auth-only-nav"
+                            onclick="window.resourcesApp.openRequestModal()">+ Request Item</button>
+                    <button type="button"
+                            class="btn btn-primary admin-only"
+                            onclick="window.resourcesApp.openResourceModal()">+ Add Resource Group</button>
+                    <button type="button" id="download-btn" class="btn btn-secondary btn-icon">
                         Save Offline
-                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <svg width="14"
+                             height="14"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             viewBox="0 0 24 24"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
                     </button>
                 </div>
             </div>
-
             <div class="toolbar-row">
                 <div class="search-box" style="max-width: 100%;">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="resource-search" name="fp_resource_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search topics, notebooks, or links..." />
+                    <input type="search"
+                           id="resource-search"
+                           name="fp_resource_filter"
+                           class="search-input"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')"
+                           placeholder="Search topics, notebooks, or links..." />
                 </div>
             </div>
-
             <div id="status-msg">Fetching resources...</div>
             <div id="error-container" class="error-box"></div>
             <div id="resources-container"></div>
         </main>
-
         <!-- User Request Resource Item Modal -->
         <div id="request-resource-modal" class="modal-overlay">
             <div class="modal-content">
@@ -80,25 +112,32 @@
                 </div>
                 <div class="form-group">
                     <label for="req-res-title">Item Title *</label>
-                    <input type="text" id="req-res-title" placeholder="e.g. Illustrated Transformer Guide" />
+                    <input type="text"
+                           id="req-res-title"
+                           placeholder="e.g. Illustrated Transformer Guide" />
                 </div>
                 <div class="form-group">
                     <label for="req-res-desc">Link Label / Display Text</label>
-                    <input type="text" id="req-res-desc" placeholder="e.g. Watch Lecture / GitHub Repo / Read Guide" />
+                    <input type="text"
+                           id="req-res-desc"
+                           placeholder="e.g. Watch Lecture / GitHub Repo / Read Guide" />
                 </div>
                 <div class="form-group">
                     <label for="req-res-link">Resource Link (URL)</label>
                     <input type="url" id="req-res-link" placeholder="https://..." />
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('request-resource-modal').style.display='none'">Cancel</button>
-                    <button type="button" id="submit-req-res-btn" class="btn btn-primary" onclick="window.resourcesApp.submitRequest()">Submit Request</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('request-resource-modal').style.display='none'">Cancel</button>
+                    <button type="button"
+                            id="submit-req-res-btn"
+                            class="btn btn-primary"
+                            onclick="window.resourcesApp.submitRequest()">Submit Request</button>
                 </div>
             </div>
         </div>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

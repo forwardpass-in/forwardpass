@@ -4,7 +4,8 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Live Workshops — ForwardPass</title>
-        <meta name="description" content="Hands-on live AI workshops, build sessions, and guided labs on ForwardPass." />
+        <meta name="description"
+              content="Hands-on live AI workshops, build sessions, and guided labs on ForwardPass." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/workshops.css" />
@@ -16,18 +17,37 @@
             <div class="modal-content" style="max-width: 640px;">
                 <h2 id="event-modal-title">Add Live Workshop</h2>
                 <input type="hidden" id="event-edit-key" />
-                <div class="form-group"><label>Workshop Title</label><input type="text" id="cms-event-title" placeholder="e.g. Building Agentic RAG from Scratch" /></div>
+                <div class="form-group">
+                    <label>Workshop Title</label><input type="text"
+                                                        id="cms-event-title"
+                                                        placeholder="e.g. Building Agentic RAG from Scratch" />
+                </div>
                 <div class="form-group">
                     <label>Unique Label (URL Slug) *</label>
-                    <input type="text" id="cms-event-slug" maxlength="80" autocomplete="off" placeholder="e.g. building-agentic-rag-2026" />
-                    <div id="event-slug-status" style="font-size:12px; margin-top:4px; min-height:16px; color:var(--text-secondary);"></div>
+                    <input type="text"
+                           id="cms-event-slug"
+                           maxlength="80"
+                           autocomplete="off"
+                           placeholder="e.g. building-agentic-rag-2026" />
+                    <div id="event-slug-status"
+                         style="font-size:12px;
+                                margin-top:4px;
+                                min-height:16px;
+                                color:var(--text-secondary)"></div>
                 </div>
-                <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Agentic AI, RL, Harness" /></div>
+                <div class="form-group">
+                    <label>Topics (comma separated)</label><input type="text"
+                                                                  id="cms-event-topic"
+                                                                  placeholder="e.g. Agentic AI, RL, Harness" />
+                </div>
                 <div class="form-group">
                     <label>Instructors (search &amp; add multiple)</label>
                     <div class="cms-picker-wrap" id="cms-instructor-picker">
                         <div class="cms-chips-box" id="cms-instructor-chips"></div>
-                        <input type="text" id="cms-instructor-input" autocomplete="off" placeholder="Type to search or add instructor..." />
+                        <input type="text"
+                               id="cms-instructor-input"
+                               autocomplete="off"
+                               placeholder="Type to search or add instructor..." />
                         <div class="cms-picker-dropdown" id="cms-instructor-dropdown"></div>
                     </div>
                 </div>
@@ -35,28 +55,40 @@
                     <label>Teams (Auto-populated / search &amp; add multiple)</label>
                     <div class="cms-picker-wrap" id="cms-team-picker">
                         <div class="cms-chips-box" id="cms-team-chips"></div>
-                        <input type="text" id="cms-team-input" autocomplete="off" placeholder="Type to search or add team..." />
+                        <input type="text"
+                               id="cms-team-input"
+                               autocomplete="off"
+                               placeholder="Type to search or add team..." />
                         <div class="cms-picker-dropdown" id="cms-team-dropdown"></div>
                     </div>
                 </div>
-                <div class="form-group"><label>Date &amp; Time (e.g. Dec 17, 2026 10:30 PM)</label><input type="text" id="cms-event-time" placeholder="Dec 17, 2026 10:30 PM" /></div>
-                <div class="form-group"><label>Info / Description</label><textarea id="cms-event-info" rows="2" placeholder="What attendees will build and learn..."></textarea></div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div class="form-group">
+                    <label>Date &amp; Time (e.g. Dec 17, 2026 10:30 PM)</label><input type="text" id="cms-event-time" placeholder="Dec 17, 2026 10:30 PM" />
+                </div>
+                <div class="form-group">
+                    <label>Info / Description</label><textarea id="cms-event-info"
+                                                               rows="2"
+                                                               placeholder="What attendees will build and learn..."></textarea>
+                </div>
+                <div style="display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-bottom: 8px">
                     <h3 style="font-size: 14px; margin: 0; color: var(--text-heading);">Session Links</h3>
-                    <button type="button" class="btn btn-secondary btn-small" onclick="window.eventsApp.addLinkRow()">+ Add Link</button>
+                    <button type="button"
+                            class="btn btn-secondary btn-small"
+                            onclick="window.eventsApp.addLinkRow()">+ Add Link</button>
                 </div>
                 <div id="event-links-container"></div>
-
                 <div class="form-actions">
-                    <button class="btn btn-secondary" onclick="document.getElementById('event-modal').style.display='none'">Cancel</button>
-                    <button class="btn btn-primary" id="save-event-btn">Save Workshop</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="document.getElementById('event-modal').style.display='none'">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-event-btn">Save Workshop</button>
                 </div>
             </div>
         </div>
-
         <div id="app-navbar"></div>
-
         <main class="page-content workshops-page-content">
             <div class="header-card swarm-hero">
                 <div class="view-count">VW: <span id="visitor-count">...</span></div>
@@ -64,48 +96,66 @@
                 <p>Hands-on live AI build sessions, architecture deep dives, and interactive labs.</p>
                 <div class="workshops-header-actions">
                     <a href="learning-path.html" class="btn btn-secondary">← Learning Path</a>
-                    <button class="btn btn-secondary auth-only-nav" onclick="window.eventsApp.openEventModal(null, 'request')">+ Request Workshop</button>
-                    <button class="btn btn-primary admin-only" onclick="window.eventsApp.openEventModal()">+ Add Workshop</button>
+                    <button type="button"
+                            class="btn btn-secondary auth-only-nav"
+                            onclick="window.eventsApp.openEventModal(null, 'request')">+ Request Workshop</button>
+                    <button type="button"
+                            class="btn btn-primary admin-only"
+                            onclick="window.eventsApp.openEventModal()">+ Add Workshop</button>
                 </div>
             </div>
-
             <div class="workshop-controls">
                 <div class="workshop-controls-group">
                     <div class="filter-pills" role="tablist" aria-label="Workshop timeline">
                         <button type="button" class="filter-pill active" data-workshop-tab="upcoming">Upcoming</button>
                         <button type="button" class="filter-pill" data-workshop-tab="past">Past</button>
                     </div>
-
                     <div class="filter-pills" id="workshop-date-filters">
                         <button type="button" class="filter-pill active" data-date-filter="all">All</button>
                         <button type="button" class="filter-pill" data-date-filter="today">Today</button>
                         <button type="button" class="filter-pill" data-date-filter="tomorrow">Tomorrow</button>
-                        <input type="date" id="workshop-date-picker" class="date-input" title="Custom date" aria-label="Custom date filter" />
+                        <input type="date"
+                               id="workshop-date-picker"
+                               class="date-input"
+                               title="Custom date"
+                               aria-label="Custom date filter" />
                     </div>
-
                     <div class="topic-combobox" id="topic-combobox">
-                        <input type="text" id="topic-filter-input" name="fp_topic_filter" class="topic-filter-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Filter topics..." aria-label="Filter by topics" />
+                        <input type="text"
+                               id="topic-filter-input"
+                               name="fp_topic_filter"
+                               class="topic-filter-input"
+                               autocomplete="off"
+                               readonly
+                               onfocus="this.removeAttribute('readonly')"
+                               placeholder="Filter topics..."
+                               aria-label="Filter by topics" />
                         <div class="topic-dropdown" id="topic-dropdown"></div>
                     </div>
                 </div>
-
                 <div class="search-box" style="min-width: 220px; max-width: 280px;">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="search" id="event-search" name="fp_workshop_filter" class="search-input" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search workshops..." />
+                    <input type="search"
+                           id="event-search"
+                           name="fp_workshop_filter"
+                           class="search-input"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')"
+                           placeholder="Search workshops..." />
                 </div>
             </div>
-
             <div id="selected-topics-bar" class="selected-topics-bar"></div>
-
             <div id="status-msg">Loading live workshops...</div>
             <div id="events-container" class="workshops-grid"></div>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

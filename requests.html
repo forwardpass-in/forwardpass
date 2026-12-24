@@ -4,27 +4,28 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Pending Requests — ForwardPass</title>
-        <meta name="description" content="Track your pending ForwardPass submission requests." />
+        <meta name="description"
+              content="Track your pending ForwardPass submission requests." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/requests.css" />
     </head>
     <body class="page-shell" data-nav-active="requests">
         <div id="app-navbar"></div>
-
         <main class="page-content">
             <section class="header-card">
                 <h1 style="padding-right:0;">Pending Requests</h1>
                 <p>Submissions awaiting admin review. Once reviewed, requests are processed and cleared from this list.</p>
             </section>
-
-            <div id="requests-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading your pending requests...</div>
+            <div id="requests-status"
+                 style="text-align:center;
+                        padding:40px;
+                        color:var(--text-secondary)">Loading your pending requests...</div>
             <div id="requests-gate"></div>
-            <section id="requests-list" class="req-list"></section>
+            <section id="requests-list" class="req-list">
+            </section>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

@@ -46,7 +46,7 @@ jobs:
           rsync -a \
             --exclude='.git' --exclude='.github' --exclude='_site' \
             --exclude='data' \
-            --exclude='*.md' --exclude='*.patch' --exclude='*.py' --exclude='.gitignore' \
+            --exclude='*.md' --exclude='*.patch' --exclude='*.py' --exclude='*.sh' --exclude='.djlintrc' --exclude='.gitignore' \
             ./ _site/
           # After the PDFs have been moved to Firebase Storage (SECURITY_RUNBOOK.md, step 7) also add:
           #   --exclude='resources_dir'

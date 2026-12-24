@@ -4,27 +4,28 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Admin Review — ForwardPass</title>
-        <meta name="description" content="Review and approve or reject community submission requests." />
+        <meta name="description"
+              content="Review and approve or reject community submission requests." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
         <link rel="stylesheet" href="css/requests.css" />
     </head>
     <body class="page-shell" data-nav-active="review">
         <div id="app-navbar"></div>
-
         <main class="page-content">
             <section class="header-card">
                 <h1 style="padding-right:0;">Submission Review</h1>
                 <p>Approve or reject pending community additions for Study Resources, Course Series, Code Workspace, Live Workshops, and Cohorts.</p>
             </section>
-
-            <div id="review-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading pending submissions...</div>
+            <div id="review-status"
+                 style="text-align:center;
+                        padding:40px;
+                        color:var(--text-secondary)">Loading pending submissions...</div>
             <div id="review-gate"></div>
-            <section id="review-list" class="req-list"></section>
+            <section id="review-list" class="req-list">
+            </section>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

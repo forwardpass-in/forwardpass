@@ -4,26 +4,29 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Settings — ForwardPass</title>
-        <meta name="description" content="Manage ForwardPass portal settings, access control, Discord integration, and database cleanup." />
+        <meta name="description"
+              content="Manage ForwardPass portal settings, access control, Discord integration, and database cleanup." />
         <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
         <link rel="stylesheet" href="css/common.css" />
     </head>
     <body class="page-shell" data-nav-active="settings">
         <div id="app-navbar"></div>
-
         <main class="page-content">
             <section class="header-card">
                 <h1 style="padding-right:0;">Portal Settings</h1>
                 <p>Configure portal access controls, Discord community links, and run database maintenance.</p>
             </section>
-
-            <div id="settings-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading settings...</div>
+            <div id="settings-status"
+                 style="text-align:center;
+                        padding:40px;
+                        color:var(--text-secondary)">Loading settings...</div>
             <div id="settings-gate"></div>
-
-            <div id="settings-content" style="display:none; flex-direction:column; gap:20px;">
+            <div id="settings-content"
+                 style="display:none;
+                        flex-direction:column;
+                        gap:20px">
                 <section class="glass-card">
                     <h2 style="margin-top:0; color:var(--text-heading);">Access Control &amp; Integrations</h2>
-
                     <div class="form-group">
                         <label for="cms-quiz-access">Quiz Access Level</label>
                         <select id="cms-quiz-access">
@@ -40,10 +43,12 @@
                             <option value="enforce_verify_email">Require Verified Email</option>
                         </select>
                     </div>
-
-                    <hr style="border: 0; border-top: 1px solid var(--surface-border); margin: 20px 0;" />
-
-                    <h3 style="font-size: 15px; margin-bottom: 12px; color: var(--text-heading);">Discord Integration</h3>
+                    <hr style="border: 0;
+                               border-top: 1px solid var(--surface-border);
+                               margin: 20px 0" />
+                    <h3 style="font-size: 15px;
+                               margin-bottom: 12px;
+                               color: var(--text-heading)">Discord Integration</h3>
                     <div class="form-group">
                         <label for="cms-discord-show">Show Discord Promo Strip?</label>
                         <select id="cms-discord-show">
@@ -53,30 +58,35 @@
                     </div>
                     <div class="form-group">
                         <label for="cms-discord-link1">Link 1 (Join Server URL)</label>
-                        <input type="text" id="cms-discord-link1" placeholder="https://discord.gg/..." />
+                        <input type="text"
+                               id="cms-discord-link1"
+                               placeholder="https://discord.gg/..." />
                     </div>
                     <div class="form-group">
                         <label for="cms-discord-link2">Link 2 (Explore Channel URL)</label>
-                        <input type="text" id="cms-discord-link2" placeholder="https://discord.com/channels/..." />
+                        <input type="text"
+                               id="cms-discord-link2"
+                               placeholder="https://discord.com/channels/..." />
                     </div>
-
                     <div class="form-actions" style="justify-content:flex-start;">
-                        <button type="button" id="save-settings-btn" class="btn btn-primary" onclick="window.settingsApp.saveSettings()">Save Settings</button>
+                        <button type="button"
+                                id="save-settings-btn"
+                                class="btn btn-primary"
+                                onclick="window.settingsApp.saveSettings()">Save Settings</button>
                     </div>
                 </section>
-
                 <section class="glass-card">
                     <h2 style="margin-top:0; color:var(--text-heading);">Database Cleanup</h2>
                     <p style="color:var(--text-secondary); margin-bottom:16px;">
                         Audits <code>users</code>, <code>usernames</code>, <code>scores</code>, <code>quiz_states</code>, <code>profiles</code>, <code>favourites</code>, <code>requests</code>, <code>classrooms</code>, and <code>profile_locations</code>. Shows a dry-run preview before deleting any orphaned or invalid records.
                     </p>
-                    <button type="button" class="btn btn-secondary" onclick="if (window.runClientCleanup) window.runClientCleanup()">Run Database Cleanup</button>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="if (window.runClientCleanup) window.runClientCleanup()">Run Database Cleanup</button>
                 </section>
             </div>
         </main>
-
         <div id="app-footer"></div>
-
         <!-- Scripts -->
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>

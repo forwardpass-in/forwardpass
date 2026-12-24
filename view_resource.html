@@ -1,46 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Secure Resource Viewer — ForwardPass</title>
-    <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
-    <link rel="stylesheet" href="css/common.css" />
-    <style>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Secure Resource Viewer — ForwardPass</title>
+        <link rel="icon" type="image/png" href="docs/images/fp_logo.png" />
+        <link rel="stylesheet" href="css/common.css" />
+        <style>
         .router-container { max-width: 560px; margin: 72px auto; }
         .spinner { border: 4px solid rgba(255,255,255,0.08); border-left-color: var(--hover-green); border-radius: 50%; width: 42px; height: 42px; animation: spin 0.9s linear infinite; margin: 0 auto 20px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
-</head>
-<body class="page-shell">
-    <div id="app-navbar"></div>
-
-    <main class="page-content">
-        <div class="router-container" id="router-content">
-            <div class="glass-card" style="text-align:center; padding:44px 32px;">
-                <div class="spinner" id="loading-spinner"></div>
-                <h2 style="margin-top:0; color:var(--text-heading);" id="router-title">Verifying Access...</h2>
-                <p id="router-msg" style="color:var(--text-secondary); margin-bottom:0;">Please wait while we securely retrieve your file.</p>
+        </style>
+    </head>
+    <body class="page-shell">
+        <div id="app-navbar"></div>
+        <main class="page-content">
+            <div class="router-container" id="router-content">
+                <div class="glass-card" style="text-align:center; padding:44px 32px;">
+                    <div class="spinner" id="loading-spinner"></div>
+                    <h2 style="margin-top:0; color:var(--text-heading);" id="router-title">Verifying Access...</h2>
+                    <p id="router-msg" style="color:var(--text-secondary); margin-bottom:0;">Please wait while we securely retrieve your file.</p>
+                </div>
             </div>
-        </div>
-    </main>
-
-    <div id="app-footer"></div>
-
-    <!-- Required Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-
-    <script src="js/firebase-config.js"></script>
-    <script src="js/app-check.js"></script>
-    <script src="js/safe.js"></script>
+        </main>
+        <div id="app-footer"></div>
+        <!-- Required Firebase SDKs -->
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+        <script src="js/firebase-config.js"></script>
+        <script src="js/app-check.js"></script>
+        <script src="js/safe.js"></script>
         <script src="js/layout.js"></script>
-    <script src="js/auth.js"></script>
-
-    <script>
+        <script src="js/auth.js"></script>
+        <script>
         document.addEventListener('DOMContentLoaded', () => {
             new LayoutShell().init();
             window.authManager = new AuthManager(firebase.database());
@@ -95,6 +90,6 @@
                 }
             });
         });
-    </script>
-</body>
+        </script>
+    </body>
 </html>

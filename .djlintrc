@@ -1,0 +1,9 @@
+{
+  "profile": "html",
+  "extension": "html",
+  "indent": 4,
+  "max_line_length": 160,
+  "format_css": false,
+  "format_js": false,
+  "ignore": "H006,H021,H023,H030"
+}
