@@ -46,12 +46,12 @@
 
                 <div class="form-group">
                     <label>Description / Bio</label>
-                    <textarea id="prof-desc" rows="3" placeholder="Tell the community about your AI interests, role, or what you're building..."></textarea>
+                    <textarea id="prof-desc" rows="3" maxlength="1000" placeholder="Tell the community about your AI interests, role, or what you're building..."></textarea>
                 </div>
 
                 <div class="form-group">
                     <label>Website (Optional)</label>
-                    <input type="url" id="prof-website" placeholder="https://..." />
+                    <input type="url" id="prof-website" maxlength="300" placeholder="https://..." />
                 </div>
 
                 <div class="profile-form-grid">
@@ -79,7 +79,7 @@
                     <div class="form-group">
                         <label>City</label>
                         <div class="loc-combobox" id="city-combobox">
-                            <input type="text" id="prof-city" autocomplete="off" placeholder="Search or add city..." />
+                            <input type="text" id="prof-city" maxlength="80" autocomplete="off" placeholder="Search or add city..." />
                             <div class="loc-dropdown" id="city-dropdown"></div>
                         </div>
                     </div>
@@ -87,7 +87,7 @@
                     <div class="form-group">
                         <label>Country</label>
                         <div class="loc-combobox" id="country-combobox">
-                            <input type="text" id="prof-country" autocomplete="off" placeholder="Search or add country..." />
+                            <input type="text" id="prof-country" maxlength="80" autocomplete="off" placeholder="Search or add country..." />
                             <div class="loc-dropdown" id="country-dropdown"></div>
                         </div>
                     </div>

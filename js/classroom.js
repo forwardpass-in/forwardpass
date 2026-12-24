@@ -415,14 +415,18 @@ class ClassroomApp {
   async enterRoom() {
     const name = document.getElementById("room-name").value.trim();
     if (!name) return alert("Please enter your name.");
+    if (name.length > 80) return alert("Name must be 80 characters or fewer.");
+    if (/[<>"'&`]/.test(name)) return alert("Name cannot contain <, >, \", ', &, or `.");
 
     const city = document.getElementById("room-city").value.trim();
     const country = document.getElementById("room-country").value.trim();
     const linkType = document.getElementById("room-link-type").value;
     const linkUrl = document.getElementById("room-link-url").value.trim();
 
-    if (linkUrl && !FPSafe.url(linkUrl)) {
-      return alert("Please enter a valid http(s) URL for your link.");
+    if (city.length > 80) return alert("City must be 80 characters or fewer.");
+    if (country.length > 80) return alert("Country must be 80 characters or fewer.");
+    if (linkUrl && (linkUrl.length > 300 || !FPSafe.isHttpUrl(linkUrl))) {
+      return alert("Please enter a valid http(s) URL (max 300 characters) for your link.");
     }
 
     const user = window.authManager?.auth?.currentUser;

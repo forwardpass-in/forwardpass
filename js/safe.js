@@ -22,5 +22,29 @@
       return "";
     }
   };
-  window.FPSafe = { esc, url, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
+  const isHttpUrl = (u) => {
+    const s = String(u ?? "").trim();
+    if (!s) return false;
+    return /^https?:\/\/.+/i.test(s);
+  };
+  const bindCharCounter = (inputEl, maxLen) => {
+    if (!inputEl || !maxLen) return;
+    inputEl.setAttribute("maxlength", String(maxLen));
+    let counter = inputEl.nextElementSibling;
+    if (!counter || !counter.classList.contains("char-counter")) {
+      counter = document.createElement("div");
+      counter.className = "char-counter";
+      inputEl.insertAdjacentElement("afterend", counter);
+    }
+    const update = () => {
+      const left = Math.max(0, maxLen - (inputEl.value || "").length);
+      counter.textContent = `${left} characters left`;
+      counter.classList.toggle("warn", left <= Math.ceil(maxLen * 0.1) && left > 0);
+      counter.classList.toggle("limit", left === 0);
+    };
+    inputEl.addEventListener("input", update);
+    inputEl._updateCharCounter = update;
+    update();
+  };
+  window.FPSafe = { esc, url, isHttpUrl, bindCharCounter, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
 })();

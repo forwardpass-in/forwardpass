@@ -486,6 +486,9 @@ class ResourcesApp {
     document.getElementById("req-res-title").value = "";
     document.getElementById("req-res-desc").value = "";
     document.getElementById("req-res-link").value = "";
+    FPSafe.bindCharCounter(document.getElementById("req-res-title"), 150);
+    FPSafe.bindCharCounter(document.getElementById("req-res-desc"), 200);
+    document.getElementById("req-res-link").setAttribute("maxlength", "500");
     document.getElementById("request-resource-modal").style.display = "flex";
   }
 
@@ -509,8 +512,16 @@ class ResourcesApp {
       alert("Item Title is required.");
       return;
     }
-    if (link && !FPSafe.url(link)) {
-      alert("Please enter a valid http/https URL.");
+    if (title.length > 150) {
+      alert("Item Title must be 150 characters or fewer.");
+      return;
+    }
+    if (desc.length > 200) {
+      alert("Link Label / Display Text must be 200 characters or fewer.");
+      return;
+    }
+    if (link && (link.length > 500 || !FPSafe.isHttpUrl(link))) {
+      alert("Please enter a valid http/https URL (max 500 characters).");
       return;
     }
 

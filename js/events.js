@@ -639,17 +639,22 @@ class EventsApp {
       this.addLinkRow();
     }
 
+    FPSafe.bindCharCounter(document.getElementById("cms-event-title"), 150);
+    FPSafe.bindCharCounter(document.getElementById("cms-event-info"), 1500);
     modal.style.display = "flex";
   }
 
   addLinkRow(data = { title: "", desc: "", link: "" }) {
     const container = document.getElementById("event-links-container");
+    if (container.children.length >= 10) {
+      return alert("You can add up to 10 links.");
+    }
     const row = document.createElement("div");
     row.className = "cms-row";
     row.innerHTML = `
       <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Link">X</button>
-      <div class="form-group form-group-sm"><label>Label (e.g. Join Link / Syllabus)</label><input type="text" class="sub-desc" value="${data.desc || ""}"></div>
-      <div class="form-group"><label>URL</label><input type="text" class="sub-link" value="${data.link || ""}"></div>
+      <div class="form-group form-group-sm"><label>Label (e.g. Join Link / Syllabus)</label><input type="text" class="sub-desc" maxlength="120" value="${FPSafe.esc(data.desc || "")}"></div>
+      <div class="form-group"><label>URL</label><input type="text" class="sub-link" maxlength="500" value="${FPSafe.esc(data.link || "")}"></div>
     `;
     container.appendChild(row);
   }
@@ -658,6 +663,29 @@ class EventsApp {
     const editKey = document.getElementById("event-edit-key").value;
     const title = document.getElementById("cms-event-title").value.trim();
     if (!title) return alert("Title is required.");
+    if (title.length > 150) return alert("Title must be 150 characters or fewer.");
+
+    const topicVal = document.getElementById("cms-event-topic").value.trim();
+    const timeVal = document.getElementById("cms-event-time").value.trim();
+    const infoVal = document.getElementById("cms-event-info").value.trim();
+    if (topicVal.length > 200) return alert("Topics must be 200 characters or fewer.");
+    if (timeVal.length > 120) return alert("Time / Timeline must be 120 characters or fewer.");
+    if (infoVal.length > 1500) return alert("Description / Info must be 1500 characters or fewer.");
+
+    const resourcesList = Array.from(document.getElementById("event-links-container").children)
+      .map((row) => ({
+        desc: row.querySelector(".sub-desc").value.trim(),
+        link: row.querySelector(".sub-link").value.trim()
+      }))
+      .filter((r) => r.desc || r.link);
+
+    if (resourcesList.length > 10) return alert("Max 10 links allowed.");
+    for (const r of resourcesList) {
+      if (r.desc.length > 120) return alert("Each link label must be 120 characters or fewer.");
+      if (r.link && (r.link.length > 500 || !FPSafe.isHttpUrl(r.link))) {
+        return alert("Each link URL must start with http:// or https:// (max 500 characters).");
+      }
+    }
 
     const pendingInst = document.getElementById("cms-instructor-input")?.value.trim();
     if (pendingInst) this._addUniqueItem(this.cmsSelectedInstructors, pendingInst);
@@ -667,24 +695,23 @@ class EventsApp {
 
     const payload = {
       title,
-      topic: document.getElementById("cms-event-topic").value.trim(),
-      instructor: this.cmsSelectedInstructors.join(", "),
-      [this.isCohort ? "timeline" : "time"]: document.getElementById("cms-event-time").value.trim(),
-      info: document.getElementById("cms-event-info").value.trim(),
-      resources: Array.from(document.getElementById("event-links-container").children)
-        .map((row) => ({
-          desc: row.querySelector(".sub-desc").value.trim(),
-          link: row.querySelector(".sub-link").value.trim()
-        }))
-        .filter((r) => r.desc || r.link)
+      topic: topicVal,
+      instructor: this.cmsSelectedInstructors.join(", ").slice(0, 200),
+      [this.isCohort ? "timeline" : "time"]: timeVal,
+      info: infoVal,
+      resources: resourcesList
     };
 
-    const teamVal = this.cmsSelectedTeams.join(", ");
+    const teamVal = this.cmsSelectedTeams.join(", ").slice(0, 200);
     if (teamVal) payload.team = teamVal;
 
     if (this.isCohort) {
-      payload.university = document.getElementById("cms-event-university").value.trim();
-      payload.platform = document.getElementById("cms-event-platform").value.trim();
+      const uniVal = document.getElementById("cms-event-university").value.trim();
+      const platVal = document.getElementById("cms-event-platform").value.trim();
+      if (uniVal.length > 120) return alert("University must be 120 characters or fewer.");
+      if (platVal.length > 120) return alert("Platform must be 120 characters or fewer.");
+      payload.university = uniVal;
+      payload.platform = platVal;
     }
 
     if (this.modalMode === "request") {

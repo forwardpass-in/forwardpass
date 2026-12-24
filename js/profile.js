@@ -32,6 +32,20 @@ class ProfileApp {
 
   static DEFAULT_CITIES = ["Bengaluru", "Mumbai", "Hyderabad", "Pune", "Delhi NCR", "Chennai", "San Francisco", "New York", "London", "Singapore", "Toronto"];
   static DEFAULT_COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Singapore", "Germany", "Australia"];
+  static LIMITS = {
+    FULL_NAME: 80,
+    DESCRIPTION: 1000,
+    WEBSITE: 300,
+    CITY: 80,
+    COUNTRY: 80,
+    LINK_LABEL: 60,
+    LINK_URL: 300,
+    MAX_LINKS: 20,
+    PROJ_TITLE: 120,
+    PROJ_DESC: 1000,
+    MAX_PROJECTS: 20,
+    MAX_PROJ_LINKS: 10
+  };
 
   constructor(database) {
     this.database = database;
@@ -389,6 +403,9 @@ class ProfileApp {
     document.getElementById("prof-city").value = p.city || "";
     document.getElementById("prof-country").value = p.country || "";
 
+    FPSafe.bindCharCounter(document.getElementById("prof-fullname"), ProfileApp.LIMITS.FULL_NAME);
+    FPSafe.bindCharCounter(document.getElementById("prof-desc"), ProfileApp.LIMITS.DESCRIPTION);
+
     const linksBox = document.getElementById("prof-links-container");
     linksBox.innerHTML = "";
     if (p.links && p.links.length > 0) {
@@ -406,6 +423,9 @@ class ProfileApp {
 
   addSocialLinkRow(data = { type: "linkedin", label: "", url: "" }) {
     const container = document.getElementById("prof-links-container");
+    if (container.children.length >= ProfileApp.LIMITS.MAX_LINKS) {
+      return alert(`You can add up to ${ProfileApp.LIMITS.MAX_LINKS} social & writing links.`);
+    }
     const row = document.createElement("div");
     row.className = "cms-row";
     const options = ["linkedin", "x", "medium", "substack", "github", "youtube", "custom"]
@@ -416,30 +436,39 @@ class ProfileApp {
       <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete">X</button>
       <div class="profile-form-grid">
         <div class="form-group form-group-sm"><label>Icon / Type</label><select class="sub-link-type">${options}</select></div>
-        <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="sub-link-label" value="${FPSafe.esc(data.label || "")}" placeholder="e.g. Portfolio"></div>
+        <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="sub-link-label" maxlength="${ProfileApp.LIMITS.LINK_LABEL}" value="${FPSafe.esc(data.label || "")}" placeholder="e.g. Portfolio"></div>
       </div>
-      <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="sub-link-url" value="${FPSafe.esc(data.url || "")}" placeholder="https://..."></div>
+      <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="sub-link-url" maxlength="${ProfileApp.LIMITS.LINK_URL}" value="${FPSafe.esc(data.url || "")}" placeholder="https://..."></div>
     `;
     container.appendChild(row);
   }
 
   addProjectRow(data = { title: "", description: "", links: [] }) {
     const container = document.getElementById("prof-projects-container");
+    if (container.children.length >= ProfileApp.LIMITS.MAX_PROJECTS) {
+      return alert(`You can add up to ${ProfileApp.LIMITS.MAX_PROJECTS} projects.`);
+    }
     const row = document.createElement("div");
     row.className = "cms-row project-cms-row";
     row.innerHTML = `
       <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Project">X</button>
-      <div class="form-group"><label>Project Title</label><input type="text" class="proj-title-input" value="${FPSafe.esc(data.title || "")}" placeholder="e.g. RAG Evaluation Pipeline"></div>
-      <div class="form-group"><label>Project Description</label><textarea class="proj-desc-input" rows="2" placeholder="What you built, stack, results...">${FPSafe.esc(data.description || "")}</textarea></div>
+      <div class="form-group"><label>Project Title</label><input type="text" class="proj-title-input" maxlength="${ProfileApp.LIMITS.PROJ_TITLE}" value="${FPSafe.esc(data.title || "")}" placeholder="e.g. RAG Evaluation Pipeline"></div>
+      <div class="form-group"><label>Project Description</label><textarea class="proj-desc-input" rows="2" maxlength="${ProfileApp.LIMITS.PROJ_DESC}" placeholder="What you built, stack, results...">${FPSafe.esc(data.description || "")}</textarea></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:12.5px; color:var(--text-secondary);">Project Links (Optional)</span>
+        <span style="font-size:12.5px; color:var(--text-secondary);">Project Links (Optional, max ${ProfileApp.LIMITS.MAX_PROJ_LINKS})</span>
         <button type="button" class="btn btn-secondary btn-small add-proj-link-btn">+ Add Link</button>
       </div>
       <div class="proj-links-list"></div>
     `;
 
+    FPSafe.bindCharCounter(row.querySelector(".proj-title-input"), ProfileApp.LIMITS.PROJ_TITLE);
+    FPSafe.bindCharCounter(row.querySelector(".proj-desc-input"), ProfileApp.LIMITS.PROJ_DESC);
+
     const linksList = row.querySelector(".proj-links-list");
     const addLink = (lData = { type: "github", label: "", url: "" }) => {
+      if (linksList.children.length >= ProfileApp.LIMITS.MAX_PROJ_LINKS) {
+        return alert(`You can add up to ${ProfileApp.LIMITS.MAX_PROJ_LINKS} links per project.`);
+      }
       const lRow = document.createElement("div");
       lRow.className = "cms-row";
       lRow.style.background = "rgba(0,0,0,0.35)";
@@ -450,9 +479,9 @@ class ProfileApp {
         <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Link">X</button>
         <div class="profile-form-grid">
           <div class="form-group form-group-sm"><label>Type</label><select class="proj-link-type">${opts}</select></div>
-          <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="proj-link-label" value="${FPSafe.esc(lData.label || "")}" placeholder="e.g. Demo"></div>
+          <div class="form-group form-group-sm"><label>Custom Label (Optional)</label><input type="text" class="proj-link-label" maxlength="${ProfileApp.LIMITS.LINK_LABEL}" value="${FPSafe.esc(lData.label || "")}" placeholder="e.g. Demo"></div>
         </div>
-        <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="proj-link-url" value="${FPSafe.esc(lData.url || "")}" placeholder="https://..."></div>
+        <div class="form-group" style="margin-bottom:0;"><label>URL</label><input type="url" class="proj-link-url" maxlength="${ProfileApp.LIMITS.LINK_URL}" value="${FPSafe.esc(lData.url || "")}" placeholder="https://..."></div>
       `;
       linksList.appendChild(lRow);
     };
@@ -482,35 +511,75 @@ class ProfileApp {
 
     const city = document.getElementById("prof-city").value.trim();
     const country = document.getElementById("prof-country").value.trim();
+    const description = document.getElementById("prof-desc").value.trim();
+    const website = document.getElementById("prof-website").value.trim();
+    const L = ProfileApp.LIMITS;
+
+    if (fullName.length < 1 || fullName.length > L.FULL_NAME) {
+      return alert(`Full Name must be between 1 and ${L.FULL_NAME} characters.`);
+    }
+    if (description.length > L.DESCRIPTION) {
+      return alert(`Description / Bio must be ${L.DESCRIPTION} characters or fewer.`);
+    }
+    if (website && (website.length > L.WEBSITE || !FPSafe.isHttpUrl(website))) {
+      return alert(`Website must be a valid http(s) URL (max ${L.WEBSITE} characters).`);
+    }
+    if (city.length > L.CITY) return alert(`City must be ${L.CITY} characters or fewer.`);
+    if (country.length > L.COUNTRY) return alert(`Country must be ${L.COUNTRY} characters or fewer.`);
+
+    const links = Array.from(document.getElementById("prof-links-container").children)
+      .map((row) => ({
+        type: row.querySelector(".sub-link-type").value,
+        label: row.querySelector(".sub-link-label").value.trim(),
+        url: row.querySelector(".sub-link-url").value.trim()
+      }))
+      .filter((l) => l.url);
+
+    if (links.length > L.MAX_LINKS) return alert(`Max ${L.MAX_LINKS} social links allowed.`);
+    for (const l of links) {
+      if (l.label.length > L.LINK_LABEL) return alert(`Link label must be ${L.LINK_LABEL} characters or fewer.`);
+      if (l.url.length > L.LINK_URL || !FPSafe.isHttpUrl(l.url)) {
+        return alert(`Each link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
+      }
+    }
+
+    const projects = Array.from(document.getElementById("prof-projects-container").children)
+      .map((row) => ({
+        title: row.querySelector(".proj-title-input").value.trim(),
+        description: row.querySelector(".proj-desc-input").value.trim(),
+        links: Array.from(row.querySelector(".proj-links-list").children)
+          .map((lr) => ({
+            type: lr.querySelector(".proj-link-type").value,
+            label: lr.querySelector(".proj-link-label").value.trim(),
+            url: lr.querySelector(".proj-link-url").value.trim()
+          }))
+          .filter((l) => l.url)
+      }))
+      .filter((pr) => pr.title || pr.description || pr.links.length > 0);
+
+    if (projects.length > L.MAX_PROJECTS) return alert(`Max ${L.MAX_PROJECTS} projects allowed.`);
+    for (const pr of projects) {
+      if (pr.title.length > L.PROJ_TITLE) return alert(`Project title must be ${L.PROJ_TITLE} characters or fewer.`);
+      if (pr.description.length > L.PROJ_DESC) return alert(`Project description must be ${L.PROJ_DESC} characters or fewer.`);
+      if (pr.links.length > L.MAX_PROJ_LINKS) return alert(`Max ${L.MAX_PROJ_LINKS} links per project allowed.`);
+      for (const pl of pr.links) {
+        if (pl.label.length > L.LINK_LABEL) return alert(`Project link label must be ${L.LINK_LABEL} characters or fewer.`);
+        if (pl.url.length > L.LINK_URL || !FPSafe.isHttpUrl(pl.url)) {
+          return alert(`Each project link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
+        }
+      }
+    }
 
     const payload = {
       fullName,
-      description: document.getElementById("prof-desc").value.trim(),
-      website: document.getElementById("prof-website").value.trim(),
+      description,
+      website,
       experience: document.getElementById("prof-experience").value,
       background: document.getElementById("prof-background").value,
       city,
       country,
-      links: Array.from(document.getElementById("prof-links-container").children)
-        .map((row) => ({
-          type: row.querySelector(".sub-link-type").value,
-          label: row.querySelector(".sub-link-label").value.trim(),
-          url: row.querySelector(".sub-link-url").value.trim()
-        }))
-        .filter((l) => l.url),
-      projects: Array.from(document.getElementById("prof-projects-container").children)
-        .map((row) => ({
-          title: row.querySelector(".proj-title-input").value.trim(),
-          description: row.querySelector(".proj-desc-input").value.trim(),
-          links: Array.from(row.querySelector(".proj-links-list").children)
-            .map((lr) => ({
-              type: lr.querySelector(".proj-link-type").value,
-              label: lr.querySelector(".proj-link-label").value.trim(),
-              url: lr.querySelector(".proj-link-url").value.trim()
-            }))
-            .filter((l) => l.url)
-        }))
-        .filter((pr) => pr.title || pr.description || pr.links.length > 0)
+      links,
+      projects
     };
 
     try {
