@@ -41,6 +41,7 @@ class ClassroomApp {
     this.instructorsCatalog = [];
     this.teamsCatalog = [];
     this.attendees = {};
+    this.uidToUsername = {};
     this.formOpen = false;
 
     const backLink = document.getElementById("back-to-events");
@@ -69,8 +70,26 @@ class ClassroomApp {
 
     document.addEventListener("auth-resolved", () => {
       this.prefillForUser();
+      this._loadUsernameMap();
       this.renderRoster();
     });
+  }
+
+  async _loadUsernameMap() {
+    if (!window.authManager?.auth?.currentUser) return;
+    try {
+      const snap = await this.database.ref("usernames").once("value");
+      const map = {};
+      if (snap.exists()) {
+        for (const [uname, uid] of Object.entries(snap.val() || {})) {
+          if (uname !== "null" && uid) map[uid] = uname;
+        }
+      }
+      this.uidToUsername = map;
+      this.renderRoster();
+    } catch (e) {
+      /* optional lookup for View Profile links */
+    }
   }
 
   _getGuestKey() {
@@ -424,7 +443,12 @@ class ClassroomApp {
         const loc = [a.city, a.country].filter(Boolean).join(", ");
         const metaParts = [a.status, a.background, a.experience, loc].filter(Boolean);
         const badgeClass = a.isMember ? "member" : "guest";
-        const badgeLabel = a.isMember ? "Member" : "Guest";
+        const memberUsername = a.isMember ? (a.username || this.uidToUsername[k] || "") : "";
+        const badgeHTML = a.isMember
+          ? (memberUsername
+              ? `<a href="profile.html?user=${encodeURIComponent(memberUsername)}" class="attendee-badge member" style="text-decoration:none;">View Profile</a>`
+              : `<a href="profile.html" class="attendee-badge member" style="text-decoration:none;">View Profile</a>`)
+          : `<span class="attendee-badge guest">Guest</span>`;
 
         const actionLinks = [];
         if (a.linkedin && FPSafe.isValidLinkedInUrl(a.linkedin)) {
@@ -445,7 +469,7 @@ class ClassroomApp {
             <div class="attendee-info">
               <div class="attendee-name-line">
                 <span class="attendee-name">${FPSafe.esc(a.name)}</span>
-                <span class="attendee-badge ${badgeClass}">${badgeLabel}</span>
+                ${badgeHTML}
               </div>
               ${metaParts.length ? `<span class="attendee-location">${metaParts.map((m) => FPSafe.esc(m)).join(" · ")}</span>` : ""}
             </div>
@@ -493,6 +517,9 @@ class ClassroomApp {
       isMember,
       joinedAt: Date.now()
     };
+    if (isMember && window.authManager?.userProfile?.username) {
+      payload.username = window.authManager.userProfile.username;
+    }
     if (city) payload.city = city;
     if (country) payload.country = country;
     if (experience) payload.experience = experience;
