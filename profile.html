@@ -28,10 +28,11 @@
             <div id="profile-status" style="text-align:center; padding:40px; color:var(--text-secondary);">Loading profile...</div>
             <div id="profile-view"></div>
 
-            <!-- EDIT PROFILE FORM (Hidden until Edit clicked) -->
+            <!-- EDIT PROFILE FORM (Hidden until a section Edit button is clicked) -->
             <section id="profile-edit-card" class="glass-card" style="display: none;">
-                <h2 style="margin-top:0; font-family:'Poppins',sans-serif; color:var(--text-heading);">Edit Profile</h2>
+                <h2 id="edit-card-title" style="margin-top:0; font-family:'Poppins',sans-serif; color:var(--text-heading);">Edit Profile</h2>
 
+                <div class="edit-section-block" data-edit-section="bio">
                 <div class="profile-form-grid">
                     <div class="form-group">
                         <label>Full Name</label>
@@ -92,22 +93,35 @@
                         </div>
                     </div>
                 </div>
+                </div>
 
+                <div class="edit-section-block" data-edit-section="links">
                 <div class="cms-sub-header">
                     <h3>Social &amp; Writing Links</h3>
                     <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addSocialLinkRow()">+ Add Link</button>
                 </div>
                 <div id="prof-links-container"></div>
+                </div>
 
+                <div class="edit-section-block" data-edit-section="certificates">
+                <div class="cms-sub-header">
+                    <h3>Certificates</h3>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addCertificateRow()">+ Add Certificate</button>
+                </div>
+                <div id="prof-certs-container"></div>
+                </div>
+
+                <div class="edit-section-block" data-edit-section="projects">
                 <div class="cms-sub-header">
                     <h3>Projects</h3>
                     <button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.addProjectRow()">+ Add Project</button>
                 </div>
                 <div id="prof-projects-container"></div>
+                </div>
 
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" onclick="window.profileApp.toggleEdit(false)">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+                    <button type="button" class="btn btn-primary" id="save-profile-btn">Save Changes</button>
                 </div>
             </section>
         </main>

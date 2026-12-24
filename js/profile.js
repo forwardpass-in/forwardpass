@@ -44,7 +44,12 @@ class ProfileApp {
     PROJ_TITLE: 120,
     PROJ_DESC: 1000,
     MAX_PROJECTS: 20,
-    MAX_PROJ_LINKS: 10
+    MAX_PROJ_LINKS: 10,
+    CERT_TITLE: 120,
+    CERT_TIMELINE: 80,
+    CERT_ISSUER: 100,
+    CERT_URL: 300,
+    MAX_CERTS: 20
   };
 
   constructor(database) {
@@ -57,6 +62,8 @@ class ProfileApp {
     this.usernamesMap = {}; // username -> uid
     this.allProfiles = {};  // uid -> profile
     this.profileData = {};
+    this.cohortsCatalog = [];
+    this.editingSection = "bio";
     this._unameTimer = null;
     this._unameValid = true;
     this.cities = [...ProfileApp.DEFAULT_CITIES];
@@ -94,14 +101,25 @@ class ProfileApp {
     if (this.searchBarEl) this.searchBarEl.style.display = "flex";
 
     try {
-      const [namesSnap, locSnap, allProfSnap] = await Promise.all([
+      const [namesSnap, locSnap, allProfSnap, cohortsSnap] = await Promise.all([
         this.database.ref("usernames").once("value"),
         this.database.ref("profile_locations").once("value"),
-        this.database.ref("profiles").once("value")
+        this.database.ref("profiles").once("value"),
+        this.database.ref("configs/cohorts").once("value").catch(() => null)
       ]);
 
       this.usernamesMap = namesSnap.exists() ? namesSnap.val() : {};
       this.allProfiles = allProfSnap.exists() ? allProfSnap.val() : {};
+      if (cohortsSnap && cohortsSnap.exists()) {
+        this.cohortsCatalog = Object.entries(cohortsSnap.val() || {})
+          .filter(([k, v]) => k !== "null" && v && v.title)
+          .map(([, v]) => ({
+            title: String(v.title || "").trim(),
+            timeline: String(v.timeline || v.time || "").trim(),
+            issuer: [v.university, v.platform].filter(Boolean).join(" / ").trim()
+          }))
+          .sort((a, b) => a.title.localeCompare(b.title));
+      }
       if (locSnap.exists()) {
         const locs = locSnap.val() || {};
         this._mergeList(this.cities, Object.values(locs.cities || {}));
@@ -312,11 +330,11 @@ class ProfileApp {
 
     const bioHTML = p.description
       ? `<p class="profile-bio">${FPSafe.multiline(p.description)}</p>`
-      : `<p class="profile-bio" style="color:var(--text-muted);">${this.isOwnProfile ? "No bio added yet. Click Edit Profile to introduce yourself." : "No bio added yet."}</p>`;
+      : `<p class="profile-bio" style="color:var(--text-muted);">${this.isOwnProfile ? "No bio added yet. Click Edit Bio to introduce yourself." : "No bio added yet."}</p>`;
 
     const actionButtonsHTML = this.isOwnProfile
       ? `<a href="learning-path.html" class="btn btn-secondary btn-small">← Learning Path</a>
-         <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.toggleEdit(true)">Edit Profile</button>`
+         <button type="button" class="btn btn-primary btn-small" onclick="window.profileApp.openSectionEdit('bio')">Edit Bio</button>`
       : `<a href="profile.html" class="btn btn-secondary btn-small">← My Profile</a>`;
 
     const safeWebsite = FPSafe.url(p.website);
@@ -336,6 +354,20 @@ class ProfileApp {
         return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(label)}" aria-label="${FPSafe.esc(label)}">${meta.svg}</a>`;
       })
       .filter(Boolean)
+      .join("");
+
+    const certsHTML = (p.certificates || [])
+      .map((cert) => {
+        const safeUrl = FPSafe.url(cert.url);
+        const metaParts = [cert.issuer, cert.timeline].filter(Boolean);
+        return `
+          <div class="project-card">
+            <h3 class="project-title" style="margin:0 0 6px 0; font-weight:700; color:var(--text-heading); font-size:1.02rem;">${FPSafe.esc(cert.title || "Certificate")}</h3>
+            ${metaParts.length ? `<p class="project-desc" style="color:var(--secondary-accent); margin-bottom:${safeUrl ? "8px" : "0"};">${metaParts.map((m) => FPSafe.esc(m)).join(" · ")}</p>` : ""}
+            ${safeUrl ? `<div class="project-links-row"><a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="project-link-chip">↗ View Credential</a></div>` : ""}
+          </div>
+        `;
+      })
       .join("");
 
     const projectsHTML = (p.projects || [])
@@ -361,6 +393,36 @@ class ProfileApp {
       })
       .join("");
 
+    const linksSectionHTML = (socialHTML || this.isOwnProfile)
+      ? `<section class="glass-card" style="padding:20px 24px; margin-bottom:20px;">
+          <div class="cms-sub-header" style="margin-top:0;">
+            <h2 class="profile-section-title" style="margin:0;">Links</h2>
+            ${this.isOwnProfile ? `<button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.openSectionEdit('links')">Edit Links</button>` : ""}
+          </div>
+          ${socialHTML ? `<div class="profile-links-row" style="margin-top:12px;">${socialHTML}</div>` : `<p style="margin:8px 0 0 0; color:var(--text-muted); font-size:13px;">No social or writing links added yet.</p>`}
+        </section>`
+      : "";
+
+    const certsSectionHTML = (certsHTML || this.isOwnProfile)
+      ? `<section style="margin-bottom:22px;">
+          <div class="cms-sub-header" style="margin-top:0; margin-bottom:10px;">
+            <h2 class="profile-section-title" style="margin:0;">Certificates</h2>
+            ${this.isOwnProfile ? `<button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.openSectionEdit('certificates')">Edit Certificates</button>` : ""}
+          </div>
+          ${certsHTML ? `<div class="projects-stack">${certsHTML}</div>` : `<div class="glass-card" style="padding:18px 22px; color:var(--text-muted); font-size:13px;">No certificates added yet.</div>`}
+        </section>`
+      : "";
+
+    const projectsSectionHTML = (projectsHTML || this.isOwnProfile)
+      ? `<section>
+          <div class="cms-sub-header" style="margin-top:0; margin-bottom:10px;">
+            <h2 class="profile-section-title" style="margin:0;">Projects</h2>
+            ${this.isOwnProfile ? `<button type="button" class="btn btn-secondary btn-small" onclick="window.profileApp.openSectionEdit('projects')">Edit Projects</button>` : ""}
+          </div>
+          ${projectsHTML ? `<div class="projects-stack">${projectsHTML}</div>` : `<div class="glass-card" style="padding:18px 22px; color:var(--text-muted); font-size:13px;">No projects added yet.</div>`}
+        </section>`
+      : "";
+
     this.viewEl.innerHTML = `
       <section class="header-card">
         <div class="profile-header-top">
@@ -374,51 +436,116 @@ class ProfileApp {
         </div>
         ${pills.length ? `<div class="profile-badges">${pills.join("")}</div>` : ""}
         ${bioHTML}
-        ${websiteHTML || socialHTML ? `<div class="profile-links-row">${websiteHTML}${socialHTML}</div>` : ""}
+        ${websiteHTML ? `<div class="profile-links-row">${websiteHTML}</div>` : ""}
       </section>
 
-      ${projectsHTML ? `<section><h2 class="profile-section-title">Projects</h2><div class="projects-stack">${projectsHTML}</div></section>` : ""}
+      ${linksSectionHTML}
+      ${certsSectionHTML}
+      ${projectsSectionHTML}
     `;
   }
 
-  toggleEdit(showEdit) {
+  openSectionEdit(section = "bio") {
+    this.editingSection = section;
+    this.toggleEdit(true, section);
+  }
+
+  toggleEdit(showEdit, section = this.editingSection || "bio") {
     this.viewEl.style.display = showEdit ? "none" : "block";
     this.editEl.style.display = showEdit ? "block" : "none";
     if (!showEdit) return;
 
+    this.editingSection = section;
+    const titles = {
+      bio: "Edit Bio",
+      links: "Edit Links",
+      certificates: "Edit Certificates",
+      projects: "Edit Projects"
+    };
+    const titleEl = document.getElementById("edit-card-title");
+    if (titleEl) titleEl.textContent = titles[section] || "Edit Profile";
+
+    this.editEl.querySelectorAll(".edit-section-block").forEach((el) => {
+      el.style.display = el.dataset.editSection === section ? "block" : "none";
+    });
+
     const p = this.profileData || {};
-    const currentUname = window.authManager?.userProfile?.username || this.targetUsername || "";
-    document.getElementById("prof-fullname").value = (p.fullName || "").trim() || currentUname;
-    document.getElementById("prof-username").value = currentUname;
-    this._unameValid = true;
-    const unameStatus = document.getElementById("username-status");
-    if (unameStatus) {
-      unameStatus.style.color = "var(--secondary-accent)";
-      unameStatus.innerText = "✓ Current username";
+    if (section === "bio") {
+      const currentUname = window.authManager?.userProfile?.username || this.targetUsername || "";
+      document.getElementById("prof-fullname").value = (p.fullName || "").trim() || currentUname;
+      document.getElementById("prof-username").value = currentUname;
+      this._unameValid = true;
+      const unameStatus = document.getElementById("username-status");
+      if (unameStatus) {
+        unameStatus.style.color = "var(--secondary-accent)";
+        unameStatus.innerText = "✓ Current username";
+      }
+      document.getElementById("prof-desc").value = p.description || "";
+      document.getElementById("prof-website").value = p.website || "";
+      document.getElementById("prof-experience").value = p.experience || "";
+      document.getElementById("prof-background").value = p.background || "";
+      document.getElementById("prof-city").value = p.city || "";
+      document.getElementById("prof-country").value = p.country || "";
+      FPSafe.bindCharCounter(document.getElementById("prof-fullname"), ProfileApp.LIMITS.FULL_NAME);
+      FPSafe.bindCharCounter(document.getElementById("prof-desc"), ProfileApp.LIMITS.DESCRIPTION);
+    } else if (section === "links") {
+      const linksBox = document.getElementById("prof-links-container");
+      linksBox.innerHTML = "";
+      if (p.links && p.links.length > 0) p.links.forEach((l) => this.addSocialLinkRow(l));
+      else this.addSocialLinkRow();
+    } else if (section === "certificates") {
+      const certsBox = document.getElementById("prof-certs-container");
+      certsBox.innerHTML = "";
+      if (p.certificates && p.certificates.length > 0) p.certificates.forEach((c) => this.addCertificateRow(c));
+      else this.addCertificateRow();
+    } else if (section === "projects") {
+      const projBox = document.getElementById("prof-projects-container");
+      projBox.innerHTML = "";
+      if (p.projects && p.projects.length > 0) p.projects.forEach((pr) => this.addProjectRow(pr));
+      else this.addProjectRow();
     }
-    document.getElementById("prof-desc").value = p.description || "";
-    document.getElementById("prof-website").value = p.website || "";
-    document.getElementById("prof-experience").value = p.experience || "";
-    document.getElementById("prof-background").value = p.background || "";
-    document.getElementById("prof-city").value = p.city || "";
-    document.getElementById("prof-country").value = p.country || "";
+  }
 
-    FPSafe.bindCharCounter(document.getElementById("prof-fullname"), ProfileApp.LIMITS.FULL_NAME);
-    FPSafe.bindCharCounter(document.getElementById("prof-desc"), ProfileApp.LIMITS.DESCRIPTION);
+  addCertificateRow(data = { title: "", timeline: "", issuer: "", url: "" }) {
+    const container = document.getElementById("prof-certs-container");
+    if (!container) return;
+    if (container.children.length >= ProfileApp.LIMITS.MAX_CERTS) {
+      return alert(`You can add up to ${ProfileApp.LIMITS.MAX_CERTS} certificates.`);
+    }
+    const row = document.createElement("div");
+    row.className = "cms-row cert-cms-row";
+    const cohortOpts = this.cohortsCatalog
+      .map((c, idx) => `<option value="${idx}">${FPSafe.esc(c.title)}</option>`)
+      .join("");
 
-    const linksBox = document.getElementById("prof-links-container");
-    linksBox.innerHTML = "";
-    if (p.links && p.links.length > 0) {
-      p.links.forEach((l) => this.addSocialLinkRow(l));
-    } else {
-      this.addSocialLinkRow();
+    row.innerHTML = `
+      <button type="button" class="btn-close-row" onclick="this.parentElement.remove()" title="Delete Certificate">X</button>
+      ${cohortOpts ? `<div class="form-group"><label>Select Existing Cohort (Optional)</label><select class="cert-cohort-select"><option value="">— Select a cohort or enter custom below —</option>${cohortOpts}</select></div>` : ""}
+      <div class="form-group"><label>Certificate / Cohort Title *</label><input type="text" class="cert-title-input" maxlength="${ProfileApp.LIMITS.CERT_TITLE}" value="${FPSafe.esc(data.title || "")}" placeholder="e.g. Post Graduate Program in GenAI" /></div>
+      <div class="profile-form-grid">
+        <div class="form-group"><label>Timeline / Date</label><input type="text" class="cert-timeline-input" maxlength="${ProfileApp.LIMITS.CERT_TIMELINE}" value="${FPSafe.esc(data.timeline || "")}" placeholder="e.g. Jan 2027 – May 2027" /></div>
+        <div class="form-group"><label>Issuer / University (Optional)</label><input type="text" class="cert-issuer-input" maxlength="${ProfileApp.LIMITS.CERT_ISSUER}" value="${FPSafe.esc(data.issuer || "")}" placeholder="e.g. IIIT-H / Coursera" /></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;"><label>Credential URL (Optional)</label><input type="url" class="cert-url-input" maxlength="${ProfileApp.LIMITS.CERT_URL}" value="${FPSafe.esc(data.url || "")}" placeholder="https://..." /></div>
+    `;
+
+    FPSafe.bindCharCounter(row.querySelector(".cert-title-input"), ProfileApp.LIMITS.CERT_TITLE);
+    const select = row.querySelector(".cert-cohort-select");
+    if (select) {
+      select.addEventListener("change", () => {
+        const picked = this.cohortsCatalog[Number(select.value)];
+        if (!picked) return;
+        const titleEl = row.querySelector(".cert-title-input");
+        const timeEl = row.querySelector(".cert-timeline-input");
+        const issuerEl = row.querySelector(".cert-issuer-input");
+        titleEl.value = picked.title.slice(0, ProfileApp.LIMITS.CERT_TITLE);
+        if (titleEl._updateCharCounter) titleEl._updateCharCounter();
+        if (picked.timeline && !timeEl.value) timeEl.value = picked.timeline.slice(0, ProfileApp.LIMITS.CERT_TIMELINE);
+        if (picked.issuer && !issuerEl.value) issuerEl.value = picked.issuer.slice(0, ProfileApp.LIMITS.CERT_ISSUER);
+      });
     }
 
-    const projBox = document.getElementById("prof-projects-container");
-    projBox.innerHTML = "";
-    if (p.projects && p.projects.length > 0) {
-      p.projects.forEach((pr) => this.addProjectRow(pr));
-    }
+    container.appendChild(row);
   }
 
   addSocialLinkRow(data = { type: "linkedin", label: "", url: "" }) {
@@ -496,94 +623,60 @@ class ProfileApp {
     if (!user) return;
 
     const oldUsername = window.authManager?.userProfile?.username || this.targetUsername;
-    const newUsername = document.getElementById("prof-username").value.trim();
-    const rawFullName = document.getElementById("prof-fullname").value.replace(/\s+/g, " ").trim();
-    const fullName = rawFullName || newUsername || oldUsername;
-
-    if (newUsername !== oldUsername) {
-      const formatErr = this._validateUsernameFormat(newUsername);
-      if (formatErr) return alert(formatErr);
-      const snap = await this.database.ref(`usernames/${newUsername}`).once("value");
-      if (snap.exists() && snap.val() !== user.uid) {
-        return alert("That username is already taken. Please choose another.");
-      }
-    }
-
-    const city = document.getElementById("prof-city").value.trim();
-    const country = document.getElementById("prof-country").value.trim();
-    const description = document.getElementById("prof-desc").value.trim();
-    const website = document.getElementById("prof-website").value.trim();
+    const section = this.editingSection || "bio";
     const L = ProfileApp.LIMITS;
+    const base = { ...(this.profileData || {}) };
+    const updates = {};
+    let newUsername = oldUsername;
+    let newFullName = base.fullName || oldUsername;
 
-    if (fullName.length < 1 || fullName.length > L.FULL_NAME) {
-      return alert(`Full Name must be between 1 and ${L.FULL_NAME} characters.`);
-    }
-    if (description.length > L.DESCRIPTION) {
-      return alert(`Description / Bio must be ${L.DESCRIPTION} characters or fewer.`);
-    }
-    if (website && (website.length > L.WEBSITE || !FPSafe.isHttpUrl(website))) {
-      return alert(`Website must be a valid http(s) URL (max ${L.WEBSITE} characters).`);
-    }
-    if (city.length > L.CITY) return alert(`City must be ${L.CITY} characters or fewer.`);
-    if (country.length > L.COUNTRY) return alert(`Country must be ${L.COUNTRY} characters or fewer.`);
+    if (section === "bio") {
+      newUsername = document.getElementById("prof-username").value.trim();
+      const rawFullName = document.getElementById("prof-fullname").value.replace(/\s+/g, " ").trim();
+      newFullName = rawFullName || newUsername || oldUsername;
 
-    const links = Array.from(document.getElementById("prof-links-container").children)
-      .map((row) => ({
-        type: row.querySelector(".sub-link-type").value,
-        label: row.querySelector(".sub-link-label").value.trim(),
-        url: row.querySelector(".sub-link-url").value.trim()
-      }))
-      .filter((l) => l.url);
-
-    if (links.length > L.MAX_LINKS) return alert(`Max ${L.MAX_LINKS} social links allowed.`);
-    for (const l of links) {
-      if (l.label.length > L.LINK_LABEL) return alert(`Link label must be ${L.LINK_LABEL} characters or fewer.`);
-      if (l.url.length > L.LINK_URL || !FPSafe.isHttpUrl(l.url)) {
-        return alert(`Each link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
-      }
-    }
-
-    const projects = Array.from(document.getElementById("prof-projects-container").children)
-      .map((row) => ({
-        title: row.querySelector(".proj-title-input").value.trim(),
-        description: row.querySelector(".proj-desc-input").value.trim(),
-        links: Array.from(row.querySelector(".proj-links-list").children)
-          .map((lr) => ({
-            type: lr.querySelector(".proj-link-type").value,
-            label: lr.querySelector(".proj-link-label").value.trim(),
-            url: lr.querySelector(".proj-link-url").value.trim()
-          }))
-          .filter((l) => l.url)
-      }))
-      .filter((pr) => pr.title || pr.description || pr.links.length > 0);
-
-    if (projects.length > L.MAX_PROJECTS) return alert(`Max ${L.MAX_PROJECTS} projects allowed.`);
-    for (const pr of projects) {
-      if (pr.title.length > L.PROJ_TITLE) return alert(`Project title must be ${L.PROJ_TITLE} characters or fewer.`);
-      if (pr.description.length > L.PROJ_DESC) return alert(`Project description must be ${L.PROJ_DESC} characters or fewer.`);
-      if (pr.links.length > L.MAX_PROJ_LINKS) return alert(`Max ${L.MAX_PROJ_LINKS} links per project allowed.`);
-      for (const pl of pr.links) {
-        if (pl.label.length > L.LINK_LABEL) return alert(`Project link label must be ${L.LINK_LABEL} characters or fewer.`);
-        if (pl.url.length > L.LINK_URL || !FPSafe.isHttpUrl(pl.url)) {
-          return alert(`Each project link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
+      if (newUsername !== oldUsername) {
+        const formatErr = this._validateUsernameFormat(newUsername);
+        if (formatErr) return alert(formatErr);
+        const snap = await this.database.ref(`usernames/${newUsername}`).once("value");
+        if (snap.exists() && snap.val() !== user.uid) {
+          return alert("That username is already taken. Please choose another.");
         }
       }
-    }
 
-    const payload = {
-      fullName,
-      description,
-      website,
-      experience: document.getElementById("prof-experience").value,
-      background: document.getElementById("prof-background").value,
-      city,
-      country,
-      links,
-      projects
-    };
+      const city = document.getElementById("prof-city").value.trim();
+      const country = document.getElementById("prof-country").value.trim();
+      const description = document.getElementById("prof-desc").value.trim();
+      const website = document.getElementById("prof-website").value.trim();
 
-    try {
-      const updates = { [`profiles/${user.uid}`]: payload };
+      if (newFullName.length < 1 || newFullName.length > L.FULL_NAME) {
+        return alert(`Full Name must be between 1 and ${L.FULL_NAME} characters.`);
+      }
+      if (description.length > L.DESCRIPTION) {
+        return alert(`Description / Bio must be ${L.DESCRIPTION} characters or fewer.`);
+      }
+      if (website && (website.length > L.WEBSITE || !FPSafe.isHttpUrl(website))) {
+        return alert(`Website must be a valid http(s) URL (max ${L.WEBSITE} characters).`);
+      }
+      if (city.length > L.CITY) return alert(`City must be ${L.CITY} characters or fewer.`);
+      if (country.length > L.COUNTRY) return alert(`Country must be ${L.COUNTRY} characters or fewer.`);
+
+      base.fullName = newFullName;
+      base.description = description;
+      base.website = website;
+      base.experience = document.getElementById("prof-experience").value;
+      base.background = document.getElementById("prof-background").value;
+      base.city = city;
+      base.country = country;
+
+      updates[`profiles/${user.uid}/fullName`] = base.fullName;
+      updates[`profiles/${user.uid}/description`] = base.description;
+      updates[`profiles/${user.uid}/website`] = base.website;
+      updates[`profiles/${user.uid}/experience`] = base.experience;
+      updates[`profiles/${user.uid}/background`] = base.background;
+      updates[`profiles/${user.uid}/city`] = base.city;
+      updates[`profiles/${user.uid}/country`] = base.country;
+
       if (newUsername && newUsername !== oldUsername) {
         if (oldUsername) updates[`usernames/${oldUsername}`] = null;
         updates[`usernames/${newUsername}`] = user.uid;
@@ -591,33 +684,115 @@ class ProfileApp {
       }
       if (city && !this.cities.some((c) => c.toLowerCase() === city.toLowerCase())) {
         const ck = city.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        updates[`profile_locations/cities/${ck}`] = city;
-        this._mergeList(this.cities, [city]);
+        if (/^[a-z0-9_]{1,80}$/.test(ck)) {
+          updates[`profile_locations/cities/${ck}`] = city;
+          this._mergeList(this.cities, [city]);
+        }
       }
       if (country && !this.countries.some((c) => c.toLowerCase() === country.toLowerCase())) {
         const cok = country.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        updates[`profile_locations/countries/${cok}`] = country;
-        this._mergeList(this.countries, [country]);
+        if (/^[a-z0-9_]{1,80}$/.test(cok)) {
+          updates[`profile_locations/countries/${cok}`] = country;
+          this._mergeList(this.countries, [country]);
+        }
       }
+    } else if (section === "links") {
+      const links = Array.from(document.getElementById("prof-links-container").children)
+        .map((row) => ({
+          type: row.querySelector(".sub-link-type").value,
+          label: row.querySelector(".sub-link-label").value.trim(),
+          url: row.querySelector(".sub-link-url").value.trim()
+        }))
+        .filter((l) => l.url);
 
+      if (links.length > L.MAX_LINKS) return alert(`Max ${L.MAX_LINKS} social links allowed.`);
+      for (const l of links) {
+        if (l.label.length > L.LINK_LABEL) return alert(`Link label must be ${L.LINK_LABEL} characters or fewer.`);
+        if (l.url.length > L.LINK_URL || !FPSafe.isHttpUrl(l.url)) {
+          return alert(`Each link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
+        }
+      }
+      base.links = links;
+      updates[`profiles/${user.uid}/links`] = links.length ? links : null;
+    } else if (section === "certificates") {
+      const certificates = Array.from(document.getElementById("prof-certs-container").children)
+        .map((row) => ({
+          title: row.querySelector(".cert-title-input").value.trim(),
+          timeline: row.querySelector(".cert-timeline-input").value.trim(),
+          issuer: row.querySelector(".cert-issuer-input").value.trim(),
+          url: row.querySelector(".cert-url-input").value.trim()
+        }))
+        .filter((c) => c.title || c.timeline || c.issuer || c.url);
+
+      if (certificates.length > L.MAX_CERTS) return alert(`Max ${L.MAX_CERTS} certificates allowed.`);
+      for (const c of certificates) {
+        if (!c.title || c.title.length > L.CERT_TITLE) {
+          return alert(`Each certificate must have a title (1–${L.CERT_TITLE} characters).`);
+        }
+        if (c.timeline.length > L.CERT_TIMELINE) {
+          return alert(`Certificate timeline must be ${L.CERT_TIMELINE} characters or fewer.`);
+        }
+        if (c.issuer.length > L.CERT_ISSUER) {
+          return alert(`Certificate issuer must be ${L.CERT_ISSUER} characters or fewer.`);
+        }
+        if (c.url && (c.url.length > L.CERT_URL || !FPSafe.isHttpUrl(c.url))) {
+          return alert(`Certificate URL must start with http:// or https:// (max ${L.CERT_URL} characters).`);
+        }
+      }
+      base.certificates = certificates;
+      updates[`profiles/${user.uid}/certificates`] = certificates.length ? certificates : null;
+    } else if (section === "projects") {
+      const projects = Array.from(document.getElementById("prof-projects-container").children)
+        .map((row) => ({
+          title: row.querySelector(".proj-title-input").value.trim(),
+          description: row.querySelector(".proj-desc-input").value.trim(),
+          links: Array.from(row.querySelector(".proj-links-list").children)
+            .map((lr) => ({
+              type: lr.querySelector(".proj-link-type").value,
+              label: lr.querySelector(".proj-link-label").value.trim(),
+              url: lr.querySelector(".proj-link-url").value.trim()
+            }))
+            .filter((l) => l.url)
+        }))
+        .filter((pr) => pr.title || pr.description || pr.links.length > 0);
+
+      if (projects.length > L.MAX_PROJECTS) return alert(`Max ${L.MAX_PROJECTS} projects allowed.`);
+      for (const pr of projects) {
+        if (pr.title.length > L.PROJ_TITLE) return alert(`Project title must be ${L.PROJ_TITLE} characters or fewer.`);
+        if (pr.description.length > L.PROJ_DESC) return alert(`Project description must be ${L.PROJ_DESC} characters or fewer.`);
+        if (pr.links.length > L.MAX_PROJ_LINKS) return alert(`Max ${L.MAX_PROJ_LINKS} links per project allowed.`);
+        for (const pl of pr.links) {
+          if (pl.label.length > L.LINK_LABEL) return alert(`Project link label must be ${L.LINK_LABEL} characters or fewer.`);
+          if (pl.url.length > L.LINK_URL || !FPSafe.isHttpUrl(pl.url)) {
+            return alert(`Each project link URL must start with http:// or https:// (max ${L.LINK_URL} characters).`);
+          }
+        }
+      }
+      base.projects = projects;
+      updates[`profiles/${user.uid}/projects`] = projects.length ? projects : null;
+    }
+
+    try {
       await this.database.ref().update(updates);
-      if (window.authManager?.userProfile) {
-        window.authManager.userProfile.fullName = payload.fullName || "";
+      if (section === "bio") {
+        if (window.authManager?.userProfile) {
+          window.authManager.userProfile.fullName = newFullName || "";
+        }
+        if (newUsername && newUsername !== oldUsername) {
+          await user.updateProfile({ displayName: newUsername });
+          if (window.authManager?.userProfile) window.authManager.userProfile.username = newUsername;
+          if (oldUsername) delete this.usernamesMap[oldUsername];
+          this.usernamesMap[newUsername] = user.uid;
+          this.targetUsername = newUsername;
+        }
+        const authLink = document.querySelector("#auth-status a");
+        if (authLink) authLink.textContent = newFullName || this.targetUsername || "User";
       }
-      if (newUsername && newUsername !== oldUsername) {
-        await user.updateProfile({ displayName: newUsername });
-        if (window.authManager?.userProfile) window.authManager.userProfile.username = newUsername;
-        if (oldUsername) delete this.usernamesMap[oldUsername];
-        this.usernamesMap[newUsername] = user.uid;
-        this.targetUsername = newUsername;
-      }
-      const authLink = document.querySelector("#auth-status a");
-      if (authLink) authLink.textContent = payload.fullName || this.targetUsername || "User";
-      this.allProfiles[user.uid] = payload;
-      this.profileData = payload;
+      this.allProfiles[user.uid] = base;
+      this.profileData = base;
       this.toggleEdit(false);
       this.renderView();
-      alert("Profile saved!");
+      alert("Saved!");
     } catch (e) {
       alert("Error saving profile: " + e.message);
     }

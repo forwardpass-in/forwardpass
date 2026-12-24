@@ -12,7 +12,7 @@ async function runClientCleanup() {
     const URL_RE = /^https?:\/\/.+/i;
     const ALLOWED_PROFILE_KEYS = new Set([
         "fullName", "description", "website", "experience", "background",
-        "city", "country", "links", "projects"
+        "city", "country", "links", "certificates", "projects"
     ]);
 
     try {
