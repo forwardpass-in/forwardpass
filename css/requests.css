@@ -1,0 +1,109 @@
+.req-list {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.req-card {
+    padding: 20px 24px;
+    margin-bottom: 0;
+}
+
+.req-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.req-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.req-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.req-badge-type {
+    background: rgba(20, 184, 166, 0.14);
+    color: var(--hover-green);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.req-badge-pending {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.req-requester {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.req-requester strong {
+    color: var(--text-heading);
+}
+
+.req-time {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.req-title {
+    margin: 6px 0 8px 0;
+    color: var(--text-heading);
+    font-size: 1.1rem;
+}
+
+.req-meta {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.req-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.req-links-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.req-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--surface-border);
+}
+
+.req-empty {
+    text-align: center;
+    padding: 36px 24px;
+    margin-bottom: 0;
+}
+
+.req-empty h3 {
+    margin: 0 0 8px 0;
+    color: var(--text-heading);
+}
+
+.req-empty p {
+    margin: 0 0 18px 0;
+    color: var(--text-secondary);
+}
