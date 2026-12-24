@@ -83,7 +83,49 @@
 
                 <div class="classroom-form-grid">
                     <div class="form-group">
-                        <label>Link Icon (Optional)</label>
+                        <label>Experience (Optional)</label>
+                        <select id="room-experience">
+                            <option value="">Select experience...</option>
+                            <option value="Student / Fresher">Student / Fresher</option>
+                            <option value="0-2 years">0-2 years</option>
+                            <option value="2-5 years">2-5 years</option>
+                            <option value="5-10 years">5-10 years</option>
+                            <option value="10+ years">10+ years</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Background (Optional)</label>
+                        <select id="room-background">
+                            <option value="">Select background...</option>
+                            <option value="Tech">Tech</option>
+                            <option value="Non-Tech">Non-Tech</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Current Status (Optional)</label>
+                    <select id="room-status">
+                        <option value="">Select status...</option>
+                        <option value="Student">Student</option>
+                        <option value="Working Professional">Working Professional</option>
+                    </select>
+                </div>
+
+                <div class="classroom-form-grid">
+                    <div class="form-group">
+                        <label>LinkedIn URL (Optional)</label>
+                        <input type="url" id="room-linkedin" maxlength="300" placeholder="https://www.linkedin.com/in/..." />
+                    </div>
+                    <div class="form-group">
+                        <label>GitHub URL (Optional)</label>
+                        <input type="url" id="room-github" maxlength="300" placeholder="https://github.com/..." />
+                    </div>
+                </div>
+
+                <div class="classroom-form-grid">
+                    <div class="form-group">
+                        <label>Other Link Icon (Optional)</label>
                         <select id="room-link-type">
                             <option value="linkedin">LinkedIn</option>
                             <option value="x">X</option>
@@ -95,8 +137,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Profile / Link URL</label>
-                        <input type="url" id="room-link-url" placeholder="https://..." />
+                        <label>Other Link URL</label>
+                        <input type="url" id="room-link-url" maxlength="300" placeholder="https://..." />
                     </div>
                 </div>
 

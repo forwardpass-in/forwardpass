@@ -338,15 +338,26 @@ class ClassroomApp {
 
       const cityEl = document.getElementById("room-city");
       const countryEl = document.getElementById("room-country");
+      const expEl = document.getElementById("room-experience");
+      const bgEl = document.getElementById("room-background");
+      const linkedinEl = document.getElementById("room-linkedin");
+      const githubEl = document.getElementById("room-github");
       const typeEl = document.getElementById("room-link-type");
       const urlEl = document.getElementById("room-link-url");
 
       if (cityEl && !cityEl.value && p.city) cityEl.value = p.city;
       if (countryEl && !countryEl.value && p.country) countryEl.value = p.country;
+      if (expEl && !expEl.value && p.experience) expEl.value = p.experience;
+      if (bgEl && !bgEl.value && p.background) bgEl.value = p.background;
+
+      const links = p.links || [];
+      const liLink = links.find((l) => l.type === "linkedin" && FPSafe.isValidLinkedInUrl(l.url));
+      const ghLink = links.find((l) => l.type === "github" && FPSafe.isValidGitHubUrl(l.url));
+      if (linkedinEl && !linkedinEl.value && liLink) linkedinEl.value = liLink.url;
+      if (githubEl && !githubEl.value && ghLink) githubEl.value = ghLink.url;
 
       if (urlEl && !urlEl.value) {
-        const links = p.links || [];
-        const preferred = links.find((l) => l.type === "linkedin" && l.url) || links.find((l) => l.url);
+        const preferred = links.find((l) => l.url && l.type !== "linkedin" && l.type !== "github");
         if (preferred) {
           if (typeEl && ClassroomApp.LINK_ICONS[preferred.type]) typeEl.value = preferred.type;
           urlEl.value = preferred.url;
@@ -411,13 +422,22 @@ class ClassroomApp {
     listEl.innerHTML = entries
       .map(([, a]) => {
         const loc = [a.city, a.country].filter(Boolean).join(", ");
+        const metaParts = [a.status, a.background, a.experience, loc].filter(Boolean);
         const badgeClass = a.isMember ? "member" : "guest";
         const badgeLabel = a.isMember ? "Member" : "Guest";
+
+        const actionLinks = [];
+        if (a.linkedin && FPSafe.isValidLinkedInUrl(a.linkedin)) {
+          actionLinks.push(`<a href="${FPSafe.esc(a.linkedin)}" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn" aria-label="LinkedIn">${ClassroomApp.LINK_ICONS.linkedin.svg}</a>`);
+        }
+        if (a.github && FPSafe.isValidGitHubUrl(a.github)) {
+          actionLinks.push(`<a href="${FPSafe.esc(a.github)}" target="_blank" rel="noopener noreferrer" class="social-link" title="GitHub" aria-label="GitHub">${ClassroomApp.LINK_ICONS.github.svg}</a>`);
+        }
         const safeUrl = FPSafe.url(a.linkUrl);
-        const iconMeta = ClassroomApp.LINK_ICONS[a.linkType] || ClassroomApp.LINK_ICONS.website;
-        const linkHTML = safeUrl
-          ? `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(iconMeta.label)}" aria-label="${FPSafe.esc(iconMeta.label)}">${iconMeta.svg}</a>`
-          : "";
+        if (safeUrl && safeUrl !== a.linkedin && safeUrl !== a.github) {
+          const iconMeta = ClassroomApp.LINK_ICONS[a.linkType] || ClassroomApp.LINK_ICONS.website;
+          actionLinks.push(`<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(iconMeta.label)}" aria-label="${FPSafe.esc(iconMeta.label)}">${iconMeta.svg}</a>`);
+        }
 
         return `
           <div class="attendee-row">
@@ -426,9 +446,9 @@ class ClassroomApp {
                 <span class="attendee-name">${FPSafe.esc(a.name)}</span>
                 <span class="attendee-badge ${badgeClass}">${badgeLabel}</span>
               </div>
-              ${loc ? `<span class="attendee-location">${FPSafe.esc(loc)}</span>` : ""}
+              ${metaParts.length ? `<span class="attendee-location">${metaParts.map((m) => FPSafe.esc(m)).join(" · ")}</span>` : ""}
             </div>
-            <div class="attendee-actions">${linkHTML}</div>
+            <div class="attendee-actions">${actionLinks.join("")}</div>
           </div>
         `;
       })
@@ -443,11 +463,22 @@ class ClassroomApp {
 
     const city = document.getElementById("room-city").value.trim();
     const country = document.getElementById("room-country").value.trim();
+    const experience = document.getElementById("room-experience")?.value || "";
+    const background = document.getElementById("room-background")?.value || "";
+    const status = document.getElementById("room-status")?.value || "";
+    const linkedin = document.getElementById("room-linkedin")?.value.trim() || "";
+    const github = document.getElementById("room-github")?.value.trim() || "";
     const linkType = document.getElementById("room-link-type").value;
     const linkUrl = document.getElementById("room-link-url").value.trim();
 
     if (city.length > 80) return alert("City must be 80 characters or fewer.");
     if (country.length > 80) return alert("Country must be 80 characters or fewer.");
+    if (linkedin && (linkedin.length > 300 || !FPSafe.isValidLinkedInUrl(linkedin))) {
+      return alert("Please enter a valid LinkedIn URL (e.g. https://www.linkedin.com/in/your-name).");
+    }
+    if (github && (github.length > 300 || !FPSafe.isValidGitHubUrl(github))) {
+      return alert("Please enter a valid GitHub URL (e.g. https://github.com/your-username).");
+    }
     if (linkUrl && (linkUrl.length > 300 || !FPSafe.isHttpUrl(linkUrl))) {
       return alert("Please enter a valid http(s) URL (max 300 characters) for your link.");
     }
@@ -463,6 +494,11 @@ class ClassroomApp {
     };
     if (city) payload.city = city;
     if (country) payload.country = country;
+    if (experience) payload.experience = experience;
+    if (background) payload.background = background;
+    if (status) payload.status = status;
+    if (linkedin) payload.linkedin = linkedin;
+    if (github) payload.github = github;
     if (linkUrl) {
       payload.linkType = linkType;
       payload.linkUrl = linkUrl;

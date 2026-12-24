@@ -46,6 +46,14 @@
     inputEl._updateCharCounter = update;
     update();
   };
+  const isValidLinkedInUrl = (u) => {
+    const s = String(u ?? "").trim();
+    return /^https:\/\/(www\.)?linkedin\.com\/(in|company|pub)\/[A-Za-z0-9._%-]+\/?(\?.*)?$/i.test(s);
+  };
+  const isValidGitHubUrl = (u) => {
+    const s = String(u ?? "").trim();
+    return /^https:\/\/(www\.)?github\.com\/[A-Za-z0-9-]+(\/[A-Za-z0-9._-]+)?\/?(\?.*)?$/i.test(s);
+  };
   const slugify = (s) =>
     String(s ?? "")
       .toLowerCase()
@@ -53,5 +61,5 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 80);
-  window.FPSafe = { esc, url, isHttpUrl, bindCharCounter, slugify, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
+  window.FPSafe = { esc, url, isHttpUrl, isValidLinkedInUrl, isValidGitHubUrl, bindCharCounter, slugify, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
 })();
