@@ -17,6 +17,11 @@
                 <h2 id="event-modal-title">Add Live Workshop</h2>
                 <input type="hidden" id="event-edit-key" />
                 <div class="form-group"><label>Workshop Title</label><input type="text" id="cms-event-title" placeholder="e.g. Building Agentic RAG from Scratch" /></div>
+                <div class="form-group">
+                    <label>Unique Label (URL Slug) *</label>
+                    <input type="text" id="cms-event-slug" maxlength="80" autocomplete="off" placeholder="e.g. building-agentic-rag-2026" />
+                    <div id="event-slug-status" style="font-size:12px; margin-top:4px; min-height:16px; color:var(--text-secondary);"></div>
+                </div>
                 <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Agentic AI, RL, Harness" /></div>
                 <div class="form-group">
                     <label>Instructors (search &amp; add multiple)</label>

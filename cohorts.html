@@ -17,6 +17,11 @@
                 <h2 id="event-modal-title">Add Cohort Course</h2>
                 <input type="hidden" id="event-edit-key" />
                 <div class="form-group"><label>Course / Cohort Title</label><input type="text" id="cms-event-title" placeholder="e.g. Post Graduate Program in GenAI & ML" /></div>
+                <div class="form-group">
+                    <label>Unique Label (URL Slug) *</label>
+                    <input type="text" id="cms-event-slug" maxlength="80" autocomplete="off" placeholder="e.g. pgp-genai-ml-jan-2027" />
+                    <div id="event-slug-status" style="font-size:12px; margin-top:4px; min-height:16px; color:var(--text-secondary);"></div>
+                </div>
                 <div class="form-group"><label>Topics (comma separated)</label><input type="text" id="cms-event-topic" placeholder="e.g. Generative AI, LLMs" /></div>
                 <div class="form-group">
                     <label>Instructors (search &amp; add multiple)</label>

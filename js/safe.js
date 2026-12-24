@@ -46,5 +46,12 @@
     inputEl._updateCharCounter = update;
     update();
   };
-  window.FPSafe = { esc, url, isHttpUrl, bindCharCounter, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
+  const slugify = (s) =>
+    String(s ?? "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+  window.FPSafe = { esc, url, isHttpUrl, bindCharCounter, slugify, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
 })();

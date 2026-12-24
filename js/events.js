@@ -392,10 +392,7 @@ class EventsApp {
         .map((s) => s.trim())
         .filter(Boolean)
         .map((name) => {
-          const found = this.instructorsCatalog.find((i) => i.name.toLowerCase() === name.toLowerCase());
-          const href = found
-            ? `instructors.html?tab=instructors&id=${encodeURIComponent(found.id)}`
-            : `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
+          const href = `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
           return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(name)}</a>`;
         })
         .join(", ");
@@ -409,10 +406,7 @@ class EventsApp {
         .map((s) => s.trim())
         .filter(Boolean)
         .map((team) => {
-          const found = this.teamsCatalog.find((t) => t.name.toLowerCase() === team.toLowerCase());
-          const href = found
-            ? `instructors.html?tab=teams&id=${encodeURIComponent(found.id)}`
-            : `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
+          const href = `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
           return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(team)}</a>`;
         })
         .join(", ");
@@ -453,7 +447,7 @@ class EventsApp {
       <div class="event-card-footer">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${linkBtnHTML}
-          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&id=${encodeURIComponent(key)}" class="btn btn-primary btn-small">Classroom</a>
+          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&label=${encodeURIComponent(item.slug || FPSafe.slugify(item.title) || key)}" class="btn btn-primary btn-small">Classroom</a>
         </div>
         ${upvoteHTML}
       </div>
@@ -612,7 +606,17 @@ class EventsApp {
     linksContainer.innerHTML = "";
 
     const item = editKey && this.rawData[editKey] ? this.rawData[editKey] : {};
-    document.getElementById("cms-event-title").value = item.title || "";
+    const titleEl = document.getElementById("cms-event-title");
+    const slugEl = document.getElementById("cms-event-slug");
+    const slugStatusEl = document.getElementById("event-slug-status");
+
+    titleEl.value = item.title || "";
+    if (slugEl) {
+      slugEl.value = item.slug || (item.title ? FPSafe.slugify(item.title) : "");
+      slugEl.dataset.touched = item.slug ? "1" : "";
+    }
+    this._bindSlugField(editKey);
+    if (slugStatusEl) this._updateSlugStatus(editKey);
     document.getElementById("cms-event-topic").value = item.topic || "";
 
     this.cmsSelectedInstructors = (item.instructor || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
@@ -659,11 +663,81 @@ class EventsApp {
     container.appendChild(row);
   }
 
+  _isSlugTaken(slug, excludeKey = "") {
+    if (!slug) return false;
+    const norm = slug.toLowerCase();
+    return Object.entries(this.rawData || {}).some(([k, v]) => {
+      if (k === "null" || !v || String(k) === String(excludeKey || "")) return false;
+      const existing = String(v.slug || FPSafe.slugify(v.title) || "").toLowerCase();
+      return existing === norm;
+    });
+  }
+
+  _updateSlugStatus(excludeKey = "") {
+    const slugEl = document.getElementById("cms-event-slug");
+    const statusEl = document.getElementById("event-slug-status");
+    if (!slugEl || !statusEl) return true;
+    const val = slugEl.value.trim().toLowerCase();
+    if (!val) {
+      statusEl.style.color = "var(--text-secondary)";
+      statusEl.textContent = "Lowercase letters, numbers, and hyphens only.";
+      return false;
+    }
+    if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(val)) {
+      statusEl.style.color = "var(--red-text)";
+      statusEl.textContent = "✗ Use 2–80 lowercase letters, numbers, or hyphens (start with letter/number).";
+      return false;
+    }
+    if (this._isSlugTaken(val, excludeKey)) {
+      statusEl.style.color = "var(--red-text)";
+      statusEl.textContent = "✗ This label is already taken.";
+      return false;
+    }
+    statusEl.style.color = "var(--hover-green)";
+    statusEl.textContent = "✓ Label is available";
+    return true;
+  }
+
+  _bindSlugField(editKey = "") {
+    const titleEl = document.getElementById("cms-event-title");
+    const slugEl = document.getElementById("cms-event-slug");
+    if (!titleEl || !slugEl) return;
+
+    this._slugExcludeKey = editKey || "";
+    if (!this._slugListenersBound) {
+      this._slugListenersBound = true;
+      titleEl.addEventListener("input", () => {
+        if (!slugEl.dataset.touched) {
+          slugEl.value = FPSafe.slugify(titleEl.value);
+          this._updateSlugStatus(this._slugExcludeKey);
+        }
+      });
+      slugEl.addEventListener("input", () => {
+        slugEl.dataset.touched = "1";
+        this._updateSlugStatus(this._slugExcludeKey);
+      });
+      slugEl.addEventListener("blur", () => {
+        slugEl.value = FPSafe.slugify(slugEl.value);
+        this._updateSlugStatus(this._slugExcludeKey);
+      });
+    }
+  }
+
   async saveEvent() {
     const editKey = document.getElementById("event-edit-key").value;
     const title = document.getElementById("cms-event-title").value.trim();
     if (!title) return alert("Title is required.");
     if (title.length > 150) return alert("Title must be 150 characters or fewer.");
+
+    const slugEl = document.getElementById("cms-event-slug");
+    const slug = slugEl ? FPSafe.slugify(slugEl.value || title) : FPSafe.slugify(title);
+    if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(slug)) {
+      return alert("Unique Label must be 2–80 lowercase letters, numbers, or hyphens.");
+    }
+    if (this._isSlugTaken(slug, editKey)) {
+      if (slugEl) slugEl.focus();
+      return alert(`The label "${slug}" is already taken. Please choose a unique label.`);
+    }
 
     const topicVal = document.getElementById("cms-event-topic").value.trim();
     const timeVal = document.getElementById("cms-event-time").value.trim();
@@ -695,6 +769,7 @@ class EventsApp {
 
     const payload = {
       title,
+      slug,
       topic: topicVal,
       instructor: this.cmsSelectedInstructors.join(", ").slice(0, 200),
       [this.isCohort ? "timeline" : "time"]: timeVal,

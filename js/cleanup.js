@@ -152,6 +152,28 @@ async function runClientCleanup() {
             }
         }
 
+        // 6b. Audit duplicate or missing unique labels (slugs) on workshops & cohorts (manual resolution)
+        const slugify = (s) =>
+            String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+        for (const ctype of ["workshops", "cohorts"]) {
+            const byLabel = {};
+            for (const [k, item] of Object.entries(liveConfigs[ctype])) {
+                if (k === "null" || !item || typeof item !== "object") continue;
+                const label = String(item.slug || slugify(item.title) || "").toLowerCase();
+                if (!label) {
+                    warnings.push(`Missing label: configs/${ctype}/${k} ("${item.title || "Untitled"}")`);
+                    continue;
+                }
+                if (!byLabel[label]) byLabel[label] = [];
+                byLabel[label].push(`${k} ("${item.title || "Untitled"}")`);
+            }
+            for (const [label, items] of Object.entries(byLabel)) {
+                if (items.length > 1) {
+                    warnings.push(`Duplicate label "${label}" in ${ctype} — resolve manually: ${items.join(", ")}`);
+                }
+            }
+        }
+
         // 7. Invalid profile_locations keys/values
         for (const ltype of ["cities", "countries"]) {
             const entries = locations[ltype];

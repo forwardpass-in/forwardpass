@@ -222,10 +222,7 @@ class PeopleApp {
         .map((s) => s.trim())
         .filter(Boolean)
         .map((tName) => {
-          const tId = this._findTeamId(tName);
-          const tHref = tId
-            ? `instructors.html?tab=teams&id=${encodeURIComponent(tId)}`
-            : `instructors.html?tab=teams&name=${encodeURIComponent(tName)}`;
+          const tHref = `instructors.html?tab=teams&name=${encodeURIComponent(tName)}`;
           return `<a href="${tHref}" class="person-team-chip">Team: ${FPSafe.esc(tName)}</a>`;
         })
         .join(" ");

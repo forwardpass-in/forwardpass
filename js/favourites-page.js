@@ -95,12 +95,13 @@ class FavouritesPageApp {
       } else if (node === "workshops" || node === "cohorts") {
         const item = cfg[itemId];
         if (!item) return;
+        const label = item.slug || FPSafe.slugify(item.title) || itemId;
         results.push({
           node,
           id: itemId,
           title: item.title || "Untitled",
           subtitle: [item.instructor, item.time || item.timeline].filter(Boolean).join(" · "),
-          href: `classroom.html?type=${node}&id=${encodeURIComponent(itemId)}`,
+          href: `classroom.html?type=${node}&label=${encodeURIComponent(label)}`,
           external: false
         });
       } else if (node === "instructors" || node === "teams") {
@@ -111,7 +112,7 @@ class FavouritesPageApp {
           id: itemId,
           title: item.name || "Untitled",
           subtitle: item.team ? `Team: ${item.team}` : (item.description || "").slice(0, 90),
-          href: `instructors.html?tab=${node}&id=${encodeURIComponent(itemId)}`,
+          href: `instructors.html?tab=${node}&name=${encodeURIComponent(item.name || "")}`,
           external: false
         });
       }

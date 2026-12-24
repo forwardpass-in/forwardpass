@@ -34,8 +34,9 @@ class ClassroomApp {
     this.database = database;
     const params = new URLSearchParams(window.location.search);
     this.eventType = params.get("type") === "cohorts" ? "cohorts" : "workshops";
-    this.eventId = params.get("id") || "1";
-    this.roomPath = `classrooms/${this.eventType}/${this.eventId}`;
+    this.eventLabel = (params.get("label") || "").trim().toLowerCase();
+    this.eventId = params.get("id") || "";
+    this.roomPath = this.eventId ? `classrooms/${this.eventType}/${this.eventId}` : "";
     this.roomItem = null;
     this.instructorsCatalog = [];
     this.teamsCatalog = [];
@@ -65,7 +66,6 @@ class ClassroomApp {
 
   init() {
     this.loadRoomHeader();
-    this.subscribeRoster();
 
     document.addEventListener("auth-resolved", () => {
       this.prefillForUser();
@@ -91,17 +91,44 @@ class ClassroomApp {
 
   async loadRoomHeader() {
     try {
-      const [itemSnap, instSnap, teamSnap] = await Promise.all([
-        this.database.ref(`configs/${this.eventType}/${this.eventId}`).once("value"),
+      const [allSnap, instSnap, teamSnap] = await Promise.all([
+        this.database.ref(`configs/${this.eventType}`).once("value"),
         this.database.ref("configs/instructors").once("value"),
         this.database.ref("configs/teams").once("value")
       ]);
 
-      if (!itemSnap.exists()) {
+      const allEvents = allSnap.val() || {};
+      let matchedKey = "";
+      let matchedItem = null;
+
+      if (this.eventLabel) {
+        for (const [k, v] of Object.entries(allEvents)) {
+          if (k === "null" || !v) continue;
+          const slug = String(v.slug || FPSafe.slugify(v.title) || "").toLowerCase();
+          if (slug === this.eventLabel) {
+            matchedKey = k;
+            matchedItem = v;
+            break;
+          }
+        }
+      } else if (this.eventId && allEvents[this.eventId]) {
+        matchedKey = this.eventId;
+        matchedItem = allEvents[this.eventId];
+        const cleanLabel = matchedItem.slug || FPSafe.slugify(matchedItem.title) || "";
+        if (cleanLabel) {
+          this.eventLabel = cleanLabel;
+          window.history.replaceState({}, "", `classroom.html?type=${encodeURIComponent(this.eventType)}&label=${encodeURIComponent(cleanLabel)}`);
+        }
+      }
+
+      if (!matchedItem) {
         document.getElementById("room-title").innerText = "Classroom Not Found";
         document.getElementById("room-subtitle").innerText = "This workshop or cohort could not be found.";
         return;
       }
+
+      this.eventId = matchedKey;
+      this.roomPath = `classrooms/${this.eventType}/${this.eventId}`;
 
       if (instSnap.exists()) {
         this.instructorsCatalog = Object.entries(instSnap.val() || {})
@@ -114,7 +141,8 @@ class ClassroomApp {
           .map(([k, x]) => ({ id: k, name: x.name.trim() }));
       }
 
-      this.roomItem = itemSnap.val();
+      this.roomItem = matchedItem;
+      this.subscribeRoster();
       this.renderRoomHeader();
       this.renderNotesSection();
       this._syncVisibility();
@@ -157,10 +185,7 @@ class ClassroomApp {
         .map((s) => s.trim())
         .filter(Boolean)
         .map((name) => {
-          const found = this.instructorsCatalog.find((i) => i.name.toLowerCase() === name.toLowerCase());
-          const href = found
-            ? `instructors.html?tab=instructors&id=${encodeURIComponent(found.id)}`
-            : `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
+          const href = `instructors.html?tab=instructors&name=${encodeURIComponent(name)}`;
           return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(name)}</a>`;
         })
         .join(", ");
@@ -174,10 +199,7 @@ class ClassroomApp {
         .map((s) => s.trim())
         .filter(Boolean)
         .map((team) => {
-          const found = this.teamsCatalog.find((t) => t.name.toLowerCase() === team.toLowerCase());
-          const href = found
-            ? `instructors.html?tab=teams&id=${encodeURIComponent(found.id)}`
-            : `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
+          const href = `instructors.html?tab=teams&name=${encodeURIComponent(team)}`;
           return `<a href="${href}" class="meta-entity-link">${FPSafe.esc(team)}</a>`;
         })
         .join(", ");
@@ -339,6 +361,7 @@ class ClassroomApp {
   }
 
   subscribeRoster() {
+    if (!this.roomPath) return;
     this.database.ref(this.roomPath).on("value", (snap) => {
       this.attendees = snap.val() || {};
       this.renderRoster();
