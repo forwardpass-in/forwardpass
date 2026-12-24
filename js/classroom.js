@@ -420,7 +420,7 @@ class ClassroomApp {
     }
 
     listEl.innerHTML = entries
-      .map(([, a]) => {
+      .map(([k, a]) => {
         const loc = [a.city, a.country].filter(Boolean).join(", ");
         const metaParts = [a.status, a.background, a.experience, loc].filter(Boolean);
         const badgeClass = a.isMember ? "member" : "guest";
@@ -438,6 +438,7 @@ class ClassroomApp {
           const iconMeta = ClassroomApp.LINK_ICONS[a.linkType] || ClassroomApp.LINK_ICONS.website;
           actionLinks.push(`<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(iconMeta.label)}" aria-label="${FPSafe.esc(iconMeta.label)}">${iconMeta.svg}</a>`);
         }
+        actionLinks.push(`<button type="button" class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.classroomApp.removeAttendee('${FPSafe.esc(k)}')">Remove</button>`);
 
         return `
           <div class="attendee-row">
@@ -521,6 +522,17 @@ class ClassroomApp {
       this._syncVisibility();
     } catch (e) {
       alert("Unable to leave classroom: " + e.message);
+    }
+  }
+
+  async removeAttendee(attendeeKey) {
+    if (!attendeeKey || !this.roomPath) return;
+    const name = this.attendees[attendeeKey]?.name || "this attendee";
+    if (!confirm(`Remove "${name}" from this classroom?`)) return;
+    try {
+      await this.database.ref(`${this.roomPath}/${attendeeKey}`).remove();
+    } catch (e) {
+      alert("Unable to remove attendee: " + e.message);
     }
   }
 }
