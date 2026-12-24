@@ -68,7 +68,7 @@
                 <section class="glass-card">
                     <h2 style="margin-top:0; color:var(--text-heading);">Database Cleanup</h2>
                     <p style="color:var(--text-secondary); margin-bottom:16px;">
-                        Scans <code>users</code>, <code>usernames</code>, <code>scores</code>, and <code>quiz_states</code> using strict two-way validation and removes orphaned or mismatched records.
+                        Audits <code>users</code>, <code>usernames</code>, <code>scores</code>, <code>quiz_states</code>, <code>profiles</code>, <code>favourites</code>, <code>requests</code>, <code>classrooms</code>, and <code>profile_locations</code>. Shows a dry-run preview before deleting any orphaned or invalid records.
                     </p>
                     <button type="button" class="btn btn-secondary" onclick="if (window.runClientCleanup) window.runClientCleanup()">Run Database Cleanup</button>
                 </section>
