@@ -238,20 +238,35 @@ class ClassroomApp {
     metaEl.innerHTML = metaRows.length ? `<div class="room-meta-grid">${metaRows.join("")}</div>` : "";
 
     const linksEl = document.getElementById("room-links");
-    const linksHTML = (item.resources || [])
-      .map((r) => {
+    const isPastWorkshop = this._isPastWorkshop(item.time || item.timeline);
+    const actionPrefix = this.eventType === "cohorts" ? "Enroll" : (isPastWorkshop ? "Recordings" : "Register");
+    const validResources = (item.resources || []).filter((r) => FPSafe.url(r.link));
+    const linksHTML = validResources
+      .map((r, idx) => {
         const safeUrl = FPSafe.url(r.link);
-        const label = FPSafe.esc(r.desc || r.title || "Website");
-        if (!safeUrl) return "";
-        return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">
+        const rawLabel = (r.desc || r.title || "").trim();
+        const labelText = idx === 0
+          ? (rawLabel ? `${actionPrefix} : ${rawLabel}` : actionPrefix)
+          : (rawLabel || "Website");
+        const btnClass = idx === 0 ? "btn btn-primary btn-small" : "btn btn-secondary btn-small";
+        return `<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="${btnClass}">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-          ${label}
+          ${FPSafe.esc(labelText)}
         </a>`;
       })
-      .filter(Boolean)
       .join("");
     linksEl.innerHTML = linksHTML;
     linksEl.style.display = linksHTML ? "flex" : "none";
+  }
+
+  _isPastWorkshop(timeStr) {
+    if (this.eventType === "cohorts" || !timeStr) return false;
+    const cleaned = String(timeStr).replace(/\b(IST|UTC|EST|EDT|PST|PDT|GMT|CET|BST)\b/gi, "").trim();
+    const parsed = new Date(cleaned);
+    if (Number.isNaN(parsed.getTime())) return false;
+    const now = new Date();
+    const toDayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return toDayKey(parsed) < toDayKey(now);
   }
 
   renderNotesSection() {

@@ -422,12 +422,18 @@ class EventsApp {
 
     const metaHTML = metaRows.length ? `<div class="event-meta-grid">${metaRows.join("")}</div>` : "";
 
-    // Primary workshop/cohort link button (defaults to "Website" if label is empty)
+    // Primary workshop/cohort link button with Register / Recordings / Enroll prefix
+    const nowDayKey = this._toDayKey(new Date());
+    const cardDayKey = parsedDate ? this._toDayKey(parsedDate) : null;
+    const isPastWorkshop = !this.isCohort && cardDayKey !== null && cardDayKey < nowDayKey;
+
     const firstLinkObj = (item.resources || []).find((r) => FPSafe.url(r.link));
     const directUrl = firstLinkObj ? FPSafe.url(firstLinkObj.link) : FPSafe.url(item.link);
-    const directLabel = firstLinkObj ? (firstLinkObj.desc || firstLinkObj.title || "Website") : "Website";
+    const rawLabel = firstLinkObj ? (firstLinkObj.desc || firstLinkObj.title || "").trim() : "";
+    const actionPrefix = this.isCohort ? "Enroll" : (isPastWorkshop ? "Recordings" : "Register");
+    const directLabel = rawLabel ? `${actionPrefix} : ${rawLabel}` : actionPrefix;
     const linkBtnHTML = directUrl
-      ? `<a href="${FPSafe.esc(directUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small">${FPSafe.esc(directLabel)}</a>`
+      ? `<a href="${FPSafe.esc(directUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-small">${FPSafe.esc(directLabel)}</a>`
       : "";
 
     const upvoteHTML = Favourites.button(this.eventType, key);
@@ -447,7 +453,7 @@ class EventsApp {
       <div class="event-card-footer">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${linkBtnHTML}
-          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&label=${encodeURIComponent(item.slug || FPSafe.slugify(item.title) || key)}" class="btn btn-primary btn-small">Classroom</a>
+          <a href="classroom.html?type=${encodeURIComponent(this.eventType)}&label=${encodeURIComponent(item.slug || FPSafe.slugify(item.title) || key)}" class="btn btn-secondary btn-small">Classroom</a>
         </div>
         ${upvoteHTML}
       </div>
