@@ -196,6 +196,46 @@ class EventsApp {
     return `${y}-${m}-${day}`;
   }
 
+  /**
+   * Parses cohort timeline start dates across all supported formats:
+   *  - "Apr 2027 - Oct 2027"
+   *  - "Jan 2027"
+   *  - "Dec 2026"
+   *  - "Dec 2026 - Feb 2027"
+   *  - "25 Dec 2026 - 30 Dec 2026"
+   *  - "Dec 30, 2026 - Jan 31, 2027"
+   */
+  _parseCohortDate(rawStr) {
+    if (!rawStr) return null;
+    const MONTHS = {
+      jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+      apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+      aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9,
+      nov: 10, november: 10, dec: 11, december: 11
+    };
+    const startPart = String(rawStr).split(/\s*(?:[-–—]|\bto\b)\s*/i)[0].trim();
+    if (!startPart) return null;
+
+    // 1) "25 Dec 2026"
+    let m = startPart.match(/^(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})$/);
+    if (m && m[2].toLowerCase() in MONTHS) {
+      return new Date(Number(m[3]), MONTHS[m[2].toLowerCase()], Number(m[1]));
+    }
+    // 2) "Dec 30, 2026" or "Dec 30 2026"
+    m = startPart.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+    if (m && m[1].toLowerCase() in MONTHS) {
+      return new Date(Number(m[3]), MONTHS[m[1].toLowerCase()], Number(m[2]));
+    }
+    // 3) "Apr 2027" or "Jan 2027" or "Dec 2026"
+    m = startPart.match(/^([A-Za-z]+),?\s+(\d{4})$/);
+    if (m && m[1].toLowerCase() in MONTHS) {
+      return new Date(Number(m[2]), MONTHS[m[1].toLowerCase()], 1);
+    }
+    // Fallback to native Date parser
+    const parsed = new Date(startPart);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
   _extractTags(item) {
     return (item.topic || "")
       .split(",")
@@ -333,7 +373,7 @@ class EventsApp {
       return hay.includes(this.searchQuery);
     });
 
-    // Order workshop cards by date/time
+    // Order workshop cards by date/time; order cohorts by start date then favourites
     if (!this.isCohort) {
       filteredKeys.sort((a, b) => {
         const da = this._parseWorkshopDate(this.rawData[a].time || this.rawData[a].timeline);
@@ -342,6 +382,23 @@ class EventsApp {
         if (!da) return 1;
         if (!db) return -1;
         return this.workshopTab === "past" ? db - da : da - db;
+      });
+    } else {
+      filteredKeys.sort((a, b) => {
+        const da = this._parseCohortDate(this.rawData[a].timeline || this.rawData[a].time);
+        const db = this._parseCohortDate(this.rawData[b].timeline || this.rawData[b].time);
+        if (da && db) {
+          const diff = da.getTime() - db.getTime();
+          if (diff !== 0) return diff;
+        } else if (da && !db) {
+          return -1;
+        } else if (!da && db) {
+          return 1;
+        }
+        const fa = window.Favourites ? window.Favourites.count(this.eventType, a) : 0;
+        const fb = window.Favourites ? window.Favourites.count(this.eventType, b) : 0;
+        if (fb !== fa) return fb - fa;
+        return (this.rawData[a].title || "").localeCompare(this.rawData[b].title || "");
       });
     }
 
