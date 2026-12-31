@@ -85,7 +85,8 @@
     gap: 8px;
 }
 
-.notes-list a {
+.notes-list a,
+#room-notes-body a {
     color: var(--secondary-accent);
     text-decoration: none;
     font-weight: 500;
@@ -93,7 +94,14 @@
     transition: color 0.2s ease;
 }
 
-.notes-list a:hover {
+#room-notes-body a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    word-break: break-word;
+}
+
+.notes-list a:hover,
+#room-notes-body a:hover {
     color: var(--hover-green);
     text-decoration: underline;
 }
