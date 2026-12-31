@@ -61,5 +61,21 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 80);
-  window.FPSafe = { esc, url, isHttpUrl, isValidLinkedInUrl, isValidGitHubUrl, bindCharCounter, slugify, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
+  const linkifyMultiline = (s) => {
+    const escaped = esc(s);
+    const linked = escaped.replace(/(https?:\/\/[^\s<>"']+)/gi, (match) => {
+      let clean = match;
+      let trailing = "";
+      while (/[.,);:!?]$/.test(clean)) {
+        trailing = clean.slice(-1) + trailing;
+        clean = clean.slice(0, -1);
+      }
+      const rawUrl = clean.replace(/&amp;/g, "&");
+      const safe = url(rawUrl);
+      if (!safe) return match;
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${clean}</a>${trailing}`;
+    });
+    return linked.replace(/\r?\n/g, "<br>");
+  };
+  window.FPSafe = { esc, url, isHttpUrl, isValidLinkedInUrl, isValidGitHubUrl, bindCharCounter, slugify, linkifyMultiline, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
 })();

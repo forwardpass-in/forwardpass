@@ -284,7 +284,7 @@ class ClassroomApp {
     }
 
     card.style.display = "block";
-    bodyEl.innerHTML = notesText ? FPSafe.multiline(notesText) : "";
+    bodyEl.innerHTML = notesText ? FPSafe.linkifyMultiline(notesText) : "";
     bodyEl.style.display = notesText ? "block" : "none";
 
     linksEl.innerHTML = notesLinks
