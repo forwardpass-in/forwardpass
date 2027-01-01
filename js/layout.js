@@ -64,6 +64,9 @@ class LayoutShell {
     if (path === "quizzes.html" || path === "quiz.html") return "quizzes";
     if (path === "workshops.html") return "workshops";
     if (path === "cohorts.html") return "cohorts";
+    if (path === "classroom.html") {
+      return new URLSearchParams(window.location.search).get("type") === "cohorts" ? "cohorts" : "workshops";
+    }
     if (path === "instructors.html") return "instructors";
     if (path === "favourites.html") return "favourites";
     if (path === "requests.html") return "requests";

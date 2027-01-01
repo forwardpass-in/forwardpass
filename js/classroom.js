@@ -37,6 +37,7 @@ class ClassroomApp {
   }
 
   init() {
+    new ViewCounter(this.database, "portal_views/classroom", "visited_classroom_global", "visitor-count").track();
     this.loadRoomHeader();
 
     document.addEventListener("auth-resolved", () => {
