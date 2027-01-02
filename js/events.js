@@ -260,14 +260,51 @@ class EventsApp {
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  _isCohortMonthOnly(rawStr) {
+    if (!rawStr) return false;
+    const startPart = String(rawStr).split(/\s*(?:[-–—]|\bto\b)\s*/i)[0].trim();
+    return /^[A-Za-z]+,?\s+\d{4}$/.test(startPart);
+  }
+
   _parseCohortEndDate(rawStr) {
     if (!rawStr) return null;
     const parts = String(rawStr).split(/\s*(?:[-–—]|\bto\b)\s*/i);
     if (parts.length > 1 && parts[1].trim()) {
-      const end = this._parseCohortDate(parts[1].trim());
-      if (end) return end;
+      const endPart = parts[1].trim();
+      const end = this._parseCohortDate(endPart);
+      if (end) {
+        // Month-only end date (e.g. "Feb 2027") lasts through the last day of that month
+        if (/^[A-Za-z]+,?\s+\d{4}$/.test(endPart)) {
+          return new Date(end.getFullYear(), end.getMonth() + 1, 0, 23, 59, 59);
+        }
+        return new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59);
+      }
     }
-    return this._parseCohortDate(rawStr);
+    const start = this._parseCohortDate(rawStr);
+    if (!start) return null;
+    if (this._isCohortMonthOnly(rawStr)) {
+      return new Date(start.getFullYear(), start.getMonth() + 1, 0, 23, 59, 59);
+    }
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate(), 23, 59, 59);
+  }
+
+  _isCohortPast(rawStr, now = new Date()) {
+    const start = this._parseCohortDate(rawStr);
+    if (!start) return false;
+    if (this._isCohortMonthOnly(rawStr)) {
+      // Month-only (e.g. "Jan 2027") stays Upcoming during its own month
+      return (
+        start.getFullYear() < now.getFullYear() ||
+        (start.getFullYear() === now.getFullYear() && start.getMonth() < now.getMonth())
+      );
+    }
+    return this._toDayKey(start) < this._toDayKey(now);
+  }
+
+  _isCohortStillLive(rawStr, now = new Date()) {
+    const end = this._parseCohortEndDate(rawStr);
+    if (!end) return false;
+    return end.getTime() >= now.getTime();
   }
 
   _extractTags(item) {
@@ -401,9 +438,7 @@ class EventsApp {
           if (!hasMatch) return false;
         }
       } else {
-        const endParsed = this._parseCohortEndDate(g.timeline || g.time);
-        const endDayKey = endParsed ? this._toDayKey(endParsed) : null;
-        const isPastCohort = endDayKey !== null && endDayKey < todayKey;
+        const isPastCohort = this._isCohortPast(g.timeline || g.time, now);
         if (this.workshopTab === "past" && !isPastCohort) return false;
         if (this.workshopTab !== "past" && isPastCohort) return false;
       }
@@ -416,7 +451,7 @@ class EventsApp {
     // Single-card-per-row layout for Past Events / Past Cohorts; keep Upcoming grid untouched
     this.container.classList.toggle("events-past-list", this.workshopTab === "past");
 
-    // Order workshop cards by date/time; order cohorts by start date (desc for past, asc for upcoming) then favourites
+    // Order workshop cards by date/time; order cohorts by start date (and still-live first in past) then favourites
     if (!this.isCohort) {
       filteredKeys.sort((a, b) => {
         const da = this._parseWorkshopDate(this.rawData[a].time || this.rawData[a].timeline);
@@ -428,16 +463,34 @@ class EventsApp {
       });
     } else {
       filteredKeys.sort((a, b) => {
-        const da = this._parseCohortDate(this.rawData[a].timeline || this.rawData[a].time);
-        const db = this._parseCohortDate(this.rawData[b].timeline || this.rawData[b].time);
-        if (da && db) {
-          const diff = this.workshopTab === "past" ? db.getTime() - da.getTime() : da.getTime() - db.getTime();
-          if (diff !== 0) return diff;
-        } else if (da && !db) {
-          return -1;
-        } else if (!da && db) {
-          return 1;
+        const ta = this.rawData[a].timeline || this.rawData[a].time;
+        const tb = this.rawData[b].timeline || this.rawData[b].time;
+        const da = this._parseCohortDate(ta);
+        const db = this._parseCohortDate(tb);
+
+        if (this.workshopTab === "past") {
+          const liveA = this._isCohortStillLive(ta, now);
+          const liveB = this._isCohortStillLive(tb, now);
+          if (liveA !== liveB) return liveA ? -1 : 1; // started in past but still live -> TOP
+          if (liveA && liveB) {
+            if (da && db && db.getTime() !== da.getTime()) return db.getTime() - da.getTime();
+          } else {
+            const ea = this._parseCohortEndDate(ta);
+            const eb = this._parseCohortEndDate(tb);
+            if (ea && eb && eb.getTime() !== ea.getTime()) return eb.getTime() - ea.getTime();
+            if (da && db && db.getTime() !== da.getTime()) return db.getTime() - da.getTime();
+          }
+        } else {
+          if (da && db) {
+            const diff = da.getTime() - db.getTime();
+            if (diff !== 0) return diff;
+          } else if (da && !db) {
+            return -1;
+          } else if (!da && db) {
+            return 1;
+          }
         }
+
         const fa = window.Favourites ? window.Favourites.count(this.eventType, a) : 0;
         const fb = window.Favourites ? window.Favourites.count(this.eventType, b) : 0;
         if (fb !== fa) return fb - fa;
