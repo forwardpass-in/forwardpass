@@ -36,9 +36,15 @@
                                 color:var(--text-secondary)"></div>
                 </div>
                 <div class="form-group">
-                    <label>Topics (comma separated)</label><input type="text"
-                                                                  id="cms-event-topic"
-                                                                  placeholder="e.g. Agentic AI, RL, Harness" />
+                    <label>Topics (search &amp; add multiple)</label>
+                    <div class="cms-picker-wrap" id="cms-topic-picker">
+                        <div class="cms-chips-box" id="cms-topic-chips"></div>
+                        <input type="text"
+                               id="cms-topic-input"
+                               autocomplete="off"
+                               placeholder="Type to search or add topic..." />
+                        <div class="cms-picker-dropdown" id="cms-topic-dropdown"></div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Instructors (search &amp; add multiple)</label>

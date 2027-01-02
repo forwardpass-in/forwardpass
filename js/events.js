@@ -8,6 +8,8 @@ class EventsApp {
     this.rawData = {};
     this.instructorsCatalog = []; // [{ id, name, team }]
     this.teamsCatalog = [];       // [{ id, name }]
+    this.topicsCatalog = [];      // [{ name }]
+    this.cmsSelectedTopics = [];
     this.cmsSelectedInstructors = [];
     this.cmsSelectedTeams = [];
     this.searchQuery = "";
@@ -127,13 +129,31 @@ class EventsApp {
     if (!allowed) return;
 
     try {
-      const [snapshot, instSnap, teamSnap] = await Promise.all([
+      const otherNode = this.isCohort ? "workshops" : "cohorts";
+      const [snapshot, otherSnap, instSnap, teamSnap] = await Promise.all([
         this.database.ref(this.dbPath).once("value"),
+        this.database.ref(`configs/${otherNode}`).once("value").catch(() => null),
         this.database.ref("configs/instructors").once("value"),
         this.database.ref("configs/teams").once("value")
       ]);
       const statusEl = document.getElementById("status-msg");
       if (statusEl) statusEl.style.display = "none";
+
+      const topicMap = new Map();
+      const collectTopics = (obj) => {
+        Object.entries(obj || {}).forEach(([k, x]) => {
+          if (k === "null" || !x) return;
+          this._extractTags(x).forEach((t) => {
+            const lower = t.toLowerCase();
+            if (!topicMap.has(lower)) topicMap.set(lower, t);
+          });
+        });
+      };
+      collectTopics(snapshot.exists() ? snapshot.val() : {});
+      collectTopics(otherSnap && otherSnap.exists() ? otherSnap.val() : {});
+      this.topicsCatalog = Array.from(topicMap.values())
+        .sort((a, b) => a.localeCompare(b))
+        .map((name) => ({ name }));
 
       if (instSnap.exists()) {
         const rawInst = instSnap.val() || {};
@@ -520,6 +540,16 @@ class EventsApp {
 
   _bindCmsPickers() {
     this._setupMultiPicker({
+      inputId: "cms-topic-input",
+      dropdownId: "cms-topic-dropdown",
+      wrapId: "cms-topic-picker",
+      chipsId: "cms-topic-chips",
+      emptyText: "No matching topics. Type a topic and press Enter.",
+      getSelected: () => this.cmsSelectedTopics,
+      getCatalog: () => this.topicsCatalog.map((t) => ({ name: t.name, hint: "" }))
+    });
+
+    this._setupMultiPicker({
       inputId: "cms-instructor-input",
       dropdownId: "cms-instructor-dropdown",
       wrapId: "cms-instructor-picker",
@@ -680,7 +710,11 @@ class EventsApp {
     }
     this._bindSlugField(editKey);
     if (slugStatusEl) this._updateSlugStatus(editKey);
-    document.getElementById("cms-event-topic").value = item.topic || "";
+
+    this.cmsSelectedTopics = this._extractTags(item);
+    this._renderPickerChips("cms-topic-chips", this.cmsSelectedTopics);
+    const topicCmsInput = document.getElementById("cms-topic-input");
+    if (topicCmsInput) topicCmsInput.value = "";
 
     this.cmsSelectedInstructors = (item.instructor || "").split(/[,&]+/).map((s) => s.trim()).filter(Boolean);
     this._renderPickerChips("cms-instructor-chips", this.cmsSelectedInstructors);
@@ -802,7 +836,13 @@ class EventsApp {
       return alert(`The label "${slug}" is already taken. Please choose a unique label.`);
     }
 
-    const topicVal = document.getElementById("cms-event-topic").value.trim();
+    const pendingTopic = document.getElementById("cms-topic-input")?.value.trim();
+    if (pendingTopic) {
+      pendingTopic.split(",").map((s) => s.trim()).filter(Boolean).forEach((t) => {
+        this._addUniqueItem(this.cmsSelectedTopics, t);
+      });
+    }
+    const topicVal = this.cmsSelectedTopics.join(", ");
     const timeVal = document.getElementById("cms-event-time").value.trim();
     const infoVal = document.getElementById("cms-event-info").value.trim();
     if (topicVal.length > 200) return alert("Topics must be 200 characters or fewer.");
