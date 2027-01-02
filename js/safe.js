@@ -77,5 +77,11 @@
     });
     return linked.replace(/\r?\n/g, "<br>");
   };
-  window.FPSafe = { esc, url, isHttpUrl, isValidLinkedInUrl, isValidGitHubUrl, bindCharCounter, slugify, linkifyMultiline, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
+  const EDIT_SVG = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+  const REMOVE_SVG = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+  const editIconBtn = (onclickAttr, title = "Edit") =>
+    `<button type="button" class="admin-icon-btn admin-only" title="${esc(title)}" aria-label="${esc(title)}" onclick="${esc(onclickAttr)}">${EDIT_SVG}</button>`;
+  const removeIconBtn = (onclickAttr, title = "Remove") =>
+    `<button type="button" class="admin-icon-btn admin-icon-btn-remove admin-only" title="${esc(title)}" aria-label="${esc(title)}" onclick="${esc(onclickAttr)}">${REMOVE_SVG}</button>`;
+  window.FPSafe = { esc, url, isHttpUrl, isValidLinkedInUrl, isValidGitHubUrl, bindCharCounter, slugify, linkifyMultiline, editIconBtn, removeIconBtn, multiline: (s) => esc(s).replace(/\r?\n/g, "<br>") };
 })();

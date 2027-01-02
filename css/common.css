@@ -1281,3 +1281,61 @@ body.page-shell {
         gap: 10px;
     }
 }
+
+/* --- SHARED ADMIN ICON BUTTONS (Edit / Remove) --- */
+.admin-card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.admin-icon-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--surface-border);
+    background: rgba(14, 30, 33, 0.72);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.admin-icon-btn:hover {
+    color: var(--hover-green);
+    border-color: rgba(0, 230, 184, 0.45);
+    background: rgba(0, 230, 184, 0.12);
+}
+
+.admin-icon-btn-remove {
+    color: var(--red-text);
+    border-color: rgba(153, 56, 73, 0.45);
+}
+
+.admin-icon-btn-remove:hover {
+    color: #fca5a5;
+    border-color: rgba(240, 149, 160, 0.75);
+    background: rgba(153, 56, 73, 0.28);
+}
+
+/* Past workshops/cohorts: pin admin Edit/Remove icons to far top-right corner */
+.events-past-list .workshop-card,
+.events-past-list .cohort-card {
+    position: relative;
+}
+
+body.admin-mode .events-past-list .workshop-card,
+body.admin-mode .events-past-list .cohort-card {
+    padding-top: 22px !important;
+    padding-right: 78px !important;
+}
+
+.events-past-list .admin-card-actions {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+}

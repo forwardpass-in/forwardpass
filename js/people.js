@@ -238,9 +238,9 @@ class PeopleApp {
       <div>
         <div class="card-header-flex">
           <h2 class="card-title-text">${FPSafe.esc(item.name || "Untitled")}</h2>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-secondary btn-small admin-only" onclick="window.peopleApp.openModal('${FPSafe.esc(key)}')">Edit</button>
-            <button class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.peopleApp.deleteEntry('${FPSafe.esc(key)}')">Remove</button>
+          <div class="admin-card-actions">
+            ${FPSafe.editIconBtn(`window.peopleApp.openModal('${key}')`, "Edit")}
+            ${FPSafe.removeIconBtn(`window.peopleApp.deleteEntry('${key}')`, "Remove")}
           </div>
         </div>
         ${teamChipHTML}

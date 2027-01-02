@@ -543,9 +543,9 @@ class EventsApp {
         ${badgesHTML}
         <div class="card-header-flex">
           <h2 class="card-title-text">${FPSafe.esc(item.title)}</h2>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-secondary btn-small admin-only" onclick="window.eventsApp.openEventModal('${FPSafe.esc(key)}')">Edit</button>
-            <button class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.eventsApp.deleteEvent('${FPSafe.esc(key)}')">Remove</button>
+          <div class="admin-card-actions">
+            ${FPSafe.editIconBtn(`window.eventsApp.openEventModal('${key}')`, "Edit")}
+            ${FPSafe.removeIconBtn(`window.eventsApp.deleteEvent('${key}')`, "Remove")}
           </div>
         </div>
         ${metaHTML}

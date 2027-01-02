@@ -449,7 +449,7 @@ class ClassroomApp {
           const iconMeta = ClassroomApp.LINK_ICONS[a.linkType] || ClassroomApp.LINK_ICONS.website;
           actionLinks.push(`<a href="${FPSafe.esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="social-link" title="${FPSafe.esc(iconMeta.label)}" aria-label="${FPSafe.esc(iconMeta.label)}">${iconMeta.svg}</a>`);
         }
-        actionLinks.push(`<button type="button" class="btn btn-secondary btn-small admin-only" style="color:var(--red-text); border-color:rgba(153,56,73,0.45);" onclick="window.classroomApp.removeAttendee('${FPSafe.esc(k)}')">Remove</button>`);
+        actionLinks.push(FPSafe.removeIconBtn(`window.classroomApp.removeAttendee('${k}')`, "Remove attendee"));
 
         return `
           <div class="attendee-row">

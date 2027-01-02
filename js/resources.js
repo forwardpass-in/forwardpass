@@ -221,7 +221,7 @@ class ResourcesApp {
         <h2 class="card-title-text">${FPSafe.esc(key)}. ${FPSafe.esc(group.title)}</h2>
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="btn btn-secondary btn-small auth-only-nav" onclick="window.resourcesApp.openRequestModal('${FPSafe.esc(key)}')">+ Add</button>
-          <button class="btn btn-secondary btn-small admin-only" onclick="window.resourcesApp.openResourceModal('${FPSafe.esc(key)}')">Edit</button>
+          ${FPSafe.editIconBtn(`window.resourcesApp.openResourceModal('${key}')`, "Edit Group")}
         </div>
       </div>
       <ul class="resource-list">${listItems}</ul>
