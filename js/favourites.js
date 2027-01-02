@@ -52,6 +52,38 @@
       this.attached = new Set();
       this.busy = new Set();
       this.authReady = null;
+      this.timestamps = {}; // "node/id" -> ms
+    }
+
+    _readTimestamps(uid) {
+      if (!uid) return {};
+      try {
+        return JSON.parse(localStorage.getItem(`fp_fav_ts_${uid}`) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    _writeTimestamp(uid, node, id, add) {
+      if (!uid) return;
+      const map = this._readTimestamps(uid);
+      const key = `${node}/${id}`;
+      if (add) map[key] = Date.now();
+      else delete map[key];
+      this.timestamps = map;
+      try {
+        localStorage.setItem(`fp_fav_ts_${uid}`, JSON.stringify(map));
+      } catch (_) {
+        /* ignore quota errors */
+      }
+    }
+
+    timestamp(node, id) {
+      const uid = firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid;
+      if (uid && Object.keys(this.timestamps).length === 0) {
+        this.timestamps = this._readTimestamps(uid);
+      }
+      return Number(this.timestamps[`${node}/${id}`] || 0);
     }
 
     _init() {
@@ -184,6 +216,7 @@
             [`favourites/${node}/${uid}/${id}`]: had ? null : true,
             [`upvotes/${node}/${id}/total`]: firebase.database.ServerValue.increment(delta),
           });
+          this._writeTimestamp(uid, node, id, !had);
           this._cacheWrite(node, uid);
         } catch (e) {
           this.mine[node] = prevMine; // roll back so the UI never shows something the server refused

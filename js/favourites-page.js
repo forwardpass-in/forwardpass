@@ -90,7 +90,8 @@ class FavouritesPageApp {
           title,
           subtitle: group.title || "",
           href: safeUrl,
-          external: Boolean(FPSafe.url(res.link))
+          external: Boolean(FPSafe.url(res.link)),
+          ts: window.Favourites ? window.Favourites.timestamp(node, itemId) : 0
         });
       } else if (node === "workshops" || node === "cohorts") {
         const item = cfg[itemId];
@@ -102,7 +103,8 @@ class FavouritesPageApp {
           title: item.title || "Untitled",
           subtitle: [item.instructor, item.time || item.timeline].filter(Boolean).join(" · "),
           href: `classroom.html?type=${node}&label=${encodeURIComponent(label)}`,
-          external: false
+          external: false,
+          ts: window.Favourites ? window.Favourites.timestamp(node, itemId) : 0
         });
       } else if (node === "instructors" || node === "teams") {
         const item = cfg[itemId];
@@ -113,7 +115,8 @@ class FavouritesPageApp {
           title: item.name || "Untitled",
           subtitle: item.team ? `Team: ${item.team}` : (item.description || "").slice(0, 90),
           href: `instructors.html?tab=${node}&name=${encodeURIComponent(item.name || "")}`,
-          external: false
+          external: false,
+          ts: window.Favourites ? window.Favourites.timestamp(node, itemId) : 0
         });
       }
     });
@@ -151,10 +154,17 @@ class FavouritesPageApp {
     });
 
     const catLabels = Object.fromEntries(FavouritesPageApp.CATEGORIES.map((c) => [c.id, c.label]));
-    const itemsToShow =
+    const itemsToShow = (
       this.activeCategory === "all"
         ? Object.values(allByNode).flat()
-        : (allByNode[this.activeCategory] || []);
+        : (allByNode[this.activeCategory] || [])
+    ).sort((a, b) => {
+      if ((b.ts || 0) !== (a.ts || 0)) return (b.ts || 0) - (a.ts || 0);
+      const na = parseInt(a.id, 10);
+      const nb = parseInt(b.id, 10);
+      if (!Number.isNaN(na) && !Number.isNaN(nb) && nb !== na) return nb - na;
+      return String(a.title || "").localeCompare(String(b.title || ""));
+    });
 
     if (itemsToShow.length === 0) {
       this.listEl.innerHTML = `<div class="glass-card fav-empty">No favourites in ${FPSafe.esc(catLabels[this.activeCategory] || "this category")} yet.</div>`;

@@ -31,13 +31,14 @@ class EventsApp {
       });
     }
 
+    this._bindTimelineTabs();
     if (!this.isCohort) {
       this._bindWorkshopControls();
     }
     this._bindCmsPickers();
   }
 
-  _bindWorkshopControls() {
+  _bindTimelineTabs() {
     document.querySelectorAll(".filter-pill[data-workshop-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-pill[data-workshop-tab]").forEach((b) => b.classList.remove("active"));
@@ -48,6 +49,9 @@ class EventsApp {
         if (this.dataLoaded) this.renderEvents(this.rawData);
       });
     });
+  }
+
+  _bindWorkshopControls() {
 
     document.querySelectorAll(".filter-pill[data-date-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -256,6 +260,16 @@ class EventsApp {
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  _parseCohortEndDate(rawStr) {
+    if (!rawStr) return null;
+    const parts = String(rawStr).split(/\s*(?:[-–—]|\bto\b)\s*/i);
+    if (parts.length > 1 && parts[1].trim()) {
+      const end = this._parseCohortDate(parts[1].trim());
+      if (end) return end;
+    }
+    return this._parseCohortDate(rawStr);
+  }
+
   _extractTags(item) {
     return (item.topic || "")
       .split(",")
@@ -386,6 +400,12 @@ class EventsApp {
           const hasMatch = Array.from(this.selectedTopics.keys()).some((t) => cardTopics.includes(t));
           if (!hasMatch) return false;
         }
+      } else {
+        const endParsed = this._parseCohortEndDate(g.timeline || g.time);
+        const endDayKey = endParsed ? this._toDayKey(endParsed) : null;
+        const isPastCohort = endDayKey !== null && endDayKey < todayKey;
+        if (this.workshopTab === "past" && !isPastCohort) return false;
+        if (this.workshopTab !== "past" && isPastCohort) return false;
       }
 
       if (!this.searchQuery) return true;
@@ -393,7 +413,10 @@ class EventsApp {
       return hay.includes(this.searchQuery);
     });
 
-    // Order workshop cards by date/time; order cohorts by start date then favourites
+    // Single-card-per-row layout for Past Events / Past Cohorts; keep Upcoming grid untouched
+    this.container.classList.toggle("events-past-list", this.workshopTab === "past");
+
+    // Order workshop cards by date/time; order cohorts by start date (desc for past, asc for upcoming) then favourites
     if (!this.isCohort) {
       filteredKeys.sort((a, b) => {
         const da = this._parseWorkshopDate(this.rawData[a].time || this.rawData[a].timeline);
@@ -408,7 +431,7 @@ class EventsApp {
         const da = this._parseCohortDate(this.rawData[a].timeline || this.rawData[a].time);
         const db = this._parseCohortDate(this.rawData[b].timeline || this.rawData[b].time);
         if (da && db) {
-          const diff = da.getTime() - db.getTime();
+          const diff = this.workshopTab === "past" ? db.getTime() - da.getTime() : da.getTime() - db.getTime();
           if (diff !== 0) return diff;
         } else if (da && !db) {
           return -1;

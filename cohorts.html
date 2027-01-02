@@ -122,8 +122,14 @@
                             onclick="window.eventsApp.openEventModal()">+ Add Cohort</button>
                 </div>
             </div>
-            <div class="toolbar-row">
-                <div class="search-box" style="max-width: 100%;">
+            <div class="toolbar-row" style="gap: 12px; flex-wrap: wrap;">
+                <div class="filter-pills" role="tablist" aria-label="Cohort timeline">
+                    <button type="button" class="filter-pill active" data-workshop-tab="upcoming">Upcoming</button>
+                    <button type="button"
+                            class="filter-pill filter-pill-past"
+                            data-workshop-tab="past">Past Cohorts</button>
+                </div>
+                <div class="search-box" style="flex: 1; min-width: 220px;">
                     <svg fill="none"
                          stroke="currentColor"
                          stroke-width="2"
